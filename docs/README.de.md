@@ -30,7 +30,8 @@ Wer sich daran stört, soll sich zum Teufel scheren. Programmierer sind ohnehin 
 ## Stand und Dokumentation
 
 - Öffentliche Vorabversion: `0.6.0` (noch kein Marktplatz-Katalogeintrag).
-- [Ausführliche Anleitung, Konfiguration und Changelog](Anleitung-und-Entwicklung.md)
+- [Ausführliche Anleitung und Konfiguration](Anleitung-und-Entwicklung.md)
+- [Changelog](CHANGELOG.de.md)
 - [Entitäten und Anwendungsfälle](Entities-and-use-cases.de.md) · [English](Entities-and-use-cases.md)
 - Lizenz: [GPL-3.0-only](../LICENSE).
 

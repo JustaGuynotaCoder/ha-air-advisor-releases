@@ -34,7 +34,8 @@ Anyone who has a problem with that can go to hell. Programmers are responsible f
 - Public test preview: `0.6.0` (not a Marketplace catalog listing).
 - [English setup and usage guide](docs/Getting-started.md)
 - [Entities and use cases](docs/Entities-and-use-cases.md) · [Deutsch](docs/Entities-and-use-cases.de.md)
-- [German detailed guide and changelog](docs/Anleitung-und-Entwicklung.md)
+- [German detailed guide](docs/Anleitung-und-Entwicklung.md)
+- [Changelog](CHANGELOG.md)
 - [GPL-3.0-only license](LICENSE)
 
 ## Installation
