@@ -4,23 +4,22 @@
 
 ![Air Advisor](custom_components/air_advisor/brand/icon.png)
 
-I wanted to know when opening a window actually helps and when it just makes things worse. Air Advisor is a local Home Assistant integration that answers that question using the climate sensors you already have.
+Opening a window isn't always a good idea. Sometimes you make the room more humid or merely cool it down. I wanted Home Assistant to work out when it actually makes sense to air a room. Air Advisor does that with the climate sensors you already have. It runs locally.
 
 ## What it does
 
-- View temperature, relative and absolute humidity, and dew point.
-- Combine several sensors into a shared outdoor reference.
-- Compare indoor air with outdoor air or air supplied from another room.
-- Recommend when to air a room, based on temperature, humidity and the comfort limits you set.
-- Select an alternative air source using configured window or door contacts.
-- Monitor sensor freshness, open windows and ventilation effectiveness; optionally account for a fireplace.
-- Show individual rooms or the whole house in one dashboard.
-- Monitor moisture recovery after a humidity spike, including seasonal and inlet conditions when available.
-- Show daily highs and lows in the room details.
+- Shows temperature, relative and absolute humidity, dew point and the day's highs and lows.
+- Combines several outdoor sensors into one reference, which can be used in several rooms.
+- Tells you when the outdoor air, or air coming from the next room, is suitable for airing. You can set different temperature and humidity limits for different rooms.
+- Can change which supply-air source it uses based on a window or door contact you assign.
+- Lets you see how long windows have been open, whether airing has helped and whether any measured values are too old to trust.
+- Can take a fireplace into account.
+- If a fan has its own controller, AA can observe how long it takes the room to dry after a rise in humidity. Outside and supply-air conditions can be included if you have the sensors.
+- Shows individual rooms or the whole house on the same dashboard.
 
 ## In progress
 
-- Get rid of unnecessary Home Assistant helpers and templates by providing the same information directly.
+I'd like to get rid of as many unnecessary template sensors and helpers as possible. HA ought to have these values available without everyone having to write the same templates.
 
 Air Advisor tells you when ventilation makes sense. What you do with that information is up to you or your automations. It does not switch devices itself.
 

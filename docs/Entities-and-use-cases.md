@@ -1,151 +1,186 @@
-# Entities and use cases
+# Entities: what are they for?
 
-[Deutsch](Entities-and-use-cases.de.md) · [Getting started](Getting-started.md) · [Overview](../README.md)
+[Deutsch](Entities-and-use-cases.de.md) · [Setup guide](Getting-started.md) · [Overview](../README.md)
 
-Applies to Air Advisor 0.6.0. Not every room needs every entity. The aim is to make the reasoning behind ventilation decisions available to Home Assistant without forcing you to build a collection of template helpers.
+Version 0.6.0.
 
-Air Advisor reads measurements, evaluates them and provides information. **It does not operate a window, fan, heater or dehumidifier.** The entity you use in an automation depends on what that automation is supposed to do. Retain independent device safeguards, manual overrides and fault handling.
+Most rooms need only a handful of these entities. The rest are there because sometimes a simple recommendation isn't enough. You might be running a fan through a Home Assistant automation, for example, or the air coming into a room might come from different places.
 
-## Which entities do I need?
+If all you want to know is whether opening a window makes sense, use the card. If you want to do more with that information, the extra entities are available in Home Assistant. Most of them start out disabled, so you don't end up with dozens of sensors in every room. Go to **Settings → Devices & services → Air Advisor → the room's device** to show and enable the ones you need.
 
-- For a room dashboard, the ordinary temperature, humidity and advice readings are usually enough.
-- For a humidity alert, enable **High humidity**. For a notice about a suitable ventilation opportunity, enable **Ventilation confirmed**. For a fan controller that needs full ventilation rather than a brief airing or extraction recommendation, check the exact advice state, actual active source and your own safety conditions.
-- For more than one potential inlet, enable the relevant source readings and **Active source**. Do not select an inlet just because **Best drying source** reports it.
-- Optional entities are disabled by default where indicated. After configuring the required inputs, open the Air Advisor device in **Settings → Devices & services**, show its disabled entities and enable the ones you actually need. Some entries only exist in the relevant room method or with the appropriate inputs. Reference temperature, relative/absolute reference humidity and calculated station AH are enabled by default; a room's ordinary readings and main assessment are enabled by default. First-source comparison readings and its drier indicator are enabled by default in comparison mode, disabled by default for other assessed methods; additional named-source readings are enabled by default. Fireplace entities appear when their relevant mode is enabled. The extra automation indicators and supplemental trend/diagnostic readings are disabled by default.
-- Display labels follow Home Assistant's language. The keys below are the code's translation/reading identifiers, **not fixed Home Assistant entity IDs**. Select the entity in your own HA instance. Do not assume a German or English display name is the raw state. Missing/unknown data is not zero or an affirmative safety signal.
+AA gives advice; it doesn't switch anything. The fan's maximum runtime, minimum pause and behaviour on failure belong in your own device control.
 
-## Reference table
+The tables use the English HA display names. The keys in brackets come from the code; HA assigns actual entity IDs for your rooms. What appears depends on the selected method and configured sensors. An unknown value is not zero or permission to switch something on.
 
-The following lists the actual sensor and binary-sensor names in 0.6.0. Conditions refer to whether an entity exists, whether it is enabled by default, or when it can have a meaningful value; an entity may exist but be unknown if the feature is not configured.
+## Room readings
 
-### Room readings and assessment
+Temperature, relative and absolute humidity are available for every room. Rooms with advice also have the last three readings in this table.
 
-| Entity / key | Condition or meaning | Why it exists / use |
-| --- | --- | --- |
-| **Temperature** (`room_temperature`) | Room temperature (°C); all room methods. | Shows the measured temperature for comfort, cold-room or overheating checks, and historical comparison. It is not a thermostat setpoint. |
-| **Relative humidity** (`room_relative`) | Room relative humidity (%); all room methods. | Useful for comfort and moisture limits. Relative humidity changes with temperature even without removing water, so do not use it alone to decide whether incoming air is drier. |
-| **Absolute humidity** (`absolute`) | Absolute humidity (g/m³); room or reference. | The water content per volume of air. Use for drying comparisons and the effect of ventilation/dehumidification. For a room AA calculates it from its readings unless an external absolute humidity sensor is configured. |
-| **Ventilation advice** (`status`) | Advice enum; assessed rooms. | Current full assessment. Use when an automation needs the specific type of advice, not just a yes/no. Attributes also contain reasons, sources, readings and statistics. |
-| **Absolute humidity difference** (`difference`) | Room minus active supply AH (g/m³); assessed rooms. | Positive means a drying advantage; negative means the incoming air contains more water per m³. Use a threshold suitable for the room and current purpose. |
-| **Supply air at room temperature** (`potential`) | Estimated relative supply humidity at room temperature (%); assessed rooms. | Explains why cold outside air with high RH can still dry a warm room. Not a forecast of the actual room RH after airing; values above 100% indicate calculated supersaturation. |
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Temperature** (`room_temperature`) | Measured room temperature in °C. Use it to see if airing is cooling the room too far. It has nothing to do with the radiator's setpoint. |
+| **Relative humidity** (`room_relative`) | Room relative humidity in %. Useful for upper and lower humidity limits. Don't compare two rooms on RH alone: warming air lowers its RH without removing water. |
+| **Absolute humidity** (`absolute`) | Water vapour in g/m³. This is what to look at if you want to know whether airing or dehumidifying helped. AA calculates it from temperature and RH unless you've assigned an absolute humidity sensor. Also available for the outdoor reference. |
+| **Ventilation advice** (`status`) | What AA thinks you should do right now. See the raw states below. Its attributes contain the reasons, sources and readings. Use this entity when an automation needs to distinguish full ventilation from brief airing. |
+| **Absolute humidity difference** (`difference`) | Room absolute humidity minus active supply-air absolute humidity, in g/m³. Positive means drier supply air; negative means it carries more moisture. Use it to judge whether a fan is likely to achieve enough drying. |
+| **Supply air at room temperature** (`potential`) | What would the supply air's RH be at room temperature? This explains why cold outdoor air at 90% RH can dry a room. It doesn't predict the final room humidity. Above 100% means calculated supersaturation. |
 
-### Supply-air comparisons
+## Supply air
 
-| Entity / key | Condition or meaning | Why it exists / use |
-| --- | --- | --- |
-| **Supply temperature** (`source_temperature`) | Supply temperature (°C); active/labelled source. | Check cooling potential or undesirable cold/warm inflow instead of assuming every drier source is desirable. |
-| **Absolute supply humidity** (`source_absolute`) | Supply absolute humidity (g/m³); active/labelled source. | Compare the available moisture content and diagnose which inlet measurements contribute to the current recommendation. |
-| **Relative supply humidity** (`source_relative`) | Supply relative humidity (%); active/labelled source. | Shows the inlet reading at its own temperature; useful for inspection, not a stand-alone drying test. |
-| **Temperature difference** (`delta_temperature`) | Room minus supply temperature (°C); active/labelled source. | Positive means the supply is colder. Use for heat-loss or cooling decisions separately from moisture advantage. |
-| **Drier supply air** (`drier`) | On if the rounded absolute difference is positive; active/labelled source. | A plain physical comparison, deliberately independent of thresholds, hysteresis, temperature protection or confirmation. Useful as an input to your own rules, never by itself as a fan permission. |
+These readings exist for each configured source in assessed rooms. For the primary source they're enabled by default in comparison mode; otherwise enable them if needed. Additional named-source readings are enabled by default.
 
-### Advice, times and trends
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Supply temperature** (`source_temperature`) | Supply temperature in °C. Worth checking when you want to get moisture out without making the room too cold. The unlabelled reading follows the active source when source switching is configured. |
+| **Absolute supply humidity** (`source_absolute`) | Supply absolute humidity in g/m³. Shows the actual moisture reading behind the drying assessment. |
+| **Relative supply humidity** (`source_relative`) | Supply RH at its own temperature. Useful for checking the reading, not sufficient to decide which air is drier. |
+| **Temperature difference** (`delta_temperature`) | Room temperature minus supply temperature in °C. Positive means colder supply air. Lets you judge heat loss or potential cooling separately from drying. |
+| **Drier supply air** (`drier`) | On as soon as the absolute humidity difference, rounded to four decimal places, is positive. That's all it says. AA's assessment, thresholds and limits decide whether that difference is worth airing for. |
 
-| Entity / key | Condition or meaning | Why it exists / use |
-| --- | --- | --- |
-| **Confirmed advice** (`confirmed`) | Confirmed advice enum; optional. | Lets an automation distinguish a stable advice category from the immediate display. During transitions it may still contain the former category; check current advice too. |
-| **Ventilation recommended** (`recommended`) | Immediate positive advice; optional. | True for air, short or extract; responds immediately, suitable for a dashboard cue or a notification that does not require persistence. |
-| **Ventilation confirmed** (`stable`) | Confirmed positive advice; optional. | True when the confirmed and current categories are both positive. Avoids reacting to transient changes; resets on source change, loses positivity immediately on adverse advice, and used old readings can suppress confirmation. Not restricted to the air category. |
-| **Air briefly** (`short_only`) | Current advice is short; optional. | For a brief airing reminder rather than treating cold air or strong drying like an unlimited ventilation request. False on a close-window instruction. |
-| **Reason** (`reason`) | Machine-readable decision reason; optional. | Explain why advice changed (e.g. low humidity, insufficient advantage, warmth, fireplace, window time). Useful for notifications and debugging without guessing from a color. |
-| **Active source** (`name`) | Name of the active source; optional. | Use when a room can receive air from two different locations and a rule is valid only for one source. The chosen source depends on settings/contacts, not on whichever looks driest. |
-| **Best drying source** (`best`) | Name of the source with the largest positive AH difference, if any; optional. | Compares alternatives. It is informative, not the active source selection or evidence that air really flows from that location. |
-| **Dew point** (`dew`) | Room dew point (°C); optional in all room methods and reference. | Useful to compare against a known surface temperature and understand possible condensation. Not a surface-temperature sensor or a mold verdict. |
-| **Supply dew point** (`source_dew`) | Active supply dew point (°C); optional. | Compare dew points/known cool surfaces when examining incoming air; also useful for troubleshooting unusual humidity readings. |
-| **Temperature change** (`temp_rate`) | Temperature change (°C/h); optional. | Short trend, scaled per hour over roughly ten minutes; identifies rapid cooling or warming. Distinct from the configurable fireplace-specific temperature rise. |
-| **Relative humidity change** (`rh_rate`) | Relative humidity change (percentage points/h); optional. | Observe comfort change or humidity spikes. Interpret alongside temperature; it is not directly the water-removal rate. |
-| **Absolute humidity change** (`ah_rate`) | Absolute humidity change (g/m³/h); optional. | Observe actual changing moisture in air during ventilation or dehumidification and identify a moisture spike. Not litres of water removed. |
-| **Start threshold** (`start`) | Calculated start threshold (g/m³) when the selected method supplies one; optional. | Shows the drying advantage currently required for positive advice. Useful in a room with humidity-dependent thresholds; absent if the decision has no such threshold. |
-| **Stop threshold** (`stop`) | Calculated continuation threshold (g/m³), where available; optional. | A lower threshold for continuing the same positive hysteresis decision prevents toggling near the start boundary. It is not an actuator stop command or a threshold for every method. |
-| **Advice since** (`since`) | Timestamp of latest immediate advice category change; optional. | Useful for duration checks and explanations. This is not the time when a fan actually started, and should not be double-counted with a second wait. |
-| **Last positive advice** (`last_positive`) | Timestamp of most recent positive advice; optional. | Useful for detecting recent opportunities or long periods without suitable ventilation. Not a record that anyone actually opened a window. |
+## Advice and the reason behind it
 
-### Limits, contacts and diagnostics
+Optional readings for assessed rooms. Dew point is also available for simple monitoring rooms and the outdoor reference.
 
-| Entity / key | Condition or meaning | Why it exists / use |
-| --- | --- | --- |
-| **Airing duration** (`minutes`) | Observed opening duration (min); optional with window contacts. | Supports reminders and review of an open-window session. After restart an already open window can be only partially observed. |
-| **Window observed open since** (`opened_at`) | Timestamp when opening was observed; optional with window contacts. | For time-relative reminders and event correlation. It is the observation timestamp, not necessarily the physical opening time after a restart. |
-| **CO₂** (`co2`) | Associated CO₂ (ppm); optional for assessed rooms with sensor. | Shows the value considered alongside climate, useful where air quality conflicts with moisture/temperature goals. |
-| **Elevated CO₂** (`co2_high`) | On at or above configured CO₂ threshold; optional with sensor. | For air-quality notifications or combining with the specific advice category. A CO₂ warning alone is not a full ventilation assessment. |
-| **High humidity** (`high`) | Room RH at or above configured upper limit; optional. | Warn when the room is humid regardless of whether incoming air would improve it. Can remain high when ventilation is not helpful. |
-| **Low humidity** (`low`) | Room RH below configured lower limit; optional. | Warn or suppress unnecessary further drying; independent of a positive raw drying advantage. |
-| **Too cold** (`cold`) | Room temperature at or below minimum; optional. | For separate temperature alerts or your own device protection, not an instruction to switch a heater. |
-| **Too warm** (`hot`) | Room temperature at or above maximum; optional. | For separate heat alerts or cooling decisions; does not say incoming air is suitable for cooling. |
-| **Temperature restriction** (`temp_limit`) | Decision reason is cold, warm or cold_air; optional. | Shows when temperature is influencing the current assessment. Not a substitute for the independent cold/warm indicators. |
-| **Fireplace restriction** (`fire_limit`) | Decision reason is fire; optional with fireplace mode. | Shows that fireplace operation is the reason for the restriction of the airing recommendation; separate from actual fireplace activity. |
-| **Window open** (`opened`) | Any configured actual room window is open; optional. | Distinguishes physical opening from advice. Unknown contact states do not count as safely closed. Switch-route contacts are separately configured. |
-| **Close window** (`close`) | Close-window recommendation; optional with contacts. | For a reminder when cooling, time limits, insufficient drying or other close criteria are met. Needs configured window contacts; not a physical window close command. |
-| **Backup pair active** (`backup`) | Replacement measurement pair/selected fallback active; optional for assessed room/reference. | Shows use of a fallback where a primary pair or primary method has been configured. An excluded station alone does not necessarily mean backup is on. |
-| **Check readings** (`fault`) | Measurement/assessment issue; optional. | Diagnostic flag, including issues in independent comparison or optional readings. Inspect measurement details; not a pure active-source control permission. Invalid input is not a valid zero or false. |
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Confirmed advice** (`confirmed`) | The confirmed advice as a specific state. Useful when an automation is waiting for a particular recommendation. While the timer runs, the old category may still be shown; check the current advice too. |
+| **Ventilation recommended** (`recommended`) | On for ventilate, brief airing or useful extraction, with no confirmation wait. Often enough for a dashboard or a reminder. |
+| **Ventilation confirmed** (`stable`) | On when both the current and confirmed advice are positive. This lets you ignore brief fluctuations. Switching sources restarts confirmation; adverse advice or old readings used in the decision can clear it. Brief airing and extraction count as positive too. |
+| **Air briefly** (`short_only`) | On for brief airing. Use it if your automation needs to keep the airing period short. Clears when AA recommends closing the window. |
+| **Reason** (`reason`) | Why AA came to that decision: too dry, too cold, not enough drying advantage, fireplace activity, and so on. More useful in a notification than just a traffic-light colour. The raw value is a reason code. |
+| **Active source** (`name`) | Which supply source AA is currently using for the assessment. Useful if an automation needs to behave differently depending on where the air comes from. Configured assignments and contacts determine the active source. |
+| **Best drying source** (`best`) | The available source with the largest positive moisture difference. Helps you choose an airing option, but does not switch sources. No value if none is drier. |
+| **Dew point** (`dew`) | Dew point in °C. Compare it with the temperature of a known cold surface if you're interested in condensation. Without the surface temperature AA can't assess that surface. Also available on an outdoor reference. |
+| **Supply dew point** (`source_dew`) | Dew point of the active supply air. Useful for comparisons with the room, cold surfaces or other humidity readings. |
 
-### Fireplace detection
+## Trends and times
 
-| Entity / key | Condition or meaning | Why it exists / use |
-| --- | --- | --- |
-| **Temperature rise** (`slope`) | Fireplace temperature rise (°C/h); automatic fireplace mode. | Uses configured rolling detection window; helps understand why the inferred fireplace activity started/extended. Unlike the general short trend, used by the fireplace detector. |
-| **Fireplace active** (`fire`) | Fireplace activity; automatic or external signal. | Restricts ventilation assessment while heat is being produced or retained. An automatic inference can include retained heat; never a combustion or safety sensor. |
-| **Fireplace detection restricted** (`blocked`) | Fireplace detection restricted; automatic mode only. | Explains why a strong rise after ventilation is not automatically recognized as a newly lit fireplace. The restriction pertains to detection, not a safety interlock. |
+Optional. Room trends are also available without ventilation advice. The opening time/duration require window contacts. A trend needs enough valid readings first; the first value isn't available immediately after setup.
 
-### Shared outdoor reference and climate monitoring
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Temperature change** (`temp_rate`) | Temperature change over roughly ten minutes, expressed in °C/h. Shows whether the room is warming or cooling. Different from the configurable fireplace trend. |
+| **Relative humidity change** (`rh_rate`) | Relative humidity change in percentage points per hour. Consider it alongside temperature; it doesn't measure the amount of water removed. |
+| **Absolute humidity change** (`ah_rate`) | Absolute humidity change in g/m³ per hour. Shows, for example, whether the humidity is actually going down while a dehumidifier runs. Not litres of water in the tank. |
+| **Start threshold** (`start`) | How much drying advantage the chosen method currently needs before advising ventilation. Only meaningful if the method calculates such a start threshold. In g/m³. |
+| **Stop threshold** (`stop`) | Moisture difference in g/m³ above which an existing positive hysteresis decision can continue. A lower continuation threshold prevents cycling near the start boundary. Not a stop command. |
+| **Advice since** (`since`) | When the current advice began. Lets you see how long AA has been recommending ventilation. Not when the fan actually switched on. |
+| **Last positive advice** (`last_positive`) | When AA last recommended ventilation, brief airing or extraction. Useful if the room has gone a long time without a good opportunity. Not a record that anyone actually aired it. |
+| **Airing duration** (`minutes`) | How many minutes a configured window has been observed open. Useful for reminders. AA won't know how long it had already been open before a restart. |
+| **Window observed open since** (`opened_at`) | When an opening was observed. Useful for notifications and history; after a restart this may not be the actual opening time. |
 
-| Entity / key | Condition or meaning | Why it exists / use |
-| --- | --- | --- |
-| **Reference temperature** (`temperature`) | Aggregated reference T (°C); reference entry. | Shared source for multiple rooms, including temperature-only stations where configured. Its diagnostic attributes identify contributing stations and readings. |
-| **Relative reference humidity** (`relative`) | Derived relative reference humidity (%); reference entry. | Calculated from aggregated temperature and absolute humidity. It is not necessarily the arithmetic mean of station RH values; temperature-only fallback does not fabricate humidity. |
-| **Stations in use** (`count`) | Number of distinct stations used for T and/or AH; optional reference. | Check redundancy. A station included only for temperature still counts; this is not necessarily the number of humidity readings. |
-| **Unused stations** (`excluded`) | Number of configured stations not used for either aggregate; optional reference. | Understand how much of the configured group is currently unused. Depending on aggregation, non-selected stations are expected and not automatically broken. |
-| **Temperature range** (`spread_temperature`) | Max minus min of available valid station temperatures (°C); optional reference. | Check discrepancies between outdoor thermometers and placement effects; unknown with fewer than two readings. |
-| **Absolute humidity range** (`spread_absolute`) | Max minus min of available valid AH values (g/m³); optional reference. | Identify disagreement among moisture readings; helps choose conservative aggregation rather than guessing from RH. |
-| **Measurement quality** (`quality`) | Reference quality enum, ok / limited / error; optional reference. | Distinguish a usable but limited group from invalid aggregate. Check station details and actual values; no invented AH if humidity unavailable. |
-| **Absolute humidity {tag}** (`station_absolute`) | Calculated station-specific AH (g/m³) for a station configured with RH; reference. | Inspect individual station against the aggregate. A station that already provides absolute humidity does not get this additional calculated entity. |
-| **Room climate** (`climate`) | Room input quality enum, ok / limited / outdated / error; monitor and ventilation-monitoring methods. | For rooms not receiving actionable ventilation advice. Its attributes provide readings/trends and, in automatic ventilation monitoring, the vent observation. This is not a fan health guarantee. |
+## CO₂, room limits and window contacts
 
-## Why the different ventilation signals?
+Optional indicators for assessed rooms. CO₂ requires a sensor, window readings require actual room contacts, and Fireplace restriction requires fireplace mode.
 
-| Raw advice state | Meaning |
+| Entity (key) | Why it's there |
+| --- | --- |
+| **CO₂** (`co2`) | CO₂ in ppm, if a sensor is configured for the assessed room. It can affect advice when air quality is poor but temperature or humidity would otherwise argue against airing. |
+| **Elevated CO₂** (`co2_high`) | On at or above the configured CO₂ limit. Useful for a separate air-quality alert; consult the ventilation advice for what to do next. |
+| **High humidity** (`high`) | On when room RH reaches or exceeds the upper limit. A humidity alert is worth having even if the supply air is more humid at the moment. |
+| **Low humidity** (`low`) | On below the lower humidity limit. Helps avoid further unnecessary drying, even if the supply air is dry. |
+| **Too cold** (`cold`) | On when the room reaches or goes below its minimum temperature. For a separate alert or protection rule; does not switch a heater. |
+| **Too warm** (`hot`) | On at or above the maximum temperature. Tells you the room is too warm, not whether the incoming air can cool it. |
+| **Temperature restriction** (`temp_limit`) | On when the reported reason is a temperature restriction (cold, warm or cold_air). Different from the separate Too cold and Too warm indicators. |
+| **Fireplace restriction** (`fire_limit`) | On when fireplace operation is the reported reason for restricting ventilation (fire). Separate from the fireplace activity signal itself. |
+| **Window open** (`opened`) | On when at least one configured room window is open. Reports contacts, not advice. Unknown contacts aren't treated as closed. Air-source switching contacts are configured separately. |
+| **Close window** (`close`) | AA advises closing an open window, for example because the room is getting cold, the window has been open too long or drying has stalled. For reminders, not a window motor command. Requires configured window contacts. |
+
+## Measurement diagnostics
+
+Optional. Backup applies to assessed rooms and shared references; Check readings also exists in monitor-only rooms.
+
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Backup pair active** (`backup`) | Shows that AA is using the configured replacement pair or a fallback thermometer/humidity reading for the selected reference method. An unused station doesn't necessarily mean fallback is active. |
+| **Check readings** (`fault`) | Flags a measurement or assessment problem. That can include a separate, inactive comparison source. Look at the measurement details to find out why. Don't use it alone as a control permission; unknown is neither zero nor off. |
+
+## Fireplace
+
+With automatic detection these three entities are enabled by default. If you have an existing external fireplace signal, only Fireplace active is created from this group.
+
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Temperature rise** (`slope`) | Temperature rise in °C/h over the configured fireplace detection window. Shows why the inferred activity started or was extended. Only with automatic fireplace detection. |
+| **Fireplace active** (`fire`) | On when AA infers fireplace activity or when the external signal is active. Retained heat can count. AA uses this in its advice; it doesn't measure fire or combustion gases. |
+| **Fireplace detection restricted** (`blocked`) | Shows whether automatic detection is restricted, for example after a rapid temperature drop from airing. Rewarming the room needn't be mistaken for a newly lit fireplace. Not a safety interlock. |
+
+## Outdoor reference and monitoring
+
+A shared reference has its own device. Temperature, relative/absolute humidity and calculated station AH are enabled by default. Dew point and the diagnostic readings are optional. Room climate is the main sensor for monitor-only rooms.
+
+| Entity (key) | Why it's there |
+| --- | --- |
+| **Reference temperature** (`temperature`) | Combined outdoor reference temperature. Reuse it in several rooms. Its attributes show stations and the actual contributing readings. Temperature-only sensors are allowed. |
+| **Relative reference humidity** (`relative`) | Reference RH calculated from the combined temperature and absolute humidity. Not necessarily the average of the individual RH readings. No humidity value is invented when humidity readings are unavailable. |
+| **Stations in use** (`count`) | How many distinct stations contribute to temperature or absolute humidity. A temperature-only contributor counts too. |
+| **Unused stations** (`excluded`) | Number of stations not used in either calculation. Depending on the aggregation method, this can be perfectly normal. |
+| **Temperature range** (`spread_temperature`) | Difference between the lowest and highest valid temperature. With two outside sensors, it shows if one is measuring much warmer than the other. Unknown with fewer than two readings. |
+| **Absolute humidity range** (`spread_absolute`) | Difference between the lowest and highest valid absolute humidity, in g/m³. Makes disagreements between outdoor stations easier to spot. Don't confuse it with differences in RH. |
+| **Measurement quality** (`quality`) | Outdoor reference quality (ok, limited, error). Shows if the group is fine, limited, or invalid. Check the station details to see why. |
+| **Absolute humidity {tag}** (`station_absolute`) | Absolute humidity calculated for a specific station from temperature and RH. Compare each reading with the reference. If the station already provides absolute humidity, no extra calculated entity is created. |
+| **Room climate** (`climate`) | Main entity for display-only and automatic ventilation monitoring rooms. Its state reports measurement quality (ok, limited, outdated, error). In monitoring mode the vent attribute contains drying observations. Not a diagnosis of the fan itself. |
+
+## Why are there so many ventilation entities?
+
+I didn't want to build yet another Home Assistant helper every time a small exception came up. On the other hand, knowing that incoming air is drier doesn't tell you whether opening the window is a good idea.
+
+- **Drier supply air:** compares the actual moisture content, nothing else.
+- **Ventilation advice:** takes that comparison, configured limits and the chosen room method into account.
+- **Ventilation recommended:** the current decision is positive.
+- **Ventilation confirmed:** the positive advice has passed the configured wait and is still positive. Changing sources restarts confirmation. Old readings used in the decision can block confirmation.
+
+There are three positive categories: ventilate, brief airing and useful extraction. If an automation should act on one of them but not the others, check the exact advice state too. When moving between positive categories, the confirmed state may briefly have the previous value.
+
+Use the untranslated states in automations:
+
+| State | Display |
 | --- | --- |
 | `air` | Ventilate |
 | `short` | Air briefly |
 | `optional` | Optional |
 | `no` | Keep closed |
-| `extract` | Extraction makes sense |
+| `extract` | Extract |
 | `avoid` | Avoid extraction |
-| `unneeded` | Extraction unnecessary |
-| `compare` | Comparison without assessment |
+| `unneeded` | No extraction needed |
+| `compare` | Comparison without advice |
 | `error` | Sensor error |
-| `monitor` | Climate display (card/status attribute; monitor entity itself reports quality) |
+| `monitor` | Climate (card/attribute; the monitoring entity itself reports quality) |
 
-The two positive-advice binary signals include `air`, `short` and `extract`; they do not mean the same thing as **Drier supply air**. A drier source may still chill the room, contribute too little to drying or be unnecessary. Positive **confirmed** advice requires the configured wait; the current advice must still be positive. During a transition between positive categories, the confirmed category can briefly differ from the current category. Source changes reset confirmation. A restriction or invalid data can revoke the positive signal immediately.
+Not every number on the card needs another sensor. Relative humidity difference in percentage points, reasons, individual sources, measurement alerts, current limits, today's readings and window statistics are available as attributes of the main entity. For automatic ventilation monitoring, that includes `vent`.
 
-Some display details are not separate entities: e.g. relative humidity difference (percentage points), source list and individual assessment, measurement alerts, current temperature/RH limits, observed daily high/low, window statistics, and the automatic-ventilation observation (`vent`). Read these from the main assessment/climate entity's attributes only when needed. The reference temperature exposes reference diagnostics and selected stations. Do not build your own duplicated entities merely to reproduce the card.
+### More than one source of supply air
 
-**About the first source:** The unqualified supply readings/drier indicator and main difference/potential follow the currently active source. Additional readings labelled with a source name remain attached to that configured source; they are not automatically chosen for control. All source-specific details, including the first configured source even when inactive, are in the main entity's `sources` attribute in configuration order. `extra_source_temperature`, `extra_source_absolute`, `extra_source_relative`, `extra_delta_temperature`, `extra_difference`, `extra_potential` and `extra_drier` are labels for those additional-source readings, not different calculation methods.
+When sources switch, the unlabelled supply readings, main humidity difference and supply air at room temperature follow the active source. Additional readings labelled with a specific source stay tied to that source. Their keys are `extra_source_temperature`, `extra_source_absolute`, `extra_source_relative`, `extra_delta_temperature`, `extra_difference`, `extra_potential` and `extra_drier`. To inspect every configured source (including the first when it's not active), look at the main advice entity's `sources` attribute in configuration order.
 
-## Practical examples
+## Examples
 
-### Storage room supplied through a neighboring room
+### A storage room with a fan and an adjoining room
 
-Imagine a storage room with a fan that draws air from a hallway. The hallway sometimes has a window open; the storage room may otherwise receive air from the hallway. The hallway is the primary supply; the outside reference is a separate comparison. Configure an explicit contact-driven alternative only if an open contact actually changes the relevant air path. The contact for switching the source is not the same thing as the storage room's window contact.
+Take a storage room with a fan that draws air through an adjoining room. When someone opens a window or outside door there, the path the air takes may change. That's why AA has separate supply sources and switching contacts. Adding a source for comparison alone won't switch anything. Match the contacts to the real path that air takes.
 
-Suppose the storage room has 10.0 g/m³ absolute humidity, the hallway 8.8 and outdoor air 9.8. The hallway offers 1.2 g/m³ drying advantage, the outdoor air only 0.2. The comparison remains available when the hallway is active. If the contact selects outdoor air, Air Advisor evaluates its 0.2 advantage instead. A larger advantage in the hallway is not permission to pretend that the hallway is still supplying the room.
+Say the storage room is at 10.0 g/m³, the adjoining room at 8.8 and the outside air at 9.8. The adjoining room offers a drying advantage of 1.2 g/m³, outside only 0.2. With the door closed the adjoining room might be the main source; if the contact selects outside air, the smaller advantage is what matters. There's no point in pretending the air still comes from the driest room.
 
-If this room uses humidity-dependent hysteresis, a start threshold of 1.0 and continuation threshold of 0.8 g/m³ prevent repeated switching on small fluctuations. A separate external dehumidification-demand signal and its stop threshold optionally influence which band is used. **Start threshold**, **Stop threshold**, **Active source**, **Ventilation advice** and **Ventilation confirmed** are useful together here. A sample fan automation should check the intended category (e.g. `air`), its confirmation and active source, then apply its own actual contacts, power/switch feedback, minimum pause and maximum runtime. When source or required measurements fail, do not treat that as permission to run. Device prioritization and a portable dehumidifier's location/safety logic remain external to AA.
+The damper the storage room, the more a small drying advantage may be worth using. And you don't want a fan turning on and off every time a reading wobbles around the start threshold. A start threshold of 1.0 and a continuation threshold of 0.8 g/m³, for example, address that problem. An existing external dehumidification demand and its stop threshold can influence the humidity band. That's why the thresholds, demand and active source matter, rather than just the recommendation.
 
-### Two outdoor stations and a temperature backup
+For a fan that should run on full ventilation advice, but not brief airing, the automation can check `air`, confirmation and the active source. It still needs its own real contacts, switch feedback, maximum runtime, minimum pause and any dehumidifier priority. If required readings are missing, don't start it. A confirmed recommendation isn't a replacement for those rules.
 
-Two temperature/humidity stations report 8 and 10 g/m³, and the room is at 9.7 g/m³. The mean is 9; the comparison shows a drying advantage of +0.7. With **maximum** absolute humidity, the reference is 10 and the comparison shows −0.3. The latter is useful when you want a conservative drying decision. Neither aggregate is a claim of the exact moisture at your window. Temperature aggregation can use the average of available thermometers configured as humidity pairs, with the first valid remaining temperature station as fallback when no paired thermometer is valid. Reference quality and station count/exclusions/spread help diagnose disagreements rather than blindly trusting the mean. If only a pure temperature backup remains, humidity stays unknown.
+### Outdoor reference: which sensor do you trust?
 
-### A living room with a fireplace
+Suppose two outdoor stations measure 8 and 10 g/m³ and the room is at 9.7. The average is 9, which suggests a drying advantage of 0.7. If you use the maximum (10), the difference is −0.3 instead. For a deliberately conservative decision about drying, that's a reason to use the highest valid absolute humidity.
 
-Enable automatic inference or provide an existing activity signal. The separate inferred activity, temperature rise, detection restriction and recommendation restriction explain why sudden temperature increases after airing should not necessarily be recognized as a newly lit fireplace. A humidity spike may still change the recommendation. None of these entities is a smoke detector, appliance control or substitute for independent safety equipment.
+Paired temperature mean first averages valid thermometers assigned to humidity pairs. If none of those temperature readings is valid, AA uses the first valid remaining thermometer. If that is a temperature-only sensor, humidity remains unknown. Station counts, exclusions, spread and quality let you see how the reference was arrived at.
 
-### A bathroom with an independently controlled fan
+### A fireplace
 
-Use **Monitor automatic ventilation** rather than a fictitious outside supply or advice-triggered fan. Temperature and humidity suffice for moisture recovery observation; optional fan, power, door and suitable inlet/outside sensor pairs help interpret drying in summer or with damp supply air. The main **Room climate** entity and its `vent` attribute provide the observation; **Check readings** flags input problems. Slow drying does not by itself prove a fan fault. Switching this room to monitoring mode removes previous supply assignments, so back up before changing an existing configuration.
+After you've aired a warm room, it can cool down suddenly and then warm back up. Assuming someone lit a new fire because of that temperature rise would be daft. This is why there's a separate fireplace trend, detection restriction and fireplace activity signal. AA takes that into account when deciding whether to advise airing. If you already have a fireplace signal, assign that instead. None of this monitors combustion or tells you whether a fireplace is safe.
 
-### A window notification
+### A bathroom with its own fan controller
 
-Use the actual **Window open** indicator plus **Close window** for a reminder after configured time/temperature/moisture criteria. Use the observed opening time/duration if available and avoid duplicate messages. A window that was already open when Home Assistant started may be only partly observed. Never assume an unknown contact is closed.
+If the bathroom fan has its own controller, you probably don't want to build another one. You might want to know whether the moisture from showering is going away and how long it takes. That's what **Monitor automatic ventilation** is for. Fan status, power, door contact and inlet/outside readings can put that into context. In summer, the incoming air itself can be damp, so even a perfectly good fan may not achieve much. The observation is in the Room climate entity's `vent` attribute. Slow drying isn't automatically a fan fault. Switching an existing room to this method removes its old supply assignments, so back up before doing it.
 
-For setup details and exact configurable thresholds, see the [English setup guide](Getting-started.md) and [detailed German guide](Anleitung-und-Entwicklung.md). All examples here are illustrative; confirm your own source assignments, configured limits, input validity and actual operation before connecting an automation.
+### When should the window be closed?
+
+Knowing when to open a window isn't much good if you forget to close it. Use **Window open** and **Close window** for a reminder when the room has cooled too far, airing has lasted too long or drying has stalled. The observed opening time/duration help here. After a restart AA might not know when the window was actually opened. Don't treat an unknown contact as a closed one, or create a second reminder for the same event.
+
+These are examples, not mandatory settings for your home. See the [setup guide](Getting-started.md) and [detailed German guide](Anleitung-und-Entwicklung.md) for the available settings. Make sure the readings and behaviour match your own installation before replacing existing controls.

@@ -1,109 +1,140 @@
-# Entitäten und Anwendungsfälle
+# Entitäten: Welche brauche ich wofür?
 
-[English](Entities-and-use-cases.md) · [Ausführliche Anleitung](Anleitung-und-Entwicklung.md) · [Übersicht](README.de.md)
+[English](Entities-and-use-cases.md) · [Anleitung](Anleitung-und-Entwicklung.md) · [Übersicht](README.de.md)
 
-Gilt für Air Advisor 0.6.0. Nicht jeder Raum braucht jede Entität. Ziel ist, die Gründe hinter der Lüftungsentscheidung in Home Assistant nutzbar zu machen, ohne für jeden Spezialfall erneut Template-Helfer anzulegen.
+Stand: 0.6.0.
 
-Air Advisor liest Messwerte, bewertet sie und stellt Informationen bereit. **Es steuert weder Fenster noch Lüfter, Heizung oder Entfeuchter.** Welche Entität in einer Automation benötigt wird, hängt vom jeweiligen Zweck ab. Unabhängige Gerätesicherungen, Handbetrieb und Fehlerbehandlung bleiben erhalten.
+Für die meisten Räume braucht man nur einen Bruchteil der Entitäten. Die übrigen sind für Fälle da, in denen eine reine Lüftungsempfehlung nicht ausreicht. Etwa wenn ein Lüfter über eine Automation angesteuert werden soll oder sich ändert, von wo die Zuluft kommt.
 
-## Welche Entitäten brauche ich?
+Wer lediglich wissen will, ob Lüften sinnvoll ist, kann sich an der Karte orientieren. Wer mehr damit machen will, findet in Home Assistant die zusätzlichen Entitäten. Die meisten davon sind zunächst deaktiviert, damit nicht jeder Raum mit Sensoren vollgestopft wird. Unter **Einstellungen → Geräte & Dienste → Air Advisor → Gerät des Raums** lassen sich die deaktivierten Entitäten einblenden und freischalten.
 
-- Für das Raumdashboard genügen normalerweise Temperatur, Feuchte und Empfehlung.
-- Für eine Feuchtewarnung **Feuchte hoch** aktivieren. Für eine Meldung einer geeigneten Lüftungsmöglichkeit **Lüften bestätigt**. Soll ein Lüfter ausschließlich bei voller Lüftungsempfehlung laufen (nicht bei Kurzlüftung oder Abluftempfehlung), den konkreten Empfehlungszustand, die tatsächliche aktive Quelle und eigene Schutzbedingungen prüfen.
-- Bei mehreren möglichen Zuluftquellen die relevanten Zuluftwerte und **Aktive Zuluftquelle** aktivieren. Nicht allein aufgrund der **Besten Trocknungsquelle** eine Quelle auswählen.
-- Optionale Entitäten sind, soweit angegeben, ab Werk deaktiviert. Nach Einrichtung der erforderlichen Eingaben das AA-Gerät unter **Einstellungen → Geräte & Dienste** öffnen, deaktivierte Entitäten anzeigen und gezielt benötigte aktivieren. Einige gibt es nur bei passender Bewertungsmethode oder Eingabe. Referenztemperatur, relative/absolute Referenzfeuchte sowie berechnete Stations-AH sind ab Werk aktiviert; normale Raumwerte und Hauptbewertung ebenso. Die Messwerte und der Trockener-Indikator der ersten Quelle sind im Vergleichsmodus ab Werk aktiv, in anderen bewertenden Methoden deaktiviert; zusätzliche benannte Quellen sind ab Werk aktiv. Kaminsensoren erscheinen bei passendem Modus. Zusätzliche Automationsindikatoren und ergänzende Trend-/Diagnosewerte sind ab Werk deaktiviert.
-- Anzeigenamen folgen der HA-Sprache. Die Schlüssel unten sind die Übersetzungs-/Messwertkennungen im Code, **keine festen Home-Assistant-Entitäts-IDs**. Die Entität in der eigenen HA-Instanz auswählen. Übersetzte Anzeigetexte sind keine Rohzustände. Fehlende/unbekannte Daten sind weder Null noch eine positive Freigabe.
+AA bewertet, es schaltet nichts. Wie lange etwa ein Lüfter laufen darf, wann er pausieren muss und was bei einem Fehler geschieht, gehört in die jeweilige Gerätesteuerung.
 
-## Referenztabelle
+Die Namen in den Tabellen entsprechen der deutschen HA-Anzeige. Die Kennungen in Klammern stammen aus dem Code; die tatsächlichen Entity-IDs vergibt HA für deine Räume. Je nach Methode und zugeordneten Sensoren stehen nicht alle Entitäten zur Verfügung. Ein unbekannter Wert ist nicht null und kein Signal zum Einschalten.
 
-Hier stehen die tatsächlichen Sensor- und Binärsensornamen aus 0.6.0. Die Voraussetzungen betreffen Existenz, Aktivierung oder sinnvolle Werte. Eine Entität kann auch vorhanden und ihr Zustand unbekannt sein, wenn die betreffende Funktion nicht eingerichtet oder der Messwert ungültig ist.
+## Raumwerte
 
-### Raumwerte und Bewertung
+Temperatur, relative und absolute Feuchte gibt es für jeden Raum. Für Räume mit Lüftungsbewertung kommen die letzten drei Einträge hinzu.
 
-| Entität / Schlüssel | Voraussetzung oder Bedeutung | Wofür sie da ist |
-| --- | --- | --- |
-| **Temperatur** (`room_temperature`) | Raumtemperatur (°C); alle Raummethoden. | Zeigt die gemessene Temperatur für Komfort, Kälte- und Überhitzungskontrolle sowie Verlauf. Kein Thermostat-Sollwert. |
-| **Relative Luftfeuchtigkeit** (`room_relative`) | Relative Raumluftfeuchte (%); alle Raummethoden. | Für Komfort- und Feuchtegrenzen. Die relative Feuchte ändert sich auch allein mit der Temperatur; sie sagt nicht allein, ob die Zuluft trockener ist. |
-| **Absolute Luftfeuchtigkeit** (`absolute`) | Absolute Feuchte (g/m³); Raum oder Referenz. | Wassermenge pro Luftvolumen. Für Trocknungsvergleich und Wirkung von Lüftung/Entfeuchtung. AA berechnet sie für den Raum aus den Messwerten, sofern keine externe absolute Feuchte zugeordnet ist. |
-| **Lüftungsempfehlung** (`status`) | Empfehlung als Enum; bewertete Räume. | Aktuelle Gesamtbewertung. Für Automationen, die genau zwischen Empfehlungsarten unterscheiden. Attribute enthalten auch Gründe, Quellen, Messwerte und Statistiken. |
-| **Absolute Feuchtedifferenz** (`difference`) | Raum minus aktive Zuluft, absolute Feuchte (g/m³); bewertete Räume. | Positiv bedeutet Trocknungsvorteil, negativ höhere absolute Feuchte der Zuluft. Eine zum Raum und Zweck passende Schwelle verwenden. |
-| **Zuluft bei Raumtemperatur** (`potential`) | Rechnerische relative Zuluftfeuchte bei Raumtemperatur (%); bewertete Räume. | Erklärt, warum kalte Außenluft mit hoher relativer Feuchte trotzdem einen warmen Raum trocknen kann. Keine Vorhersage des tatsächlichen Raumwerts nach Lüftung; über 100 % bedeutet rechnerische Übersättigung. |
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Temperatur** (`room_temperature`) | Gemessene Raumtemperatur in °C. Damit kannst du z. B. prüfen, ob der Raum beim Lüften zu stark abkühlt. Mit dem Sollwert des Heizkörpers hat sie nichts zu tun. |
+| **Relative Luftfeuchtigkeit** (`room_relative`) | Relative Feuchte im Raum in %. Gut für obere und untere Feuchtegrenzen. Vorsicht beim Vergleich zweier Räume: Allein durch Erwärmung sinkt die relative Feuchte, ohne dass Wasser aus der Luft verschwindet. |
+| **Absolute Luftfeuchtigkeit** (`absolute`) | Wasserdampf in g/m³. Den Wert braucht man, wenn man wissen will, ob Lüften oder Entfeuchten etwas gebracht hat. AA berechnet ihn aus Temperatur und relativer Feuchte, sofern kein eigener Sensor für die absolute Feuchte zugeordnet ist. Gibt es auch für die Außenreferenz. |
+| **Lüftungsempfehlung** (`status`) | Was AA im Moment rät. Die tatsächlichen Zustände stehen weiter unten. In den Attributen stehen u. a. die Gründe, Quellen und Messwerte. Für eine Automation, die zwischen Lüften und Kurzlüften unterscheiden muss, ist das der richtige Sensor. |
+| **Absolute Feuchtedifferenz** (`difference`) | Absolute Feuchte im Raum minus die der aktiven Zuluft, in g/m³. Positiv: Die Zuluft enthält weniger Wasser pro m³. Negativ: Sie bringt mehr Feuchte mit. Damit lässt sich entscheiden, ob ein Lüfter genug ausrichten kann. |
+| **Zuluft bei Raumtemperatur** (`potential`) | Wie hoch wäre die relative Feuchte der Zuluft, wenn sie Raumtemperatur hätte? So erklärt sich, warum kalte Außenluft mit 90 % relativer Feuchte einen Raum trocknen kann. Es ist keine Vorhersage des Raumklimas nach dem Lüften. Über 100 % bedeutet rechnerische Übersättigung. |
 
-### Zuluftvergleiche
+## Zuluft
 
-| Entität / Schlüssel | Voraussetzung oder Bedeutung | Wofür sie da ist |
-| --- | --- | --- |
-| **Zulufttemperatur** (`source_temperature`) | Zulufttemperatur (°C); aktive/benannte Quelle. | Abkühlungspotenzial oder unerwünscht kalte/warme Zuluft prüfen, statt jede trockenere Quelle als günstig anzusehen. |
-| **Absolute Zuluftfeuchte** (`source_absolute`) | Absolute Zuluftfeuchte (g/m³); aktive/benannte Quelle. | Feuchtegehalt der Zuluft vergleichen und nachvollziehen, welche Messung der Empfehlung zugrunde liegt. |
-| **Relative Zuluftfeuchte** (`source_relative`) | Relative Zuluftfeuchte (%); aktive/benannte Quelle. | Zeigt die Feuchte bei der Zulufttemperatur; zur Kontrolle, nicht allein als Trocknungskriterium. |
-| **Temperaturdifferenz** (`delta_temperature`) | Raum minus Zulufttemperatur (°C); aktive/benannte Quelle. | Positiv bedeutet kältere Zuluft. Für Wärmeverlust oder Abkühlung unabhängig vom Feuchtevorteil betrachten. |
-| **Zuluft trockener** (`drier`) | An, wenn die gerundete absolute Feuchtedifferenz positiv ist; aktive/benannte Quelle. | Ein reiner physikalischer Vergleich, bewusst ohne Schwellen, Hysterese, Temperaturschutz oder Bestätigung. Für eigene Regeln nützlich, allein keine Lüfterfreigabe. |
+Für bewertete Räume gibt es diese Werte je zugeordneter Zuluftquelle. Bei der Hauptquelle sind sie im Vergleichsmodus von Haus aus aktiv, sonst bei Bedarf aktivieren. Zusätzliche Quellen haben eigene, standardmäßig aktive Werte.
 
-### Empfehlung, Zeiten und Trends
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Zulufttemperatur** (`source_temperature`) | Temperatur der Zuluft in °C. Interessant, wenn es zwar Feuchtigkeit aus dem Raum zu bekommen gilt, der Raum aber nicht auskühlen soll. Bei umschaltbarer Zuluft folgt der unbenannte Sensor der aktiven Quelle. |
+| **Absolute Zuluftfeuchte** (`source_absolute`) | Absolute Feuchte der Zuluft in g/m³. Damit sieht man, welcher Messwert hinter der Trocknungsbewertung steckt. |
+| **Relative Zuluftfeuchte** (`source_relative`) | Relative Feuchte der Zuluft bei ihrer eigenen Temperatur. Für die Kontrolle der Messung gut, für die Entscheidung, ob die Zuluft trockener ist, allein ungeeignet. |
+| **Temperaturdifferenz** (`delta_temperature`) | Raumtemperatur minus Zulufttemperatur in °C. Positiv heißt, dass die Zuluft kälter ist. Damit lässt sich der Wärmeverlust bzw. die mögliche Abkühlung gesondert beurteilen. |
+| **Zuluft trockener** (`drier`) | An, sobald die auf vier Nachkommastellen gerundete absolute Feuchtedifferenz positiv ist. Mehr sagt der Sensor nicht. Ob sich Lüften bei so wenig Unterschied tatsächlich lohnt, entscheidet die Bewertung mit ihren Schwellen und Schutzgrenzen. |
 
-| Entität / Schlüssel | Voraussetzung oder Bedeutung | Wofür sie da ist |
-| --- | --- | --- |
-| **Bestätigte Empfehlung** (`confirmed`) | Bestätigte Empfehlung als Enum; optional. | Erlaubt einer Automation, eine bestätigte Kategorie von der sofortigen Anzeige zu unterscheiden. Beim Wechsel kann noch die vorige Kategorie angezeigt werden; aktuelle Empfehlung mitprüfen. |
-| **Lüften empfohlen** (`recommended`) | Sofortige positive Empfehlung; optional. | Gilt für air, short oder extract; reagiert sofort. Für Anzeigen oder Meldungen ohne erforderliche Mindestdauer. |
-| **Lüften bestätigt** (`stable`) | Bestätigte positive Empfehlung; optional. | An, wenn bestätigte und aktuelle Kategorie positiv sind. Vermeidet Reaktionen auf kurze Änderungen; Quellenwechsel setzt zurück, ungünstige Empfehlung beendet das positive Signal sofort, alte verwendete Werte können Bestätigung sperren. Nicht auf air beschränkt. |
-| **Kurzlüften empfohlen** (`short_only`) | Aktuelle Empfehlung ist short; optional. | Für den Hinweis auf kurze Lüftung statt kalte Luft oder starke Trocknung wie eine unbegrenzte Lüftungsfreigabe zu behandeln. Aus bei Schließempfehlung. |
-| **Entscheidungsgrund** (`reason`) | Maschinenlesbarer Entscheidungsgrund; optional. | Erklärt den Empfehlungswechsel (z. B. geringe Feuchte, kleiner Vorteil, Wärme, Kamin, Öffnungsdauer). Für Meldungen und Fehlersuche ohne Rätselraten anhand einer Farbe. |
-| **Aktive Zuluftquelle** (`name`) | Name der aktiven Zuluftquelle; optional. | Wenn ein Raum Luft von verschiedenen Orten erhalten kann und eine Regel nur für eine Quelle gilt. Die aktive Quelle folgt Zuordnung/Kontakten, nicht automatisch der trockensten Messung. |
-| **Beste Trocknungsquelle** (`best`) | Name der Quelle mit größtem positivem Trocknungsvorteil, sofern vorhanden; optional. | Vergleicht Alternativen. Nur Information, weder automatische Quellenauswahl noch Nachweis eines Luftstroms von dort. |
-| **Taupunkt** (`dew`) | Raumtaupunkt (°C); optional in allen Raummethoden und Referenz. | Zum Vergleich mit bekannter Oberflächentemperatur und Einschätzen möglicher Kondensation. Kein Oberflächentemperatursensor und keine Schimmeldiagnose. |
-| **Taupunkt Zuluft** (`source_dew`) | Taupunkt der aktiven Zuluft (°C); optional. | Für Taupunktvergleich bzw. bekannte kalte Oberflächen bei Zuluft und zur Plausibilitätsprüfung auffälliger Feuchtewerte. |
-| **Temperaturänderung** (`temp_rate`) | Temperaturänderung (°C/h); optional. | Kurztrend, auf eine Stunde hochgerechnet aus etwa zehn Minuten. Erkennt rasche Abkühlung/Erwärmung; unterscheidet sich vom einstellbaren Kamin-Temperaturtrend. |
-| **Relative Feuchteänderung** (`rh_rate`) | Änderung der relativen Feuchte (Prozentpunkte/h); optional. | Komfortänderung oder Feuchtespitzen beobachten. Mit Temperatur interpretieren; nicht unmittelbar Wasserentzug. |
-| **Absolute Feuchteänderung** (`ah_rate`) | Änderung der absoluten Feuchte (g/m³/h); optional. | Änderung der Wassermenge in der Raumluft beim Lüften/Entfeuchten erkennen, einschließlich Feuchtespitzen. Keine Literzahl des entzogenen Wassers. |
-| **Startschwelle** (`start`) | Errechnete Startschwelle (g/m³), soweit Methode vorhanden; optional. | Zeigt den für eine positive Empfehlung aktuell erforderlichen Trocknungsvorteil. Nützlich bei feuchteabhängigen Schwellen; ohne solche Schwelle ggf. unbekannt. |
-| **Stoppschwelle** (`stop`) | Errechnete Fortsetzungsschwelle (g/m³), soweit vorhanden; optional. | Eine niedrigere Schwelle zum Fortsetzen derselben positiven Hystereseentscheidung verhindert Hin-und-her-Schalten nahe der Startgrenze. Kein Abschaltbefehl und nicht für jede Methode vorhanden. |
-| **Empfehlung seit** (`since`) | Zeitpunkt des letzten Wechsels der sofortigen Empfehlung; optional. | Für Dauerprüfungen und Erklärungen. Nicht der tatsächliche Start eines Lüfters; keine zweite Wartezeit unbeabsichtigt addieren. |
-| **Zuletzt Lüften empfohlen** (`last_positive`) | Zeitpunkt der letzten positiven Empfehlung; optional. | Für kürzliche Lüftungsmöglichkeiten oder lange ungünstige Zeiträume. Kein Nachweis, dass wirklich jemand ein Fenster geöffnet hat. |
+## Empfehlung und der Grund dafür
 
-### Grenzen, Kontakte und Diagnose
+Zusätzliche, normalerweise deaktivierte Entitäten für bewertete Räume. Den Taupunkt gibt es auch für reine Raumüberwachung und Außenreferenz.
 
-| Entität / Schlüssel | Voraussetzung oder Bedeutung | Wofür sie da ist |
-| --- | --- | --- |
-| **Lüftungsdauer** (`minutes`) | Beobachtete Öffnungsdauer (min); optional bei Fensterkontakten. | Für Erinnerungen und Auswertung einer Öffnung. Ein beim Start bereits offenes Fenster kann nur teilweise beobachtet worden sein. |
-| **Öffnung beobachtet seit** (`opened_at`) | Zeitpunkt der beobachteten Öffnung; optional bei Fensterkontakten. | Für zeitbezogene Erinnerungen und Ereignisvergleich. Nach Neustart nicht zwingend der tatsächliche Öffnungszeitpunkt. |
-| **CO₂** (`co2`) | Zugeordnetes CO₂ (ppm); optional für bewertete Räume mit Sensor. | Zeigt den bei der Klimabewertung berücksichtigten Wert. Nützlich bei Konflikten zwischen Luftqualität und Feuchte-/Temperaturzielen. |
-| **CO₂ erhöht** (`co2_high`) | An ab eingestellter CO₂-Schwelle; optional bei Sensor. | Für Luftqualitätsmeldungen oder Kombination mit der konkreten Empfehlung. Eine CO₂-Warnung allein ist keine Gesamtbewertung. |
-| **Feuchte hoch** (`high`) | Relative Raumfeuchte ab eingestellter Obergrenze; optional. | Warnung bei feuchtem Raum, unabhängig davon, ob Zuluft hilft. Kann trotz ungünstiger Lüftung aktiv sein. |
-| **Feuchte niedrig** (`low`) | Relative Raumfeuchte unter eingestellter Untergrenze; optional. | Vor unnötiger weiterer Trocknung warnen bzw. diese vermeiden; unabhängig vom positiven reinen Trocknungsvorteil. |
-| **Zu kalt** (`cold`) | Raumtemperatur an/unter Mindestwert; optional. | Für separate Temperaturmeldungen oder eigenen Geräteschutz, kein Heizungs-Schaltbefehl. |
-| **Zu warm** (`hot`) | Raumtemperatur an/über Höchstwert; optional. | Für Hinweise bei Überwärmung oder Kühlentscheidungen; sagt nicht, dass die Zuluft zur Kühlung geeignet ist. |
-| **Temperatur begrenzt Lüftung** (`temp_limit`) | Entscheidungsgrund cold, warm oder cold_air; optional. | Zeigt, wann die Temperatur die aktuelle Bewertung begrenzt. Kein Ersatz für die getrennten Kälte-/Wärmeindikatoren. |
-| **Kamin begrenzt Lüftung** (`fire_limit`) | Entscheidungsgrund fire; optional bei Kaminmodus. | Zeigt, dass der Kamin der Grund für die eingeschränkte Lüftungsempfehlung ist; getrennt vom Kaminbetrieb selbst. |
-| **Fenster offen** (`opened`) | Mindestens ein zugeordnetes tatsächliches Raumfenster offen; optional. | Unterscheidet tatsächliche Öffnung von Empfehlung. Unbekannte Kontakte gelten nicht als sicher geschlossen. Umschaltkontakte separat konfigurieren. |
-| **Fenster schließen** (`close`) | Empfehlung zum Fensterschließen; optional bei Kontakten. | Für Erinnerung bei Abkühlung, Zeitgrenze, zu geringer Trocknung oder weiteren Schließkriterien. Braucht Fensterkontakte; kein physisches Schließkommando. |
-| **Ersatzmesspaar aktiv** (`backup`) | Ersatzmesspaar bzw. gewählter Temperatur-/Feuchte-Fallback aktiv; optional für bewerteten Raum/Referenz. | Zeigt Ersatzbetrieb bei entsprechend konfigurierten Messpaaren oder Primärverfahren. Eine ungenutzte Messstelle bedeutet nicht zwingend Ersatzbetrieb. |
-| **Messwerte prüfen** (`fault`) | Mess- oder Bewertungsproblem; optional. | Diagnose auch für unabhängige Vergleichs- oder optionale Messwerte. Messdetails ansehen; keine reine Freigabe für die aktive Quelle. Ungültig ist nicht gleich gültige Null oder Aus. |
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Bestätigte Empfehlung** (`confirmed`) | Die bestätigte Empfehlung als konkreter Zustand. Nützlich, wenn eine Automation auf eine bestimmte Empfehlung wartet. Während der Wartezeit kann hier noch die vorige Kategorie stehen; deshalb auch die aktuelle Empfehlung prüfen. |
+| **Lüften empfohlen** (`recommended`) | An bei Lüften, Kurzlüften oder sinnvoller Abluft. Ohne zusätzliche Wartezeit. Für die Anzeige oder einen Hinweis reicht das oft aus. |
+| **Lüften bestätigt** (`stable`) | An, wenn die aktuelle UND die bestätigte Empfehlung positiv sind. So kann man kurze Schwankungen aussitzen. Ein Quellenwechsel startet die Bestätigung neu; ungünstige Empfehlungen und alte verwendete Messwerte können das Signal beenden. Auch Kurzlüften und Abluft zählen als positiv. |
+| **Kurzlüften empfohlen** (`short_only`) | An bei Kurzlüften. Die Automation kann damit einen kürzeren Lüftungsvorgang vorsehen. Bei einer Schließempfehlung ist es aus. |
+| **Entscheidungsgrund** (`reason`) | Warum AA gerade zu dieser Empfehlung kommt, etwa zu trocken, zu kalt, zu wenig Feuchtegefälle oder Kaminbetrieb. Gut für eine Meldung, die mehr sagt als die Farbe einer Ampel. Der Rohwert ist eine Kennung. |
+| **Aktive Zuluftquelle** (`name`) | Welche Zuluftquelle gerade für die Bewertung verwendet wird. Wichtig, wenn eine Automation je nach tatsächlicher Luftführung anders arbeiten soll. Die Quelle wird über die Zuordnung und gegebenenfalls Kontakte bestimmt. |
+| **Beste Trocknungsquelle** (`best`) | Name der verfügbaren Quelle mit dem größten positiven Feuchtegefälle. Hilft bei der Wahl einer Lüftungsmöglichkeit, schaltet aber keine Quelle um. Gibt es keine trockenere Quelle, bleibt der Wert aus. |
+| **Taupunkt** (`dew`) | Taupunkt in °C. Vergleiche ihn mit der Temperatur einer bekannten kalten Oberfläche, wenn du Kondensation beurteilen willst. Ohne deren Temperatur kann AA über die Oberfläche nichts aussagen. Auch bei einer Außenreferenz verfügbar. |
+| **Taupunkt Zuluft** (`source_dew`) | Taupunkt der aktiven Zuluft. Dient zum Vergleich mit dem Raum, kalten Oberflächen oder anderen Feuchtemessungen. |
 
-### Kaminerkennung
+## Trends und Zeitpunkte
 
-| Entität / Schlüssel | Voraussetzung oder Bedeutung | Wofür sie da ist |
-| --- | --- | --- |
-| **Temperaturanstieg** (`slope`) | Kamin-Temperaturanstieg (°C/h); automatischer Kaminmodus. | Nutzen des eingestellten rollierenden Erkennungsfensters; erklärt Start/Verlängerung der geschätzten Kaminaktivität. Anders als Kurztrend Grundlage der Kaminerkennung. |
-| **Kaminbetrieb** (`fire`) | Kaminbetrieb; automatisch oder externes Signal. | Berücksichtigt Betrieb bzw. gespeicherte Nachwärme bei der Lüftungsbewertung. Automatische Schätzung kann Nachwärme einschließen; kein Verbrennungs- oder Sicherheitssensor. |
-| **Kaminerkennung eingeschränkt** (`blocked`) | Kaminerkennung eingeschränkt; nur automatischer Modus. | Erklärt, warum ein Anstieg nach Lüftung nicht automatisch als neu angefeuerter Kamin gilt. Die Sperre gilt für Erkennung, nicht als Sicherheitseinrichtung. |
+Optional. Raumtrends gibt es auch ohne Lüftungsempfehlung. Für Öffnungsdauer und -zeitpunkt müssen Fensterkontakte eingerichtet sein. Ein Trend braucht zunächst ausreichend gültige Messwerte.
 
-### Gemeinsame Außenreferenz und Raumklimaüberwachung
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Temperaturänderung** (`temp_rate`) | Wie stark sich die Raumtemperatur in etwa zehn Minuten geändert hat, auf °C/h hochgerechnet. Zeigt schnell, ob der Raum abkühlt oder sich erwärmt. Nicht mit dem einstellbaren Kamintrend verwechseln. |
+| **Relative Feuchteänderung** (`rh_rate`) | Änderung der relativen Feuchte, auf Prozentpunkte pro Stunde hochgerechnet. Zusammen mit der Temperatur betrachten. Nicht als Maß für entzogene Wassermenge verwenden. |
+| **Absolute Feuchteänderung** (`ah_rate`) | Änderung der absoluten Feuchte, in g/m³ pro Stunde. Damit sieht man beispielsweise, ob die Feuchte beim Betrieb des Entfeuchters tatsächlich abnimmt. Das sind keine Liter Wasser im Tank. |
+| **Startschwelle** (`start`) | Wie groß der Trocknungsvorteil gerade sein muss, damit die gewählte Bewertung zu Lüften rät. Gibt es nur als sinnvollen Wert, wenn die Methode eine solche Startschwelle berechnet. Einheit g/m³. |
+| **Stoppschwelle** (`stop`) | Feuchtegefälle in g/m³, oberhalb dessen die bisher positive Hystereseentscheidung fortgesetzt werden kann. Eine eigene, niedrigere Fortsetzungsschwelle verhindert unnötiges Ein- und Ausschalten nahe der Startgrenze. Kein Schaltbefehl. |
+| **Empfehlung seit** (`since`) | Zeitpunkt, seit dem die aktuelle Empfehlung gilt. Damit kann man nachsehen, wie lange AA schon Lüften empfiehlt. Nicht der tatsächliche Einschaltzeitpunkt des Lüfters. |
+| **Zuletzt Lüften empfohlen** (`last_positive`) | Wann AA zuletzt Lüften, Kurzlüften oder Abluft empfohlen hat. Interessant bei langen Zeiträumen ohne Lüftungsmöglichkeit. Keine Aussage darüber, ob tatsächlich gelüftet wurde. |
+| **Lüftungsdauer** (`minutes`) | Wie lange ein zugeordnetes Fenster bereits als offen beobachtet wird, in Minuten. Nützlich für Erinnerungen. War es beim Neustart schon offen, kennt AA die vorherige Öffnungszeit nicht. |
+| **Öffnung beobachtet seit** (`opened_at`) | Zeitpunkt, zu dem eine Öffnung beobachtet wurde. Für Meldungen und Verlauf; nach einem Neustart nicht unbedingt der Zeitpunkt, zu dem das Fenster tatsächlich geöffnet wurde. |
 
-| Entität / Schlüssel | Voraussetzung oder Bedeutung | Wofür sie da ist |
-| --- | --- | --- |
-| **Referenztemperatur** (`temperature`) | Aggregierte Referenztemperatur (°C); Referenzeintrag. | Gemeinsame Quelle für mehrere Räume, ggf. mit reinen Temperaturfühlern; Diagnoseattribute benennen verwendete Messstellen. |
-| **Relative Referenzluftfeuchtigkeit** (`relative`) | Abgeleitete relative Referenzfeuchte (%); Referenzeintrag. | Aus aggregierter Temperatur und absoluter Feuchte berechnet, nicht zwingend arithmetisches Mittel der Stations-RF. Reiner Temperaturrückfall erfindet keine Feuchte. |
-| **Verwendete Messstellen** (`count`) | Anzahl unterschiedlicher Stationen für Temperatur und/oder absolute Feuchte; optional bei Referenz. | Redundanz prüfen. Eine nur für Temperatur genutzte Station zählt mit; nicht zwingend Anzahl der Feuchtemessungen. |
-| **Nicht verwendete Messstellen** (`excluded`) | Anzahl konfigurierter Stationen ohne Beitrag zu einer der beiden Aggregationen; optional bei Referenz. | Erkennen, wie viel der Gruppe ungenutzt ist. Je nach Aggregation können ungenutzte Stationen normal sein und sind nicht automatisch defekt. |
-| **Temperaturspanne** (`spread_temperature`) | Max minus Min verfügbarer gültiger Stations-Temperaturen (°C); optional bei Referenz. | Abweichungen und Messort-Einflüsse prüfen; unbekannt bei weniger als zwei Werten. |
-| **Spanne absolute Feuchte** (`spread_absolute`) | Max minus Min verfügbarer gültiger absoluter Feuchtewerte (g/m³); optional bei Referenz. | Abweichungen der Feuchtewerte erkennen; hilft bei konservativer Aggregation statt Schätzen anhand relativer Feuchte. |
-| **Messqualität** (`quality`) | Referenzqualität als Enum, ok / limited / error; optional bei Referenz. | Unterscheidet verwendbare, eingeschränkte Gruppe von ungültiger Referenz. Details und tatsächliche Werte prüfen; keine erfundene absolute Feuchte. |
-| **Absolute Luftfeuchtigkeit {tag}** (`station_absolute`) | Berechnete absolute Feuchte einer einzelnen mit relativer Feuchte konfigurierten Messstelle (g/m³); Referenz. | Einzelmessstelle gegenüber der Aggregation kontrollieren. Für bereits zugeordnete absolute Feuchte keine zusätzliche berechnete Entität. |
-| **Raumklima** (`climate`) | Qualität der Raummessung als Enum, ok / limited / outdated / error; Anzeige- und Lüftungsüberwachungsmodus. | Für Räume ohne konkrete Lüftungsempfehlung. Attribute enthalten Messwerte/Trends und bei autom. Lüftungsüberwachung vent-Beobachtung. Keine Zusicherung, dass Lüfter fehlerfrei ist. |
+## CO₂, Raumgrenzen und Fensterkontakte
 
-## Warum verschiedene Lüftungssignale?
+Optionale Entitäten für bewertete Räume. CO₂ setzt einen zugeordneten Sensor voraus, die Fensterwerte tatsächliche Raumfensterkontakte und die Kamin-Einschränkung einen aktiven Kaminmodus.
 
-| Rohzustand der Empfehlung | Bedeutung |
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **CO₂** (`co2`) | CO₂-Wert in ppm, sofern ein Sensor für den bewerteten Raum zugeordnet ist. Er kann die Empfehlung beeinflussen, wenn die Luftqualität ungünstig ist, obwohl Temperatur oder Feuchte gegen Lüften sprechen. |
+| **CO₂ erhöht** (`co2_high`) | An ab der eingestellten CO₂-Schwelle. Für eine eigene Luftqualitätsmeldung. Was man anschließend tun sollte, steht in der Lüftungsempfehlung. |
+| **Feuchte hoch** (`high`) | An, wenn die relative Raumfeuchte die Obergrenze erreicht oder überschreitet. Eine Feuchtewarnung ist auch dann sinnvoll, wenn die Zuluft gerade noch feuchter ist. |
+| **Feuchte niedrig** (`low`) | An unter der eingestellten unteren Feuchtegrenze. Nützlich, um unnötige weitere Trocknung zu erkennen, selbst wenn die Zuluft trocken ist. |
+| **Zu kalt** (`cold`) | An, wenn die Raumtemperatur den Mindestwert erreicht oder unterschreitet. Für eine separate Temperaturmeldung oder eine eigene Schutzregel; schaltet keine Heizung. |
+| **Zu warm** (`hot`) | An ab Höchsttemperatur. Damit weiß man, dass der Raum zu warm ist, aber noch nicht, ob die Zuluft zur Abkühlung taugt. |
+| **Temperatur begrenzt Lüftung** (`temp_limit`) | An, wenn Temperatur der konkret ausgewiesene Grund für die eingeschränkte Lüftung ist (cold, warm oder cold_air). Nicht dasselbe wie die unabhängigen Zu-kalt/-warm-Sensoren. |
+| **Kamin begrenzt Lüftung** (`fire_limit`) | An, wenn Kaminbetrieb der konkret ausgewiesene Grund ist, nicht zu lüften (fire). Getrennt vom eigentlichen Kaminsignal. |
+| **Fenster offen** (`opened`) | An, wenn mindestens ein zugeordnetes Raumfenster geöffnet ist. Das ist der Zustand der Kontakte, keine Empfehlung. Unbekannte Kontakte gelten nicht als geschlossen. Umschaltkontakte für die Zuluft werden getrennt zugeordnet. |
+| **Fenster schließen** (`close`) | AA rät, ein geöffnetes Fenster zu schließen, beispielsweise wegen Abkühlung, zu langer Öffnung oder fehlender weiterer Trocknung. Für Erinnerungen, nicht zum Schalten eines Fensterantriebs. Benötigt zugeordnete Fensterkontakte. |
+
+## Messwerte und Ersatzbetrieb
+
+Optional. Ersatzmessung gibt es bei bewerteten Räumen und Außenreferenzen; Messwerte prüfen auch bei reiner Raumüberwachung.
+
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Ersatzmesspaar aktiv** (`backup`) | Zeigt an, wenn AA auf ein Ersatzmesspaar bzw. einen für die gewählte Referenzmethode vorgesehenen Ersatzfühler zurückgegriffen hat. Nicht jede unbenutzte Messstelle bedeutet Ersatzbetrieb. |
+| **Messwerte prüfen** (`fault`) | Ein Hinweis, dass etwas mit den Messwerten oder der Bewertung nicht stimmt. Kann sich auch auf eine nicht aktive Vergleichsquelle beziehen. Zum Nachsehen sind die Messdetails da. Nicht als alleinige Freigabe der aktiven Quelle verwenden, unbekannt ist weder 0 noch aus. |
+
+## Kamin
+
+Bei automatischer Kaminerkennung sind diese drei Entitäten standardmäßig aktiv. Wer ein vorhandenes externes Kaminsignal zuordnet, erhält aus dieser Gruppe nur Kaminbetrieb.
+
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Temperaturanstieg** (`slope`) | Temperaturanstieg in °C/h über das eingestellte Kamin-Erkennungsfenster. Hilft, den Beginn oder die Verlängerung des geschätzten Kaminbetriebs nachzuvollziehen. Nur bei automatischer Kaminerkennung. |
+| **Kaminbetrieb** (`fire`) | An, wenn AA Kaminbetrieb annimmt oder das externe Signal aktiv ist. Nachwärme kann dazugehören. AA berücksichtigt das bei seiner Empfehlung, misst aber weder Feuer noch Rauchgas. |
+| **Kaminerkennung eingeschränkt** (`blocked`) | Zeigt, ob die automatische Erkennung momentan eingeschränkt ist, z. B. nach raschem Temperaturabfall durch Lüften. So wird das erneute Erwärmen nicht sofort als frisch angefeuerter Kamin gewertet. Keine Sicherheitssperre. |
+
+## Außenreferenz und Überwachung
+
+Eine Außenreferenz hat ihr eigenes Gerät. Temperatur, relative/absolute Feuchte und berechnete Stationsfeuchte sind von Haus aus aktiv; Taupunkt und Diagnosen optional. Raumklima ist die Hauptentität für reine Raumüberwachung.
+
+| Entität (Kennung) | Wozu? |
+| --- | --- |
+| **Referenztemperatur** (`temperature`) | Zusammengefasste Temperatur der Außenreferenz. Lässt sich in mehreren Räumen wiederverwenden. Messstellen und tatsächlich verwendete Werte stehen in den Attributen. Reine Temperaturfühler sind möglich. |
+| **Relative Referenzluftfeuchtigkeit** (`relative`) | Relative Referenzfeuchte, aus der zusammengefassten Temperatur und absoluten Feuchte berechnet. Nicht unbedingt dasselbe wie der Mittelwert der einzelnen relativen Feuchten. Ohne Feuchtemesswert wird keine Feuchte erfunden. |
+| **Verwendete Messstellen** (`count`) | Wie viele unterschiedliche Stationen bei Temperatur oder absoluter Feuchte verwendet werden. Auch eine Station, die nur Temperatur liefert, zählt mit. |
+| **Nicht verwendete Messstellen** (`excluded`) | Anzahl der Messstellen, die bei keiner der beiden Berechnungen verwendet werden. Das kann je nach gewähltem Verfahren auch völlig normal sein. |
+| **Temperaturspanne** (`spread_temperature`) | Abstand zwischen niedrigster und höchster gültiger Temperatur. Bei zwei Außenfühlern erkennt man so zum Beispiel, ob einer deutlich wärmer misst. Bei weniger als zwei fehlt der Wert. |
+| **Spanne absolute Feuchte** (`spread_absolute`) | Abstand zwischen niedrigster und höchster gültiger absoluter Feuchte, in g/m³. Hilft, Abweichungen zwischen Außenstationen zu erkennen. Dafür nicht die relativen Feuchtewerte miteinander verwechseln. |
+| **Messqualität** (`quality`) | Messqualität der Außenreferenz (ok, limited, error). Zeigt, ob die Gruppe einwandfrei oder nur eingeschränkt nutzbar ist, oder ob die Referenz ungültig ist. Details stehen bei den Messstellen. |
+| **Absolute Luftfeuchtigkeit {tag}** (`station_absolute`) | Absolute Feuchte einer bestimmten Außenmessstelle, aus Temperatur und relativer Feuchte berechnet. Damit kann man Einzelwerte und Referenz vergleichen. Bei direkt zugeordneter absoluter Feuchte braucht man keinen weiteren berechneten Sensor. |
+| **Raumklima** (`climate`) | Hauptentität für „Nur Raumklima anzeigen“ und „Automatische Lüftung überwachen“. Der Zustand zeigt die Messqualität (ok, limited, outdated, error). Im Attribut vent stehen beim Überwachungsmodus die Beobachtungen zur Trocknung. Das ist keine Diagnose der Lüftertechnik. |
+
+## Weshalb so viele Entitäten für die Lüftung?
+
+Ich wollte nicht, dass man für jede kleine Abweichung wieder einen Helfer in Home Assistant anlegen muss. Andererseits ist die Frage, ob Zuluft trockener ist, nicht gleichbedeutend mit der Frage, ob man lüften sollte.
+
+- **Zuluft trockener:** Der rein physikalische Vergleich.
+- **Lüftungsempfehlung:** Bewertung des Vergleichs unter Berücksichtigung der eingestellten Grenzen und der gewählten Bewertungsmethode.
+- **Lüften empfohlen:** Die Bewertung fällt jetzt positiv aus.
+- **Lüften bestätigt:** Die positive Bewertung wurde für die eingestellte Wartezeit bestätigt und ist weiterhin positiv. Bei einem Quellenwechsel wird die Bestätigung neu aufgebaut. Alte verwendete Messwerte können eine Bestätigung verhindern.
+
+Es gibt drei positive Kategorien: Lüften, Kurzlüften und sinnvolle Abluft. Wer nur bei einer davon etwas schalten will, muss zusätzlich den konkreten Empfehlungszustand abfragen. Beim Wechsel zwischen zwei positiven Kategorien ist es möglich, dass der bestätigte Zustand kurz hinter der aktuellen Empfehlung zurückbleibt.
+
+Für Automationen sind die sprachunabhängigen Zustände entscheidend:
+
+| Zustand | Anzeige |
 | --- | --- |
 | `air` | Lüften |
 | `short` | Kurz lüften |
@@ -114,38 +145,42 @@ Hier stehen die tatsächlichen Sensor- und Binärsensornamen aus 0.6.0. Die Vora
 | `unneeded` | Abluft nicht nötig |
 | `compare` | Vergleich ohne Bewertung |
 | `error` | Sensorfehler |
-| `monitor` | Raumklima (Karte/Statusattribut; Raumklima-Entität zeigt Messqualität) |
+| `monitor` | Raumklima (Attribut/Karte; Hauptentität der Überwachung zeigt Messqualität) |
 
-Beide positiven Empfehlungs-Binärsensoren umfassen `air`, `short` und `extract` und bedeuten deshalb nicht dasselbe wie **Zuluft trockener**. Trockenere Zuluft kann den Raum auskühlen, einen zu kleinen Vorteil bringen oder unnötig sein. Eine **bestätigte** positive Empfehlung braucht die eingestellte Wartezeit; die aktuelle Empfehlung muss ebenfalls positiv sein. Beim Wechsel zwischen positiven Kategorien kann die bestätigte Kategorie kurz von der aktuellen abweichen. Ein Quellenwechsel setzt die Bestätigung zurück. Ungünstige Empfehlung oder ungültige Daten können das positive Signal sofort aufheben.
+Auch nicht jeder Wert, den die Karte anzeigt, muss ein eigener Sensor sein. Relative Feuchtedifferenz in Prozentpunkten, Gründe, einzelne Quellen, Messwarnungen, Grenzen, Tageswerte und Fensterstatistik stehen in den Attributen der Hauptentität. Bei automatischer Lüftungsüberwachung gehört dazu auch `vent`.
 
-Nicht jede Karteninformation ist eine separate Entität: z. B. relative Feuchtedifferenz (Prozentpunkte), Quellenliste und Einzelbewertung, Messwarnungen, Temperatur-/Feuchtegrenzen, beobachtete Tageshöchst- und Tiefstwerte, Fensterstatistik und automatische Lüftungsbeobachtung (`vent`). Diese bei Bedarf aus den Attributen der Hauptbewertungs-/Raumklima-Entität lesen. Die Referenztemperatur stellt Diagnose und verwendete Messstellen bereit. Nicht eigens doppelte Entitäten anlegen, nur um die Karte nachzubauen.
+### Mehrere Zuluftquellen
 
-**Zur ersten Quelle:** Die unbeschrifteten Zuluft-Messwerte und Zuluft-trockener-Indikatoren sowie Haupt-Differenz/Potenzial folgen der aktuell aktiven Quelle. Zusätzliche mit Quellnamen beschriftete Werte bleiben der jeweiligen konfigurierten Quelle zugeordnet; sie werden nicht automatisch zur Steuerung ausgewählt. Alle Einzelquellen, auch die erste konfigurierte Quelle, wenn sie inaktiv ist, stehen im Attribut `sources` der Hauptentität in Konfigurationsreihenfolge. `extra_source_temperature`, `extra_source_absolute`, `extra_source_relative`, `extra_delta_temperature`, `extra_difference`, `extra_potential` und `extra_drier` sind Kennungen für diese zusätzlichen Quellwerte, keine anderen Berechnungsmethoden.
+Bei einer Umschaltung folgen die unbenannten Zuluftwerte, die Hauptdifferenz und die Zuluft bei Raumtemperatur der gerade aktiven Quelle. Die zusätzlich mit dem Namen der betreffenden Quelle angezeigten Entitäten bleiben hingegen fest zugeordnet. Ihre Kennungen lauten `extra_source_temperature`, `extra_source_absolute`, `extra_source_relative`, `extra_delta_temperature`, `extra_difference`, `extra_potential` und `extra_drier`. Anhand der Liste `sources` in den Attributen der Empfehlung lassen sich die einzelnen Quellen (auch die erste, wenn sie nicht aktiv ist) in der eingerichteten Reihenfolge abfragen.
 
-## Praxisbeispiele
+## Beispiele
 
-### Lagerraum mit Zuluft über einen Vorraum
+### Ein Lagerraum mit Lüfter und angrenzendem Vorraum
 
-Angenommen, ein Lagerraum besitzt einen Lüfter, der Luft aus dem Vorraum nachströmen lässt. Im Vorraum ist manchmal ein Fenster geöffnet. Hauptzuluft ist der Vorraum, Außenluft eine separate Vergleichsquelle. Einen kontaktgesteuerten Wechsel nur dann ausdrücklich einrichten, wenn der offene Kontakt den tatsächlichen relevanten Luftweg verändert. Der Umschaltkontakt ist nicht dasselbe wie der Fensterkontakt des Lagerraums.
+Nehmen wir an, ein Lagerraum wird über einen Vorraum belüftet. Öffnet jemand im Vorraum ein Fenster oder eine Außentür, kann sich ändern, von wo die Luft kommt. Genau dafür gibt es die unterschiedlichen Zuluftquellen und die Umschaltkontakte. Ein Vergleich allein löst keinen Wechsel aus. Die Kontakte müssen zur tatsächlichen Luftführung passen.
 
-Bei 10,0 g/m³ absoluter Feuchte im Lagerraum, 8,8 im Vorraum und 9,8 außen hat der Vorraum 1,2 g/m³ Trocknungsvorteil, außen nur 0,2. Der Vergleich bleibt verfügbar, solange der Vorraum aktiv ist. Wählt der Kontakt Außenluft, bewertet AA stattdessen deren 0,2 Vorteil. Ein größerer Vorteil im Vorraum ist kein Grund, so zu tun, als käme die Zuluft immer noch von dort.
+Innen sind es 10,0 g/m³, im Vorraum 8,8 und draußen 9,8. Der Vorraum bietet einen Vorteil von 1,2 g/m³, draußen nur 0,2. Bei geschlossener Außentür kann der Vorraum die Hauptzuluft sein; wenn der Kontakt die Außenluft aktiviert, gilt deren kleinerer Vorteil. Es hilft nichts, wenn AA in diesem Fall weiter mit der trockeneren Luft des Vorraums rechnet.
 
-Bei feuchteabhängiger Hysterese vermeiden z. B. 1,0 g/m³ Start- und 0,8 g/m³ Fortsetzungsschwelle ständiges Umschalten nahe der Grenze. Ein separates externes Entfeuchtungsbedarfssignal und seine Stoppschwelle können die Wahl der Stufe beeinflussen. **Startschwelle**, **Stoppschwelle**, **Aktive Zuluftquelle**, **Lüftungsempfehlung** und **Lüften bestätigt** sind hier gemeinsam sinnvoll. Eine Lüfterautomation sollte die gewünschte Kategorie (z. B. `air`), deren Bestätigung und aktive Quelle prüfen und zusätzlich eigene echte Kontakte, Leistungs-/Schalterrückmeldung, Mindestpause und maximale Laufzeit berücksichtigen. Ausfall der Quelle oder benötigter Werte gilt nicht als Freigabe. Gerätevorrang, Standort und Schutz eines mobilen Entfeuchters bleiben außerhalb von AA.
+Je feuchter der Raum, desto eher kann sich auch ein kleineres Feuchtegefälle lohnen. Und wer einen Lüfter ansteuert, will nicht, dass er an seiner Startschwelle ständig ein und aus geht. Eine beispielhafte Startschwelle von 1,0 und Fortsetzungsschwelle von 0,8 g/m³ löst dieses Problem. Ein vorhandener Entfeuchtungsbedarf mit Stoppschwelle kann die Feuchtestufe mitbestimmen. Die beiden Schwellen, der Bedarf und die tatsächlich aktive Quelle sind also nicht bloß irgendwelche Zahlen für die Karte.
 
-### Zwei Außenstationen und ein Temperaturersatz
+Soll ein Lüfter nur bei voller Empfehlung und nicht bei Kurzlüften laufen, prüft die Automation beispielsweise `air`, die Bestätigung und die aktive Quelle. Dazu kommen die tatsächlichen Tür-/Fensterkontakte, Schalterrückmeldung, eigene Laufzeitgrenze, Pause und gegebenenfalls Vorrang des Entfeuchters. Bei fehlenden notwendigen Daten nicht einschalten. Ein von AA bestätigtes Signal ersetzt diese Regeln nicht.
 
-Zwei Temperatur-/Feuchtestationen melden 8 und 10 g/m³, innen sind es 9,7 g/m³. Das Mittel ist 9; der Vergleich ergibt +0,7 Trocknungsvorteil. Beim **Maximum** der absoluten Feuchte ist die Referenz 10 und der Vergleich ergibt −0,3. Das Maximum ist sinnvoll für bewusst konservative Trocknungsentscheidungen. Keiner der Werte behauptet, die Feuchte genau an deinem Fenster zu kennen. Bei der Temperaturaggregation kann das Mittel der verfügbaren Thermometer verwendet werden, die einem Feuchtemesspaar zugeordnet sind, mit dem ersten gültigen verbliebenen Temperaturfühler als Ersatz, falls kein Thermometer eines Messpaars gültig ist. Referenzqualität, Messstellenanzahl/-ausschluss und Spanne helfen, Abweichungen zu erkennen. Steht nur ein reiner Temperaturersatz zur Verfügung, bleibt Feuchte unbekannt.
+### Außenreferenz: Welche Messstelle ist die richtige?
 
-### Wohnraum mit Kamin
+Zwei Außenstationen messen 8 bzw. 10 g/m³. Innen sind es 9,7. Beim Mittelwert von 9 g/m³ sieht es nach einem Vorteil von 0,7 aus. Beim Maximum von 10 g/m³ ist der Unterschied hingegen −0,3. Wer lieber konservativ entscheidet, kann deshalb das Maximum der gültigen absoluten Feuchte nutzen.
 
-Automatische Schätzung aktivieren oder vorhandenes Betriebssignal zuordnen. Getrennte Kaminaktivität, Temperaturanstieg, Erkennungssperre und Einschränkung der Empfehlung erklären insbesondere, warum ein starker Temperaturanstieg nach Lüften nicht unbedingt als neuer Kaminbetrieb erkannt werden soll. Hohe Feuchte kann dennoch eine abweichende Empfehlung bedingen. Keine dieser Entitäten ist Rauchmelder, Gerätesteuerung oder Ersatz einer unabhängigen Sicherheitseinrichtung.
+Bei „Temperaturmittel mit Ersatz“ zählt für die Temperatur zunächst das Mittel gültiger Thermometer mit zugeordneter Feuchte. Sind sämtliche dieser Temperaturen ungültig, zählt der erste gültige verbliebene Temperaturfühler. Ist das nur ein Thermometer, bleibt die Feuchte unbekannt. Anhand der Messstellenanzahl, ausgeschlossenen Messstellen, Spannweite und Messqualität lässt sich nachvollziehen, wie die Referenz zustande kommt.
+
+### Kamin
+
+Wurde ein Raum durch Lüften schnell abgekühlt, kann er sich danach genauso schnell wieder erwärmen. Daraus zu schließen, dass jemand gerade den Kamin angefeuert hat, wäre unsinnig. Dafür gibt es den Kamin-Temperaturtrend, die Erkennungseinschränkung und den eigentlichen Kaminbetrieb als getrennte Entitäten. AA berücksichtigt das bei seiner Lüftungsbewertung. Wer bereits ein Betriebssignal hat, kann es stattdessen zuordnen. Das alles ist keine Verbrennungsüberwachung und sagt nichts über die Betriebssicherheit des Ofens aus.
 
 ### Badezimmer mit eigener Lüfterregelung
 
-**Automatische Lüftung überwachen** wählen, statt eine fiktive Außenzuluft oder eine empfohlene Lüftersteuerung einzurichten. Temperatur und Feuchte reichen zur Beobachtung der Trocknung nach einem Feuchteanstieg. Optional helfen Lüfterstatus, Leistung, Türkontakt und passende Zuluft-/Außenmesspaare, Trocknung im Sommer oder bei feuchter Zuluft zu beurteilen. Hauptentität **Raumklima** und ihr Attribut `vent` enthalten die Beobachtung; **Messwerte prüfen** weist auf Eingabeprobleme hin. Langsame Trocknung allein beweist keinen Lüfterdefekt. Beim Wechsel eines bestehenden Raums auf Überwachungsmodus werden frühere Zuluftzuordnungen entfernt; daher vorher sichern.
+Wenn der Badlüfter bereits eine eigene Regelung hat, will man nicht unbedingt eine weitere bauen. Interessanter ist möglicherweise, ob die Feuchte nach dem Duschen wieder zurückgeht und wie lange das dauert. Dafür gibt es „Automatische Lüftung überwachen“. Bei Bedarf können Lüfterstatus, Leistung, Türkontakt sowie Zuluft- und Außenwerte mit betrachtet werden. Denn wenn die nachströmende Luft im Sommer selbst sehr feucht ist, kann auch ein völlig intakter Lüfter wenig erreichen. Die Beobachtung steht in `vent` der Raumklima-Entität. Langsame Trocknung ist daher nicht automatisch ein Lüfterdefekt. Beim Wechsel eines bestehenden Raums auf diese Methode werden die alten Zuluftzuordnungen entfernt; vorher sichern.
 
-### Erinnerung bei geöffnetem Fenster
+### Wann sollte das Fenster wieder zu?
 
-Den tatsächlichen Zustand **Fenster offen** und **Fenster schließen** für eine Meldung kombinieren, wenn die eingestellten Zeit-/Temperatur-/Feuchtekriterien erfüllt sind. Wo verfügbar beobachteten Öffnungszeitpunkt bzw. Dauer nutzen, doppelte Meldungen vermeiden. Ein bereits beim Start offenes Fenster kann nur teilweise beobachtet worden sein. Unbekannter Kontakt gilt nie als sicher geschlossen.
+Eine Einschaltmeldung bei günstigem Feuchtegefälle hilft wenig, wenn danach vergessen wird, das Fenster zu schließen. Mit **Fenster offen** und **Fenster schließen** lässt sich eine Erinnerung bauen, etwa wenn es zu kalt wird, die Öffnung zu lange dauert oder das Lüften nichts mehr bringt. Die beobachtete Öffnungszeit bzw. -dauer hilft dabei. Nach Neustart kennt AA nicht zwingend den tatsächlichen Öffnungszeitpunkt; unbekannte Kontaktzustände niemals als sicher geschlossen auswerten. Vorhandene Meldungen nicht doppelt einrichten.
 
-Einrichtung und genaue einstellbare Schwellen stehen in der [ausführlichen Anleitung](Anleitung-und-Entwicklung.md) und im [englischen Einstiegsleitfaden](Getting-started.md). Die Beispiele sind fiktiv; eigene Quellen, Grenzwerte, Messgültigkeit und tatsächliche Wirkung vor Anbindung einer Automation prüfen.
+Alle genannten Werte und Räume sind Beispiele, keine Vorschriften für deine Anlage. Welche Schwellen einstellbar sind und wie die Einrichtung läuft, steht in der [ausführlichen Anleitung](Anleitung-und-Entwicklung.md). Prüfe die Messwerte und das Verhalten deiner Automationen, bevor du vorhandene Steuerungen ersetzt.

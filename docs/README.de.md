@@ -2,23 +2,22 @@
 
 ![Air Advisor](../custom_components/air_advisor/brand/icon.png)
 
-Ich wollte wissen, wann es sinnvoll ist, ein Fenster zu öffnen, und wann ich es besser bleiben lasse. Air Advisor ist eine lokale Home-Assistant-Integration, die diese Frage anhand vorhandener Klimasensoren beantwortet.
+Ein Fenster zu öffnen ist nicht immer sinnvoll. Unter Umständen steigt danach die Luftfeuchte im Raum oder man kühlt ihn einfach nur aus. Ich wollte, dass Home Assistant mir sagen kann, wann sich das Lüften tatsächlich lohnt. Dazu verwendet Air Advisor die Klimasensoren, die ohnehin vorhanden sind. Die Integration läuft lokal.
 
 ## Was Air Advisor kann
 
-- Temperatur, relative und absolute Luftfeuchtigkeit sowie Taupunkt anzeigen und vergleichen.
-- Mehrere Messstellen zu einer gemeinsamen Außenreferenz zusammenfassen.
-- Raumklima mit Außenluft oder der Zuluft aus anderen Räumen vergleichen.
-- Empfehlungen zum Lüften anhand von Feuchte, Temperaturen und einstellbaren Komfortgrenzen geben.
-- Zuluft automatisch anhand von Fenster- und Türkontakten wechseln, wenn entsprechend konfiguriert.
-- Fensteröffnungen, Lüftungserfolg und Messqualität beobachten; bei Bedarf den Kaminbetrieb berücksichtigen.
-- Alle Räume in einer gemeinsamen Übersicht oder in einzelnen Karten darstellen.
-- Trocknung nach einem Feuchteanstieg beobachten und verfügbare Außen- und Zuluftwerte berücksichtigen.
-- Tageshöchst- und Tiefstwerte in den Raumdetails anzeigen.
+- Zeigt Temperatur, relative und absolute Feuchte, Taupunkt sowie die Höchst- und Tiefstwerte des Tages.
+- Fasst mehrere Außenfühler zu einer Referenz zusammen, die sich für mehrere Räume verwenden lässt.
+- Empfiehlt, ob und wie gelüftet werden sollte. Dabei kann die Zuluft direkt von draußen oder aus einem anderen Raum kommen. Temperatur- und Feuchtegrenzen sind für jeden Raum einstellbar.
+- Je nach zugeordneten Fenster- und Türkontakten kann sich die für die Bewertung verwendete Zuluftquelle ändern.
+- Zeigt, wie lange ein Fenster offen ist, ob das Lüften etwas gebracht hat und ob noch brauchbare Messwerte vorhanden sind.
+- Kann den Kaminbetrieb berücksichtigen.
+- Hat ein Lüfter seine eigene Regelung, lässt sich dennoch beobachten, wie lange es dauert, bis die Feuchte wieder sinkt. Außen- und Zuluftmesswerte können in diese Betrachtung eingehen.
+- Zeigt einzelne Räume oder das ganze Haus auf einem Dashboard.
 
 ## In Arbeit
 
-- Überflüssige Home-Assistant-Helfer und Templates loswerden, indem die Integration deren Berechnungen übernimmt.
+Ich möchte möglichst viele unnötige Helfer und Templates loswerden. Diese Werte sollen in HA verfügbar sein, ohne dass sich jeder wieder dieselben Templates zusammenbauen muss.
 
 Air Advisor sagt dir, wann Lüften sinnvoll ist. Was du oder deine Automationen daraus machen, bleibt dir überlassen. Die Integration schaltet selbst keine Geräte.
 
@@ -30,7 +29,7 @@ Wer sich daran stört, soll sich zum Teufel scheren. Programmierer sind ohnehin 
 
 ## Stand und Dokumentation
 
-- Aktueller Entwicklungsstand: `0.6.0` (noch kein Marktplatz-Katalogeintrag).
+- Öffentliche Vorabversion: `0.6.0` (noch kein Marktplatz-Katalogeintrag).
 - [Ausführliche Anleitung, Konfiguration und Changelog](Anleitung-und-Entwicklung.md)
 - [Entitäten und Anwendungsfälle](Entities-and-use-cases.de.md) · [English](Entities-and-use-cases.md)
 - Lizenz: [GPL-3.0-only](../LICENSE).
