@@ -1,6 +1,6 @@
 # Air Advisor — setup and usage
 
-[German detailed guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md)
+[German detailed guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md) · [Entities and use cases](Entities-and-use-cases.md)
 
 ## Installation · 0.6.0 preview · GPL-3.0-only
 

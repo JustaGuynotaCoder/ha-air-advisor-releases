@@ -156,6 +156,8 @@ Beim nächsten Raum eine vorhandene Quelle auswählen und die vorgeschlagenen Se
 
 ### Entitäten für Automationen
 
+Die [Entitäten- und Anwendungsfallübersicht](Entities-and-use-cases.de.md) erklärt alle optionalen und regulären Entitäten, ihre Voraussetzungen und den konkreten Einsatzzweck.
+
 Jeder Raum erhält eigene Entitäten für Temperatur, relative und absolute Luftfeuchtigkeit. Bei bewerteten Räumen kommen die Empfehlung, die absolute Feuchtedifferenz und die Zuluftfeuchte bei Raumtemperatur hinzu. Das Attribut `relative_difference` der Empfehlung liefert den Abstand in Prozentpunkten. Für einzelne Quellen steht es unter `sources`. Es ist keine weitere Entität dafür nötig. Werte der Zuluft über 100 % bei Raumtemperatur bedeuten rechnerische Übersättigung.
 
 Für jede Quelle gibt es Zulufttemperatur, absolute und relative Zuluftfeuchte, Temperaturdifferenz und „Zuluft trockener“. Bei der ersten Quelle sind diese fünf Entitäten nur im Vergleichsmodus ab Werk aktiviert. In den übrigen Methoden lassen sie sich in der Entitätenliste des Geräts freischalten. Weitere Quellen erhalten zusätzlich ihre eigene absolute Feuchtedifferenz und ihre eigene Zuluftfeuchte bei Raumtemperatur.
