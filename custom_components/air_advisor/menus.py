@@ -1,0 +1,767 @@
+"""Short steps for local overrides, shared settings and read-only integrations."""
+
+import voluptuous as vol
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import selector as sel
+
+from . import DOMAIN, backup, entries
+from .extras import apply_suggestions, proposals
+from .onboarding import ApprovedRoom, markdown, options, same_room
+from .settings import (
+    BASE,
+    EXT,
+    GROUPS,
+    LISTS,
+    RANGES,
+    SHARED,
+    central,
+    effective,
+    ids,
+    inherited,
+    valid,
+)
+
+TIMES = {"warn", "strong", "age", "skew", "cross_skew"}
+
+
+def entity(key, o):
+    domains = {
+        "vent_fan": ["fan", "switch", "binary_sensor"],
+        "vent_door": ["binary_sensor"],
+        **{
+            key_0: ["sensor"]
+            for key_0 in ("vent_t", "vent_h", "out_t", "out_h", "vent_power")
+        },
+        "windows": ["binary_sensor"],
+        "route": ["binary_sensor", "input_boolean", "switch"],
+        "fan": ["switch", "fan", "binary_sensor"],
+        "dryer": ["switch", "humidifier", "binary_sensor"],
+        "need": ["input_boolean", "binary_sensor"],
+        "locked": ["input_boolean", "binary_sensor"],
+        "co2": ["sensor"],
+        "absolute": ["sensor"],
+        "automation": ["automation", "input_boolean", "switch"],
+        "stop_sensor": ["sensor", "input_number"],
+    }
+    domain = domains.get(key)
+    field = vol.Optional(
+        key, description={"suggested_value": o[key]} if o.get(key) else {}
+    )
+    return {
+        field: sel.EntitySelector(
+            sel.EntitySelectorConfig(
+                **({"domain": domain} if domain else {}), multiple=key in LISTS
+            )
+        )
+    }
+
+
+def knob(k):
+    if k == "priority":
+        return sel.SelectSelector(
+            sel.SelectSelectorConfig(
+                options=["balanced", "dry", "cool"],
+                translation_key="priority",
+                mode=sel.SelectSelectorMode.DROPDOWN,
+            )
+        )
+    if k not in RANGES:
+        return bool
+    lo, hi, step = RANGES[k]
+    return sel.NumberSelector(
+        sel.NumberSelectorConfig(
+            min=lo, max=hi, step=step, mode=sel.NumberSelectorMode.BOX
+        )
+    )
+
+
+class Restore:
+    async def async_step_restore(self, user_input=None):
+        if not user_input:
+            names = await self.hass.async_add_executor_job(
+                backup.files, backup.folder(self.hass)
+            )
+            if not names:
+                return self.async_abort(reason="no_backup")
+            return self.form(
+                "restore", {vol.Required("file"): options([(n, n) for n in names])}
+            )
+        try:
+            self.payload = await self.hass.async_add_executor_job(
+                backup.read, backup.folder(self.hass), user_input["file"]
+            )
+            backup.validate(self.hass, self.payload)
+        except (
+            OSError,
+            ValueError,
+            TypeError,
+            KeyError,
+            AttributeError,
+            RecursionError,
+        ):
+            return self.async_abort(reason="bad_backup")
+        self.before = [(e.entry_id, e.options or e.data) for e in entries(self.hass)]
+        self.plan = []
+        known = []
+        missing = set()
+        for c in self.payload["rooms"]:
+            match = [eid for eid, d in self.before if same_room(c, d)]
+            if (
+                len(match) > 1
+                or any(same_room(c, d) for d in known)
+                or match
+                and match[0] in [x for x, _ in self.plan]
+            ):
+                return self.async_abort(reason="bad_backup")
+            if any(
+                (d.get("profile") == "reference") != (c["profile"] == "reference")
+                or c["profile"] == "reference"
+                and c["rid"] != d["rid"]
+                for eid, d in self.before
+                if eid in match
+            ):
+                return self.async_abort(reason="bad_backup")
+            known.append(c)
+            self.plan.append((match[0] if match else None, c))
+            missing.update(x for x in ids(c) if self.hass.states.get(x) is None)
+        added = [markdown(c["room"]) for eid, c in self.plan if not eid]
+        updated = [markdown(c["room"]) for eid, c in self.plan if eid]
+        return self.form(
+            "restore_confirm",
+            {vol.Required("confirm", default=False): bool},
+            added=", ".join(added) or "—",
+            updated=", ".join(updated) or "—",
+            missing=", ".join(sorted(missing)) or "—",
+        )
+
+    async def async_step_restore_confirm(self, user_input=None):
+        if not user_input or not user_input["confirm"]:
+            return self.async_abort(reason="cancel")
+        if self.before != [
+            (e.entry_id, e.options or e.data) for e in entries(self.hass)
+        ]:
+            return self.async_abort(reason="areas_changed")
+        shared = self.payload["defaults"]
+        touched = {i for i, c in self.plan}
+        if any(
+            not valid(effective(self.hass, c, shared))
+            for i, c in self.before
+            if i not in touched
+        ):
+            return self.async_abort(reason="bad_backup")
+        if self.before:
+            try:
+                await self.hass.async_add_executor_job(
+                    backup.save, backup.folder(self.hass), backup.export(self.hass)
+                )
+            except OSError:
+                return self.async_abort(reason="write_error")
+        await backup.set_defaults(self.hass, shared)
+        new = []
+        for eid, c in self.plan:
+            if eid:
+                self.hass.config_entries.async_update_entry(
+                    self.hass.config_entries.async_get_entry(eid),
+                    options=c,
+                    title=c["room"],
+                )
+            else:
+                new.append(c)
+        if not new:
+            return self.async_abort(reason="restored")
+        first, *rest = new
+        for c in rest:
+            result = await self.hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": SOURCE_USER}, data=ApprovedRoom(c)
+            )
+            if result["type"] != FlowResultType.CREATE_ENTRY:
+                return self.async_abort(reason="partial")
+        return await self.create_room(first)
+
+
+class Settings:
+    def tr(self, de, en):
+        return de if self.hass.config.language.startswith("de") else en
+
+    async def async_step_init(self, user_input=None):
+        self.original_defaults = self.hass.data[DOMAIN]["defaults"]
+        self.raw = dict(self.config_entry.options or self.config_entry.data)
+        self.old = effective(self.hass, self.raw)
+        self.global_mode = False
+        profile = self.raw["profile"]
+        if profile == "reference":
+            opts = ["reference", "quality", "spread", "diagnostics"]
+            if self.overrides():
+                opts.insert(-1, "defaults")
+        elif profile in ("monitor", "vent"):
+            opts = ["room_edit", "contacts", "local", "diagnostics"]
+            if profile == "vent":
+                opts.insert(1, "ventilation")
+        else:
+            opts = [
+                "room_edit",
+                "supply_edit",
+                "comfort",
+                "connect",
+                "local",
+                "diagnostics",
+            ]
+        return self.async_show_menu(step_id="init", menu_options=opts)
+
+    async def async_step_ventilation(self, user_input=None):
+        from .settings import VENT
+
+        error = None
+        if user_input is not None:
+            c = {k: v for k, v in self.raw.items() if k not in VENT}
+            c.update(
+                {
+                    k: v
+                    for k, v in user_input.items()
+                    if v or k in ("vent_learn", "vent_default")
+                }
+            )
+            if any(
+                bool(c.get(t)) != bool(c.get(h)) or c.get(t) and c[t] == c[h]
+                for t, h in (("vent_t", "vent_h"), ("out_t", "out_h"))
+            ):
+                error = "vent_pair"
+            else:
+                return self.preview(c)
+        schema = {
+            vol.Required(
+                "vent_default", default=self.raw.get("vent_default", True)
+            ): bool,
+            vol.Required("vent_learn", default=self.raw.get("vent_learn", True)): bool,
+        }
+        for key in VENT:
+            schema.update(entity(key, self.raw if user_input is None else user_input))
+        return self.form("ventilation", schema, error)
+
+    async def async_step_external_value(self, user_input=None):
+        if user_input is not None:
+            c = dict(self.raw)
+            c.pop("absolute", None)
+            if user_input.get("absolute"):
+                c.update(user_input)
+            return self.preview(c)
+        return self.form("external_value", entity("absolute", self.raw))
+
+    async def async_step_supply_edit(self, user_input=None):
+        self.changes = []
+        self.index = 0
+        self.cfg = {**self.raw, "sources": []}
+        self.supply_only = True
+        return await self.async_step_pick()
+
+    async def async_step_fire_mode(self, user_input=None):
+        from .config_flow import choice
+
+        if not user_input:
+            return self.form(
+                "fire_mode",
+                {
+                    vol.Required(
+                        "fire_mode", default=self.old.get("fire_mode", "none")
+                    ): choice(["none", "auto", "external"], "fire_mode")
+                },
+            )
+        self.changes = []
+        self.cfg = dict(self.raw, **user_input)
+        if self.cfg["fire_mode"] != "external":
+            self.cfg.pop("signal", None)
+        if self.cfg["fire_mode"] == "none":
+            return self.preview(self.cfg)
+        return await self.async_step_fire()
+
+    async def async_step_export(self, user_input=None):
+        try:
+            name = await self.hass.async_add_executor_job(
+                backup.save, backup.folder(self.hass), backup.export(self.hass)
+            )
+        except OSError:
+            return self.async_abort(reason="write_error")
+        return self.async_abort(reason="saved", description_placeholders={"file": name})
+
+    async def async_step_copy_room(self, user_input=None):
+        others = {
+            e.entry_id: e.options or e.data
+            for e in self.others()
+            if (e.options or e.data)["profile"] == self.old["profile"]
+        }
+        if not others:
+            return self.async_abort(reason="no_copy")
+        if user_input:
+            source = effective(self.hass, others[user_input["copy"]])
+            return self.preview(
+                {
+                    **self.raw,
+                    **{k: source[k] for k in BASE},
+                    "inherit": sorted(inherited(source)),
+                }
+            )
+        return self.form(
+            "copy_room",
+            {
+                vol.Required("copy"): options(
+                    [(k, v["room"]) for k, v in others.items()]
+                )
+            },
+        )
+
+    async def async_step_local(self, user_input=None):
+        self.global_mode = False
+        opts = ["quality", "external_value"]
+        if self.overrides():
+            opts.insert(0, "defaults")
+        if self.raw["profile"] not in ("monitor", "vent"):
+            opts += ["delay"]
+            if any(src.get("second_t") for src in self.raw["sources"]):
+                opts.append("spread")
+            if self.raw.get("windows"):
+                opts += ["closing"]
+            if self.raw.get("hysteresis") and self.raw["profile"] == "compare":
+                opts += ["bands"]
+            if self.raw.get("fire_mode") == "auto":
+                opts += ["hearth"]
+            if any(
+                (e.options or e.data)["profile"] == self.raw["profile"]
+                for e in self.others()
+            ):
+                opts.append("copy_room")
+        return self.async_show_menu(step_id="local", menu_options=opts)
+
+    def topics(self):
+        if self.raw["profile"] in ("monitor", "vent"):
+            return ["quality"]
+        return [
+            k
+            for k in GROUPS
+            if (k != "bands" or self.raw["profile"] == "compare")
+            and (k != "hearth" or self.raw.get("fire_mode") == "auto")
+            and (k != "summer" or self.raw["profile"] not in ("compare", "extract"))
+        ]
+
+    async def async_step_shared(self, user_input=None):
+        self.global_mode = True
+        return self.async_show_menu(
+            step_id="shared",
+            menu_options=[
+                x
+                for x in ("comfort", "summer", "bands", "hearth")
+                if x in self.topics()
+                or x == "hearth"
+                and self.raw["profile"] == "living"
+            ],
+            description_placeholders={
+                "profile": self.tr(
+                    {
+                        "monitor": "Nur Raumklima",
+                        "vent": "Lüftungsüberwachung",
+                        "living": "Komfortlüftung",
+                        "pantry": "Sommerkühlung",
+                        "utility": "Trocknung",
+                        "compare": "Vergleich",
+                        "extract": "Abluft",
+                    }[self.old["profile"]],
+                    self.old["profile"],
+                )
+            },
+        )
+
+    def overrides(self):
+        profile = self.raw["profile"]
+        groups = ["quality"]
+        if profile == "reference" or any(
+            src.get("second_t") for src in self.raw["sources"]
+        ):
+            groups.append("spread")
+        if profile not in ("monitor", "vent", "reference"):
+            groups += ["comfort", "delay"]
+            if self.raw.get("windows"):
+                groups.append("closing")
+            if self.raw.get("fire_mode") == "auto":
+                groups.append("hearth")
+            if profile == "compare" and self.raw.get("hysteresis"):
+                groups.append("bands")
+            if profile not in ("compare", "extract"):
+                groups.append("summer")
+        return {
+            key: g
+            for g in groups
+            for key in self.fields(g)
+            if key not in inherited(self.raw)
+        }
+
+    def fields(self, group):
+        keys = GROUPS[group]
+        if group == "comfort" and self.old["profile"] != "living":
+            keys = {k: v for k, v in keys.items() if k != "protect"}
+        if group == "quality" and self.raw["profile"] in (
+            "monitor",
+            "vent",
+            "reference",
+        ):
+            keys = {k: v for k, v in keys.items() if k != "cross_skew"}
+        return keys
+
+    async def async_step_defaults(self, user_input=None):
+        from .field_names import field_name
+
+        keys = self.overrides()
+        base = central(self.hass, self.old["profile"])
+
+        def label(k):
+            name = field_name(keys[k], k, self.hass.config.language)
+
+            def fmt(v):
+                if type(v) == bool:
+                    return self.tr("Ja", "Yes") if v else self.tr("Nein", "No")
+                if k in TIMES:
+                    return f"{int(v) // 60} h {int(v) % 60} min"
+                if type(v) == str:
+                    return {
+                        "balanced": self.tr("Ausgewogen", "Balanced"),
+                        "cool": self.tr("Kühlen", "Cooling"),
+                        "dry": self.tr("Trocknen", "Drying"),
+                    }.get(v, v)
+                return self.tr(f"{v:g}".replace(".", ","), f"{v:g}")
+
+            if self.old[k] == base[k]:
+                return f"{name} · {fmt(base[k])} " + self.tr(
+                    "(wie Vorgabe)", "(same as default)"
+                )
+            return f"{name} · {fmt(self.old[k])} → {fmt(base[k])}"
+
+        err = None
+        if user_input is not None:
+            selected = list(keys) if user_input["all"] else user_input.get("values", [])
+            if not selected:
+                return self.async_abort(reason="cancel")
+            cfg = {
+                **self.raw,
+                **{k: base[k] for k in selected},
+                "inherit": sorted(inherited(self.raw) | set(selected)),
+            }
+            if valid(effective(self.hass, cfg)):
+                result = self.preview(cfg)
+                result["description_placeholders"]["summary"] += "\n\n" + "\n\n".join(
+                    markdown(label(k)) for k in selected
+                )
+                return result
+            err = "conflict"
+        return self.form(
+            "defaults",
+            {
+                vol.Required("all", default=False): bool,
+                vol.Optional("values", default=[]): options(
+                    [(k, label(k)) for k in keys], True
+                ),
+            },
+            err,
+            room=markdown(self.raw["room"]),
+        )
+
+    async def async_step_spread(self, user_input=None):
+        return await self.tune("spread", user_input)
+
+    async def async_step_trends(self, user_input=None):
+        return await self.tune("trends", user_input)
+
+    async def tune(self, group, data):
+        keys = self.fields(group)
+        base = central(self.hass, self.old["profile"])
+        uniform = self.global_mode and group in SHARED
+        if uniform:
+            base = {**BASE, **self.original_defaults.get("_global", {})}
+        values = base if self.global_mode else self.old
+        err = None
+        if data:
+            data = dict(data)
+            for key in TIMES.intersection(data):
+                value = data[key]
+                minutes = (
+                    value.get("hours", 0) * 60
+                    + value.get("minutes", 0)
+                    + value.get("days", 0) * 1440
+                )
+                if (
+                    value.get("seconds")
+                    or value.get("milliseconds")
+                    or minutes % 1
+                    or not 1 <= minutes <= 1440
+                ):
+                    err = "duration"
+                    break
+                data[key] = int(minutes)
+            if not err:
+                if self.global_mode:
+                    p = "_global" if uniform else self.old["profile"]
+                    shared = {
+                        **self.original_defaults,
+                        p: {**self.original_defaults.get(p, {}), **data},
+                    }
+                    if valid(dict(base, **data, profile=self.old["profile"])):
+                        return self.global_preview(shared, group)
+                else:
+                    changed = {k for k in keys if data[k] != values[k]}
+                    result = {
+                        **self.raw,
+                        **data,
+                        "inherit": sorted(inherited(self.raw) - changed),
+                    }
+                    if valid(effective(self.hass, result)):
+                        return self.preview(result)
+                err = "timing" if group == "quality" else "conflict"
+        schema = {}
+        for k in keys:
+            v = values[k]
+            if k in TIMES:
+                schema[
+                    vol.Required(
+                        k,
+                        default={
+                            "hours": int(v) // 60,
+                            "minutes": int(v) % 60,
+                            "seconds": 0,
+                        },
+                    )
+                ] = sel.DurationSelector(
+                    sel.DurationSelectorConfig(allow_negative=False, enable_day=False)
+                )
+            else:
+                schema[vol.Required(k, default=v)] = knob(k)
+        if self.global_mode:
+            scope = (
+                self.tr("Allgemeine Vorgaben", "Shared defaults")
+                if uniform
+                else self.tr(
+                    "Vorgaben für diese Bewertungsmethode", "Defaults for this method"
+                )
+            )
+        else:
+            scope = markdown(self.raw["room"])
+        return self.form(group, schema, err, scope=scope)
+
+    async def async_step_connect(self, user_input=None):
+        p = self.raw["profile"]
+        opts = ["contacts", "devices", "inspect"]
+        if len(self.raw["sources"]) > 1 or p == "compare":
+            opts.insert(1, "routing")
+        if p == "living":
+            opts.insert(1, "fire_mode")
+        if p not in ("compare", "extract"):
+            opts.insert(1, "summer")
+        return self.async_show_menu(step_id="connect", menu_options=opts)
+
+    async def async_step_contacts(self, user_input=None):
+        return self.connect_form(
+            "contacts",
+            ("co2",)
+            if self.raw["profile"] in ("monitor", "vent")
+            else ("windows", "co2"),
+            user_input,
+        )
+
+    async def async_step_routing(self, user_input=None):
+        return self.connect_form(
+            "routing", ("route", "alternate", "hysteresis"), user_input
+        )
+
+    async def async_step_devices(self, user_input=None):
+        return self.connect_form(
+            "devices", tuple(k for k in EXT if k != "co2"), user_input
+        )
+
+    def connect_form(self, step, keys, user_input):
+        c = self.raw
+        err = None
+        if user_input is not None:
+            result = {k: v for k, v in c.items() if k not in keys}
+            result.update(user_input)
+            if result.get("route") and not result.get("alternate"):
+                err = "route"
+            else:
+                return self.preview(result)
+        schema = {}
+        for k in keys:
+            if k not in ("hysteresis", "alternate"):
+                schema.update(entity(k, c))
+        if step == "routing":
+            if len(c["sources"]) > 1:
+                names = [s["name"] for s in c["sources"][1:]]
+                schema[
+                    vol.Required(
+                        "alternate",
+                        default=c.get("alternate")
+                        if c.get("alternate") in names
+                        else names[0],
+                    )
+                ] = options([(n, n) for n in names])
+            if c["profile"] == "compare":
+                schema[
+                    vol.Required("hysteresis", default=c.get("hysteresis", False))
+                ] = bool
+        return self.form(step, schema, err)
+
+    async def async_step_inspect(self, user_input=None):
+        from .discovery import scan
+
+        c = self.raw
+        if user_input is None:
+            self.suggestions = proposals(self.hass, c)
+        if user_input:
+            result = apply_suggestions(c, self.suggestions, user_input.get("adopt", []))
+            if result is not None:
+                if user_input.get("forget"):
+                    result["ignore"] = []
+                elif user_input.get("ignore"):
+                    result["ignore"] = sorted(
+                        set(c.get("ignore", []))
+                        | (self.suggestions.keys() - set(user_input.get("adopt", [])))
+                    )
+                if user_input.get("forget"):
+                    result["hidden_rooms"] = []
+                elif user_input.get("hide_rooms"):
+                    result["hidden_rooms"] = sorted(
+                        set(c.get("hidden_rooms", [])) | set(user_input["hide_rooms"])
+                    )
+                return self.preview(result)
+        found, _ = scan(self.hass)
+        missing = [
+            x
+            for x in ids(c)
+            if (s := self.hass.states.get(x)) is None
+            or s.state in ("unavailable", "unknown")
+        ]
+        schema = {}
+        if self.suggestions:
+            schema[vol.Optional("adopt", default=[])] = options(
+                [(k, f"{v} · {k}") for k, v in self.suggestions.items()], True
+            )
+        if found:
+            schema[vol.Optional("hide_rooms", default=[])] = options(
+                [(k, v.name) for k, v in found.items()], True
+            )
+        schema[vol.Required("ignore", default=False)] = bool
+        schema[vol.Required("forget", default=False)] = bool
+        return self.form(
+            "inspect",
+            schema,
+            "conflict" if user_input else None,
+            missing=", ".join(missing) or "—",
+            rooms=", ".join(markdown(r.name) for r in found.values()) or "—",
+        )
+
+    def preview(self, c, shared=None):
+        self.proposed = c
+        self.shared_edit = shared
+        results = []
+        for e in entries(self.hass):
+            if e.entry_id != self.config_entry.entry_id and (
+                shared is None or (e.options or e.data)["profile"] != c["profile"]
+            ):
+                continue
+            if e.state.value != "loaded":
+                continue
+            cfg = effective(
+                self.hass,
+                c if e == self.config_entry else (e.options or e.data),
+                shared,
+            )
+            room = e.runtime_data
+            projected = room.preview(cfg)
+            if cfg["profile"] == "reference":
+                results.append(
+                    markdown(cfg["room"])
+                    + " · "
+                    + room.data["quality"]
+                    + " → "
+                    + projected["quality"]
+                )
+                continue
+            names = {
+                "monitor": "Nur Raumklima",
+                "short": "Kurz lüften",
+                "air": "Lüften",
+                "no": "Nicht lüften",
+                "error": "Messwerte prüfen",
+                "compare": "Vergleich",
+                "optional": "Optional",
+                "extract": "Abluft",
+                "avoid": "Keine Abluft",
+                "unneeded": "Kein Bedarf",
+            }
+
+            if cfg["profile"] == "vent":
+                results.append(
+                    markdown(cfg["room"])
+                    + " · "
+                    + self.tr("Lüftung überwachen", "Monitor ventilation")
+                    + " · "
+                    + self.tr("Lernen", "Learning")
+                    + " "
+                    + self.tr("an", "on")
+                    if cfg.get("vent_learn", True)
+                    else markdown(cfg["room"])
+                    + " · "
+                    + self.tr("Lernen aus", "Learning off")
+                )
+                continue
+
+            def label(x, names=names):
+                return self.tr(names.get(x, x), x)
+
+            results.append(
+                f"**{markdown(cfg['room'])}** · {label(room.data['status'])} → {label(projected['status'])}"
+            )
+        return self.form(
+            "confirm",
+            {vol.Required("confirm", default=False): bool},
+            summary="\n\n".join(results),
+        )
+
+    async def async_step_confirm(self, user_input=None):
+        if not user_input or not user_input["confirm"]:
+            return self.async_abort(reason="cancel")
+        if self.original_defaults != self.hass.data[DOMAIN][
+            "defaults"
+        ] or self.raw != dict(self.config_entry.options or self.config_entry.data):
+            return self.async_abort(reason="areas_changed")
+        if self.shared_edit is not None:
+            if self.hass.data[DOMAIN]["defaults"] != self.original_defaults:
+                return self.async_abort(reason="areas_changed")
+            if not all(
+                valid(effective(self.hass, e.options or e.data, self.shared_edit))
+                for e in entries(self.hass)
+            ):
+                return self.async_abort(reason="areas_changed")
+            await backup.set_defaults(self.hass, self.shared_edit)
+            return self.async_abort(reason="applied")
+        if self.proposed["room"] != self.raw["room"]:
+            self.hass.config_entries.async_update_entry(
+                self.config_entry, title=self.proposed["room"]
+            )
+        return self.async_create_entry(title="", data=self.proposed)
+
+    async def async_step_comfort(self, user_input=None):
+        return await self.tune("comfort", user_input)
+
+    async def async_step_summer(self, user_input=None):
+        return await self.tune("summer", user_input)
+
+    async def async_step_delay(self, user_input=None):
+        return await self.tune("delay", user_input)
+
+    async def async_step_quality(self, user_input=None):
+        return await self.tune("quality", user_input)
+
+    async def async_step_closing(self, user_input=None):
+        return await self.tune("closing", user_input)
+
+    async def async_step_bands(self, user_input=None):
+        return await self.tune("bands", user_input)
+
+    async def async_step_hearth(self, user_input=None):
+        return await self.tune("hearth", user_input)

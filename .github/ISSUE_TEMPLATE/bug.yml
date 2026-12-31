@@ -1,0 +1,27 @@
+name: Air Advisor bug report / Fehler melden
+description: Report reproducible problems without private household data.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Integration version / Integrationsversion
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant Core version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps / Schritte zur Reproduktion
+      description: Include expected and actual behavior, with anonymized examples only.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant sanitized logs (optional) / Bereinigte Logauszüge
+      description: Remove credentials, tokens, email, IP addresses, household-specific entity names, room assignments and floor plans. Do not upload complete diagnostic or backup files.

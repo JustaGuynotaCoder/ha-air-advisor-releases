@@ -1,0 +1,1079 @@
+{
+  "title": "Air Advisor",
+  "config": {
+    "step": {
+      "source": {
+        "title": "Set up {role}",
+        "description": "{guide}\n\nAlso used in · {rooms}",
+        "data": {
+          "name": "Source name",
+          "temperature": "Temperature",
+          "humidity": "Relative humidity (%)",
+          "absolute": "Absolute humidity (g/m³)",
+          "more": "Compare another room or outdoor air",
+          "broadcast": "Apply changes to the rooms listed above too",
+          "same_site": "Use additional sensors at the same location"
+        },
+        "data_description": {
+          "same_site": "AA averages two pairs. Leave off for a separate comparison.",
+          "more": "Each source is evaluated separately. Leave on to keep the next existing source."
+        }
+      },
+      "limits": {
+        "title": "Room limits",
+        "description": "**Current room readings · {actual}**\n\nEnter minimum, target and maximum in order. Temperature protection limits cooling or warming. High humidity can override the cold limit.",
+        "data": {
+          "t_min": "Minimum °C",
+          "t_target": "Target °C",
+          "t_max": "Maximum °C",
+          "rh_min": "Lower threshold %",
+          "rh_target": "Target %",
+          "rh_max": "Upper threshold %",
+          "protect": "Limit cooling and overheating",
+          "fire_mode": "Fireplace mode"
+        },
+        "data_description": {
+          "protect": "Advise ventilation less often in cold or hot conditions. High humidity may still justify ventilation in cold conditions."
+        }
+      },
+      "external": {
+        "title": "Fireplace signal",
+        "description": "Active when active or on.",
+        "data": {
+          "signal": "Timer or switch"
+        }
+      },
+      "fire": {
+        "title": "Automatic fireplace detection",
+        "description": "**Room readings · {actual}**\n\nThe rate comes from the room thermometer. Once it exceeds the start threshold for the confirmation time, the fireplace is assumed active for the set duration. At each check a rise above the renewal threshold restarts the full duration.",
+        "data": {
+          "duration": "Assume active after detection for",
+          "window": "Temperature trend window",
+          "rise": "Start above",
+          "confirmation": "Confirm rise for",
+          "extend": "Renew above",
+          "interval": "Check renewal every"
+        }
+      },
+      "pick": {
+        "title": "Choose {role}",
+        "description": "{guide}",
+        "data": {
+          "choice": "Source {position}"
+        }
+      },
+      "cooling": {
+        "title": "Avoid false starts after ventilation",
+        "description": "After cooling, the usual {rise} °C/h threshold no longer suffices. Moderate cooling raises the start threshold. Strong cooling blocks new starts. Enter negative rates.",
+        "data": {
+          "cool": "Moderate cooling below",
+          "freeze": "Strong cooling below",
+          "cool_confirmation": "Confirm cooling for",
+          "soft_time": "Raise threshold for",
+          "hard_time": "Block starts for",
+          "override": "Raised threshold"
+        }
+      },
+      "manual": {
+        "title": "Room setup",
+        "description": "Choose both room sensors. For spaces such as a garage, select climate only to skip ventilation advice.",
+        "data": {
+          "room": "Room name",
+          "profile": "Assessment",
+          "temperature": "Temperature",
+          "humidity": "Relative humidity"
+        }
+      },
+      "user": {
+        "title": "Set up an outdoor reference or rooms",
+        "description": "Select multiple rooms. Values come from Home Assistant. You can resolve uncertain matches next. Name matches are sensor pairs without an area. Existing rooms are skipped. Entries are created only after final confirmation.",
+        "data": {
+          "rooms": "Rooms found",
+          "manual": "Set up one room manually instead",
+          "restore": "Import JSON backup instead",
+          "reference": "Set up an outdoor reference instead of rooms"
+        }
+      },
+      "empty": {
+        "title": "No additional rooms found",
+        "description": "Check HA areas and available readings. Configure existing rooms from their entries.",
+        "menu_options": {
+          "manual": "Add a room manually",
+          "rescan": "Scan again",
+          "restore": "Restore backup",
+          "reference": "Set up outdoor reference"
+        }
+      },
+      "supply": {
+        "title": "Shared air supply",
+        "description": "Choose the usual air source for the selected rooms ({count}). You can override it for individual rooms.",
+        "data": {
+          "source": "Air source"
+        }
+      },
+      "supply_new": {
+        "title": "Set up one shared source",
+        "description": "Choose the main supply temperature and humidity. Add comparisons per room later.",
+        "data": {
+          "name": "Source name",
+          "temperature": "Temperature",
+          "humidity": "Relative humidity (%)",
+          "absolute": "Absolute humidity (g/m³)",
+          "same_site": "Use additional sensors at the same location"
+        },
+        "data_description": {
+          "same_site": "AA averages two pairs. Leave off for a separate comparison."
+        }
+      },
+      "adjust": {
+        "title": "Check room",
+        "description": "**{room}**\n\n{hint} For extraction, select the room that supplies incoming air.",
+        "data": {
+          "temperature": "Room temperature",
+          "humidity": "Relative humidity",
+          "profile": "Assessment",
+          "use": "Supply from",
+          "fire": "Detect fireplace automatically",
+          "skip": "Skip this room for now"
+        }
+      },
+      "review": {
+        "title": "Confirm selection",
+        "description": "**Shared supply**  \n{source}\n\n**Rooms ({count})**\n\n{summary}\n\nUse the selector to edit a room or add a fireplace. You can adjust limits later for each room.",
+        "data": {
+          "action": "Next action",
+          "adopt": "Optional · windows and one CO₂ sensor per room"
+        }
+      },
+      "restore": {
+        "title": "Restore",
+        "description": "Select a file from /config/air_advisor_backups. Review before importing.",
+        "data": {
+          "file": "File"
+        }
+      },
+      "restore_confirm": {
+        "title": "Check backup",
+        "description": "Add · {added}\n\nReplace · {updated}\n\nMissing entities · {missing}\n\nShared defaults are replaced and can affect other rooms. Existing settings are backed up first.",
+        "data": {
+          "confirm": "Apply changes"
+        }
+      },
+      "reference": {
+        "title": "Set up outdoor reference",
+        "description": "AA derives relative humidity from reference temperature and absolute humidity. Temperature-only sensors affect temperature only.\n\n**Automatic** requires a unique majority within tolerance. Two conflicting readings yield no value.  \n**Mean** uses all valid readings equally.  \n**Median** takes the middle value or the mean of the middle two.  \n**Weighted** counts weight 2 twice as much as 1.  \n**Primary** takes the first valid reading in list order.",
+        "data": {
+          "room": "Reference name",
+          "method": "Temperature calculation",
+          "adopt": "Add detected stations · check selection",
+          "humidity_method": "Absolute humidity calculation"
+        },
+        "data_description": {
+          "method": "With paired mean, the first available temperature-only sensor is used only if all paired thermometers fail.",
+          "humidity_method": "Highest absolute humidity uses the dampest valid location to avoid overestimating drying."
+        }
+      },
+      "member": {
+        "title": "Station {num}",
+        "description": "Select temperature and optionally one humidity measurement from the same location. Advice requires at least one pair in the group.\n\n**Detected outdoor sensors**  \n{suggestions}",
+        "data": {
+          "temperature": "Temperature",
+          "humidity": "Relative humidity",
+          "absolute": "Absolute humidity",
+          "weight": "Weight",
+          "remove": "Remove station",
+          "tag": "Card label (optional, e.g. North or Garden)"
+        }
+      },
+      "ref_review": {
+        "title": "Review reference",
+        "description": "**{values}**\n\n{summary}",
+        "data": {
+          "action": "Next"
+        }
+      },
+      "use_ref": {
+        "title": "{role} · outdoor reference",
+        "description": "**{name}** is shared. Changes affect all linked rooms.",
+        "data": {
+          "more": "Compare another room or outdoor air"
+        },
+        "data_description": {
+          "more": "Each source is evaluated separately. Leave on to keep the next existing source."
+        }
+      },
+      "extra_pair": {
+        "title": "Second sensor pair · {name}",
+        "description": "Use sensors at the same location only. For a separate comparison, enable comparison in the preceding step and continue without a second pair.",
+        "data": {
+          "second_t": "Additional temperature",
+          "second_h": "Additional relative humidity",
+          "remove": "Continue without a second pair",
+          "confirm_site": "Both pairs measure the same location"
+        }
+      }
+    },
+    "error": {
+      "limits": "Use increasing limits. Comfort maximum is 90 %.",
+      "invalid": "Check room and sensors.",
+      "source": "Check source name and pairs.",
+      "duplicate": "Choose a unique name.",
+      "fire": "Check more often than the active duration and keep renewal threshold at or below start.",
+      "cooling": "Use a more negative strong cooling rate, at least as long a full lock and a higher override threshold.",
+      "select": "Choose at least one room or manual setup alone.",
+      "pair": "Check sensors, units and availability. Choose distinct temperature and humidity entities.",
+      "comfort": "Select comfort ventilation to detect a fireplace.",
+      "repeat_pair": "The room or sensor pair is already selected or configured.",
+      "same_source": "Use different temperature sensors for room and supply.",
+      "conflict": "Check order, whole minutes and conflicts with existing settings. Select one device per function except windows.",
+      "route": "Add a second source under room settings first.",
+      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities.",
+      "different_site": "Indoor and outdoor readings detected. Only average if both pairs measure the same location."
+    },
+    "abort": {
+      "already_added": "Room or sensor pair already added. Scan again.",
+      "areas_changed": "Entries changed. Please reopen.",
+      "partial": "Some rooms could not be added. Check existing entries and scan again.",
+      "already_configured": "Area already configured.",
+      "no_backup": "No AA_*.json in /config/air_advisor_backups.",
+      "bad_backup": "Invalid backup or conflicting rooms. Nothing imported.",
+      "cancel": "Nothing changed.",
+      "applied": "Shared settings saved.",
+      "restored": "Backup restored.",
+      "saved": "Saved to /config/air_advisor_backups/{file}",
+      "write_error": "Could not save backup.",
+      "no_copy": "No other room with the same assessment method.",
+      "routing": "Disconnect routing before renaming or deleting the alternative source."
+    }
+  },
+  "options": {
+    "step": {
+      "source": {
+        "title": "Set up {role}",
+        "description": "{guide}\n\nAlso used in · {rooms}",
+        "data": {
+          "name": "Source name",
+          "temperature": "Temperature",
+          "humidity": "Relative humidity (%)",
+          "absolute": "Absolute humidity (g/m³)",
+          "more": "Compare another room or outdoor air",
+          "broadcast": "Apply changes to the rooms listed above too",
+          "same_site": "Use additional sensors at the same location"
+        },
+        "data_description": {
+          "same_site": "AA averages two pairs. Leave off for a separate comparison.",
+          "more": "Each source is evaluated separately. Leave on to keep the next existing source."
+        }
+      },
+      "limits": {
+        "title": "Room limits",
+        "description": "**Current room readings · {actual}**\n\nEnter minimum, target and maximum in order. Temperature protection limits cooling or warming. High humidity can override the cold limit.",
+        "data": {
+          "t_min": "Minimum °C",
+          "t_target": "Target °C",
+          "t_max": "Maximum °C",
+          "rh_min": "Lower threshold %",
+          "rh_target": "Target %",
+          "rh_max": "Upper threshold %",
+          "protect": "Limit cooling and overheating",
+          "fire_mode": "Fireplace mode"
+        },
+        "data_description": {
+          "protect": "Advise ventilation less often in cold or hot conditions. High humidity may still justify ventilation in cold conditions."
+        }
+      },
+      "external": {
+        "title": "Fireplace signal",
+        "description": "Active when active or on.",
+        "data": {
+          "signal": "Timer or switch"
+        }
+      },
+      "fire": {
+        "title": "Automatic fireplace detection",
+        "description": "**Room readings · {actual}**\n\nThe rate comes from the room thermometer. Once it exceeds the start threshold for the confirmation time, the fireplace is assumed active for the set duration. At each check a rise above the renewal threshold restarts the full duration.",
+        "data": {
+          "duration": "Assume active after detection for",
+          "window": "Temperature trend window",
+          "rise": "Start above",
+          "confirmation": "Confirm rise for",
+          "extend": "Renew above",
+          "interval": "Check renewal every"
+        }
+      },
+      "pick": {
+        "title": "Choose {role}",
+        "description": "{guide}",
+        "data": {
+          "choice": "Source {position}"
+        }
+      },
+      "cooling": {
+        "title": "Avoid false starts after ventilation",
+        "description": "After cooling, the usual {rise} °C/h threshold no longer suffices. Moderate cooling raises the start threshold. Strong cooling blocks new starts. Enter negative rates.",
+        "data": {
+          "cool": "Moderate cooling below",
+          "freeze": "Strong cooling below",
+          "cool_confirmation": "Confirm cooling for",
+          "soft_time": "Raise threshold for",
+          "hard_time": "Block starts for",
+          "override": "Raised threshold"
+        }
+      },
+      "room_edit": {
+        "title": "Room setup",
+        "description": "Choose the room sensors. For an independently controlled fan choose “Monitor automatic ventilation”. Both monitoring modes remove previous supply sources from this room.",
+        "data": {
+          "room": "Room name",
+          "profile": "Assessment",
+          "temperature": "Temperature",
+          "humidity": "Relative humidity"
+        }
+      },
+      "init": {
+        "title": "Settings",
+        "menu_options": {
+          "default_source": "Default outdoor reference",
+          "methods": "Assessment methods",
+          "quality": "Sensor monitoring",
+          "closing": "Windows and ventilation results",
+          "search": "Find rooms and sensors",
+          "diagnostics": "Diagnostics",
+          "backup_menu": "Backup and restore",
+          "room_edit": "Room and sensors",
+          "supply_edit": "Supply and comparison sources",
+          "comfort": "Temperature and humidity",
+          "connect": "Additional features",
+          "local": "Advanced",
+          "reference": "Stations and calculation",
+          "contacts": "CO₂ sensor",
+          "advanced": "Advanced",
+          "defaults": "Use shared defaults",
+          "spread": "Compare multiple sensors",
+          "ventilation": "Ventilation monitoring"
+        }
+      },
+      "local": {
+        "title": "Customize room",
+        "menu_options": {
+          "comfort": "Temperature and humidity",
+          "summer": "Cooling, CO₂ and humidity spikes",
+          "delay": "Automation delays",
+          "quality": "Sensor monitoring",
+          "closing": "Windows and effectiveness",
+          "bands": "Hysteresis in comparison mode",
+          "hearth": "Fireplace detection",
+          "external_value": "External absolute humidity",
+          "copy_room": "Copy another room’s settings",
+          "defaults": "Use shared defaults",
+          "spread": "Compare multiple sensors"
+        }
+      },
+      "shared": {
+        "title": "Shared defaults",
+        "description": "For all rooms using {profile}. Overrides are preserved.",
+        "menu_options": {
+          "comfort": "Temperature and humidity",
+          "summer": "Cooling, CO₂ and humidity spikes",
+          "delay": "Automation delays",
+          "quality": "Sensor monitoring",
+          "closing": "Windows and effectiveness",
+          "bands": "Hysteresis in comparison mode",
+          "hearth": "Fireplace detection"
+        }
+      },
+      "comfort": {
+        "title": "Temperature and humidity",
+        "description": "{scope} · Enter ascending limits.",
+        "data": {
+          "t_min": "Minimum °C",
+          "t_target": "Target °C",
+          "t_max": "Maximum °C",
+          "rh_min": "Lower threshold %",
+          "rh_target": "Target %",
+          "rh_max": "Upper threshold %",
+          "protect": "Limit cooling and overheating"
+        },
+        "data_description": {
+          "protect": "Advise ventilation less often in cold or hot conditions. High humidity may still justify ventilation in cold conditions."
+        }
+      },
+      "summer": {
+        "title": "Cooling, CO₂ and humidity spikes",
+        "description": "{scope} · Cooling is independent of month. CO₂ requires a sensor.",
+        "data": {
+          "cooling": "Enable summer cooling",
+          "priority": "Priority",
+          "cool_start": "Start °C",
+          "cool_target": "Target °C",
+          "cool_delta": "Minimum difference °C",
+          "cool_cap": "Humidity limit %",
+          "ppm": "CO₂ threshold ppm",
+          "spike": "Humidity rise over 10 min (g/m³, 0 off)"
+        }
+      },
+      "delay": {
+        "title": "Automation delays",
+        "description": "**{scope}**\n\nAdvice must remain unchanged for this long before AA confirms it for automations. The dashboard updates immediately. Set 0 for no delay.",
+        "data": {
+          "positive": "Ventilation recommended (min)",
+          "neutral": "Optional ventilation (min)",
+          "negative": "Ventilation no longer recommended (min)"
+        },
+        "data_description": {
+          "negative": "This delay applies to Confirmed advice. Ventilation confirmed switches off immediately when positive advice ends."
+        }
+      },
+      "quality": {
+        "title": "Sensor monitoring",
+        "description": "**{scope}**\n\nThe last report counts even if the reading has not changed. Enter hours and minutes.",
+        "data": {
+          "warn": "First notice after",
+          "strong": "Stop confirming ventilation after",
+          "age": "Discard reading after",
+          "learn": "Learn sensor reporting intervals",
+          "skew": "Max. gap between temperature and humidity",
+          "cross_skew": "Max. gap between room and supply",
+          "strict": "Skip calculation if the gap is too large"
+        },
+        "data_description": {
+          "strong": "AA warns and withholds automation approval. Advice remains visible.",
+          "learn": "Delay the first notice for sensors that report less frequently.",
+          "strict": "When disabled, AA only shows a notice."
+        }
+      },
+      "closing": {
+        "title": "Windows and effectiveness",
+        "description": "{scope} · Requires window contacts. Zero disables each limit or follow-up.",
+        "data": {
+          "advise_close": "Advise closing",
+          "record": "Record sessions",
+          "drop": "Max temperature drop °C",
+          "duration_max": "Duration (min)",
+          "flat": "No further drying (min)",
+          "after": "Follow-up (min)"
+        }
+      },
+      "bands": {
+        "title": "Hysteresis in comparison mode",
+        "description": "{scope} · Start and stop in g/m³. Enable under Contacts.",
+        "data": {
+          "dry": "Dry below %",
+          "normal": "Normal %",
+          "wet": "Humid %",
+          "very": "Very humid %",
+          "start1": "Normal start",
+          "stop1": "Normal stop",
+          "start2": "Humid start",
+          "stop2": "Humid stop",
+          "start3": "Very humid start",
+          "stop3": "Very humid stop",
+          "need_stop": "Demand stop %"
+        }
+      },
+      "hearth": {
+        "title": "Fireplace detection",
+        "description": "{scope} · Duration restarts on detection or renewal.",
+        "data": {
+          "duration": "Assume active after detection for (min)",
+          "window": "Temperature trend window (min)",
+          "rise": "Start above (°C/h)",
+          "confirmation": "Confirm rise for (min)",
+          "extend": "Renew above (°C/h)",
+          "interval": "Check renewal every (min)",
+          "cool": "Moderate cooling below (°C/h)",
+          "freeze": "Strong cooling below (°C/h)",
+          "cool_confirmation": "Confirm cooling for (min)",
+          "soft_time": "Raise threshold for (min)",
+          "hard_time": "Block starts for (min)",
+          "override": "Raised threshold (°C/h)"
+        }
+      },
+      "connect": {
+        "title": "Additional features",
+        "menu_options": {
+          "contacts": "Windows and CO₂",
+          "devices": "Fans and dehumidifiers",
+          "routing": "Source switching and hysteresis",
+          "fire_mode": "Fireplace",
+          "summer": "Cooling, CO₂ and humidity spikes",
+          "inspect": "Find devices"
+        }
+      },
+      "inspect": {
+        "title": "Check installation",
+        "description": "Other rooms via Add entry · {rooms}\n\nMissing or offline · {missing}\n\nSelected suggestions replace assignments except windows.",
+        "data": {
+          "adopt": "Apply selected sensors",
+          "ignore": "Ignore other suggestions",
+          "forget": "Reset rooms and sensors hidden here",
+          "hide_rooms": "Hide from future scans"
+        }
+      },
+      "copy_room": {
+        "title": "Copy room settings",
+        "description": "Copy limits and advanced settings with inheritance. Sensors are unchanged.",
+        "data": {
+          "copy": "From room"
+        }
+      },
+      "confirm": {
+        "title": "Preview using current readings",
+        "description": "Current → projected. New time windows require fresh observations.\n\n{summary}",
+        "data": {
+          "confirm": "Apply changes"
+        }
+      },
+      "contacts": {
+        "title": "Windows and CO₂",
+        "data": {
+          "windows": "Room windows",
+          "co2": "CO₂ sensor (ppm)"
+        },
+        "description": "First open to last closed. CO₂ in ppm. Optional."
+      },
+      "routing": {
+        "title": "Source switching and hysteresis",
+        "data": {
+          "route": "Routing contacts",
+          "alternate": "Alternate source",
+          "hysteresis": "Evaluate hysteresis"
+        },
+        "description": "Any open contact selects the alternate. Add a second source first. Hysteresis requires comparison mode."
+      },
+      "devices": {
+        "title": "External devices and automations",
+        "data": {
+          "fan": "Fan",
+          "automation": "Automation",
+          "wait_reason": "Wait reason",
+          "dryer": "Dehumidifier",
+          "need": "Demand",
+          "locked": "Lock",
+          "priority_until": "Priority until",
+          "location": "Location",
+          "stop_sensor": "External stop threshold (%)"
+        },
+        "description": "Display only. Demand and stop level can affect hysteresis. No device control."
+      },
+      "reference": {
+        "title": "Set up outdoor reference",
+        "description": "AA derives relative humidity from reference temperature and absolute humidity. Temperature-only sensors affect temperature only.\n\n**Automatic** requires a unique majority within tolerance. Two conflicting readings yield no value.  \n**Mean** uses all valid readings equally.  \n**Median** takes the middle value or the mean of the middle two.  \n**Weighted** counts weight 2 twice as much as 1.  \n**Primary** takes the first valid reading in list order.",
+        "data": {
+          "room": "Reference name",
+          "method": "Temperature calculation",
+          "adopt": "Add detected stations · check selection",
+          "humidity_method": "Absolute humidity calculation"
+        },
+        "data_description": {
+          "method": "With paired mean, the first available temperature-only sensor is used only if all paired thermometers fail.",
+          "humidity_method": "Highest absolute humidity uses the dampest valid location to avoid overestimating drying."
+        }
+      },
+      "member": {
+        "title": "Station {num}",
+        "description": "Select temperature and optionally one humidity measurement from the same location. Advice requires at least one pair in the group.\n\n**Detected outdoor sensors**  \n{suggestions}",
+        "data": {
+          "temperature": "Temperature",
+          "humidity": "Relative humidity",
+          "absolute": "Absolute humidity",
+          "weight": "Weight",
+          "remove": "Remove station",
+          "tag": "Card label (optional, e.g. North or Garden)"
+        }
+      },
+      "ref_review": {
+        "title": "Review reference",
+        "description": "**{values}**\n\n{summary}",
+        "data": {
+          "action": "Next"
+        }
+      },
+      "use_ref": {
+        "title": "{role} · outdoor reference",
+        "description": "**{name}** is shared. Changes affect all linked rooms.",
+        "data": {
+          "more": "Compare another room or outdoor air"
+        },
+        "data_description": {
+          "more": "Each source is evaluated separately. Leave on to keep the next existing source."
+        }
+      },
+      "restore": {
+        "title": "Restore",
+        "description": "Select a file from /config/air_advisor_backups. Review before importing.",
+        "data": {
+          "file": "File"
+        }
+      },
+      "restore_confirm": {
+        "title": "Check backup",
+        "description": "Add · {added}\n\nReplace · {updated}\n\nMissing entities · {missing}\n\nShared defaults are replaced and can affect other rooms. Existing settings are backed up first.",
+        "data": {
+          "confirm": "Apply changes"
+        }
+      },
+      "supply": {
+        "title": "Shared air supply",
+        "description": "Choose the usual air source for the selected rooms ({count}). You can override it for individual rooms.",
+        "data": {
+          "source": "Air source"
+        }
+      },
+      "supply_new": {
+        "title": "Set up one shared source",
+        "description": "Choose the main supply temperature and humidity. Add comparisons per room later.",
+        "data": {
+          "name": "Source name",
+          "temperature": "Temperature",
+          "humidity": "Relative humidity (%)",
+          "absolute": "Absolute humidity (g/m³)",
+          "same_site": "Use additional sensors at the same location"
+        },
+        "data_description": {
+          "same_site": "AA averages two pairs. Leave off for a separate comparison."
+        }
+      },
+      "adjust": {
+        "title": "Check room",
+        "description": "**{room}**\n\n{hint} For extraction, select the room that supplies incoming air.",
+        "data": {
+          "temperature": "Room temperature",
+          "humidity": "Relative humidity",
+          "profile": "Assessment",
+          "use": "Supply from",
+          "fire": "Detect fireplace automatically",
+          "skip": "Skip this room for now"
+        }
+      },
+      "review": {
+        "title": "Confirm selection",
+        "description": "**Shared supply**  \n{source}\n\n**Rooms ({count})**\n\n{summary}\n\nUse the selector to edit a room or add a fireplace. You can adjust limits later for each room.",
+        "data": {
+          "action": "Next action",
+          "adopt": "Optional · windows and one CO₂ sensor per room"
+        }
+      },
+      "search": {
+        "title": "Find rooms and sensors",
+        "menu_options": {
+          "discover": "Set up new rooms",
+          "suggest": "Add missing sensors and devices"
+        }
+      },
+      "backup_menu": {
+        "title": "Backup and restore",
+        "menu_options": {
+          "export": "Export all settings as JSON",
+          "restore": "Restore backup"
+        }
+      },
+      "external_value": {
+        "title": "External absolute humidity",
+        "description": "Leave empty to calculate from temperature and relative humidity. A direct measurement in g/m³ is optional.",
+        "data": {
+          "absolute": "Absolute humidity (optional)"
+        }
+      },
+      "fire_mode": {
+        "title": "Fireplace",
+        "description": "Automatic recognition calculates the temperature rise internally.",
+        "data": {
+          "fire_mode": "Fireplace detection"
+        }
+      },
+      "methods": {
+        "title": "Assessment methods",
+        "description": "Which method should these defaults apply to?",
+        "data": {
+          "profile": "Assessment method"
+        }
+      },
+      "default_source": {
+        "title": "Default outdoor reference",
+        "description": "The default applies to new rooms. For existing rooms replace directly assigned outdoor sensors by source name or choose individual sources. Linked references only change when selected individually. Order and switching are preserved. Review before saving.",
+        "data": {
+          "ref": "Outdoor reference",
+          "standard": "Preselect for new rooms",
+          "all_outdoor": "Replace direct outdoor sources",
+          "slots": "Replace selected sources"
+        },
+        "data_description": {
+          "all_outdoor": "Air Advisor identifies direct outdoor sources by name. Already linked references are retained.",
+          "slots": "Select at most one source per room. Source order is preserved."
+        }
+      },
+      "apply_all": {
+        "title": "Review changes",
+        "description": "**Affected entries · {count}**\n\n{summary}",
+        "data": {
+          "confirm": "Apply changes"
+        }
+      },
+      "suggest": {
+        "title": "Add missing sensors and devices",
+        "description": "Check assignments before applying.",
+        "data": {
+          "adopt": "Accept suggestions"
+        }
+      },
+      "discover": {
+        "title": "Set up new rooms",
+        "description": "Choose Home Assistant areas.",
+        "data": {
+          "rooms": "Rooms"
+        }
+      },
+      "diagnostics": {
+        "title": "Diagnostics",
+        "description": "Rooms · {rooms}  \nReferences · {refs}  \nInputs · {total}  \nIntervals being learned · {learn}  \nEntries with overrides · {overrides}\n\n{summary}"
+      },
+      "advanced": {
+        "title": "Advanced",
+        "menu_options": {
+          "delay": "Automation delays",
+          "spread": "Compare multiple sensors",
+          "trends": "Trend arrows"
+        }
+      },
+      "defaults": {
+        "title": "Use shared defaults",
+        "description": "**{room}**\n\nSelected settings will follow shared defaults, even if the current values already match.",
+        "data": {
+          "all": "Use all listed defaults",
+          "values": "Select individual settings · current → default"
+        }
+      },
+      "spread": {
+        "title": "Compare multiple sensors",
+        "description": "**{scope}**\n\nMaximum difference between sensors at the same location.",
+        "data": {
+          "spread_t": "Temperature difference (°C)",
+          "spread_a": "Absolute humidity difference (g/m³)"
+        }
+      },
+      "trends": {
+        "title": "Trend arrows",
+        "description": "**{scope}**\n\nArrows turn up or down at these thresholds. AA converts the last ten minutes to hourly rates.",
+        "data": {
+          "trend_t": "Temperature (°C/h)",
+          "trend_r": "Relative humidity (percentage points/h)",
+          "trend_a": "Absolute humidity (g/m³ per hour)"
+        }
+      },
+      "extra_pair": {
+        "title": "Second sensor pair · {name}",
+        "description": "Use sensors at the same location only. For a separate comparison, enable comparison in the preceding step and continue without a second pair.",
+        "data": {
+          "second_t": "Additional temperature",
+          "second_h": "Additional relative humidity",
+          "remove": "Continue without a second pair",
+          "confirm_site": "Both pairs measure the same location"
+        }
+      },
+      "ventilation": {
+        "title": "Monitor automatic ventilation",
+        "description": "AA tracks how fast humidity drops after a rise. All sensors here are optional. Supply air enters the room. Outdoor readings help match similar days. AA never switches devices.",
+        "data": {
+          "vent_learn": "Compare similar events",
+          "vent_fan": "Fan state",
+          "vent_power": "Fan power (W)",
+          "vent_door": "Door contact",
+          "vent_t": "Inlet temperature",
+          "vent_h": "Inlet relative humidity",
+          "out_t": "Outdoor temperature",
+          "out_h": "Outdoor relative humidity",
+          "vent_default": "Use default outdoor reference if no outdoor sensors are selected below"
+        }
+      }
+    },
+    "error": {
+      "limits": "Use increasing limits. Comfort maximum is 90 %.",
+      "invalid": "Check room and sensors.",
+      "source": "Check source name and pairs.",
+      "duplicate": "Choose a unique name.",
+      "fire": "Check more often than the active duration and keep renewal threshold at or below start.",
+      "cooling": "Use a more negative strong cooling rate, at least as long a full lock and a higher override threshold.",
+      "select": "Choose at least one room or manual setup alone.",
+      "pair": "Check sensors, units and availability. Choose distinct temperature and humidity entities.",
+      "comfort": "Select comfort ventilation to detect a fireplace.",
+      "repeat_pair": "The room or sensor pair is already selected or configured.",
+      "same_source": "Use different temperature sensors for room and supply.",
+      "conflict": "Check order, whole minutes and conflicts with existing settings. Select one device per function except windows.",
+      "route": "Add a second source under room settings first.",
+      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities.",
+      "duration": "Choose between one minute and 24 hours. Leave seconds at zero.",
+      "timing": "The first notice must precede the warning.",
+      "different_site": "Indoor and outdoor readings detected. Only average if both pairs measure the same location.",
+      "vent_pair": "Select both temperature and relative humidity for each location."
+    },
+    "abort": {
+      "already_added": "Room or sensor pair already added. Scan again.",
+      "areas_changed": "Entries changed. Please reopen.",
+      "partial": "Some rooms could not be added. Check existing entries and scan again.",
+      "already_configured": "Area already configured.",
+      "no_backup": "No AA_*.json in /config/air_advisor_backups.",
+      "bad_backup": "Invalid backup or conflicting rooms. Nothing imported.",
+      "cancel": "Nothing changed.",
+      "applied": "Shared settings saved.",
+      "restored": "Backup restored.",
+      "saved": "Saved to /config/air_advisor_backups/{file}",
+      "write_error": "Could not save backup.",
+      "no_copy": "No other room with the same assessment method.",
+      "routing": "Disconnect routing before modifying the alternate source.",
+      "no_refs": "Create an outdoor reference via Add entry first.",
+      "none_found": "No new suggestions found.",
+      "double": "A reference can only occur once per room. Choose one source per room.",
+      "done": "Diagnostics complete.",
+      "conflict": "This change would make settings invalid. Check room settings."
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "living": "Maintain comfort",
+        "pantry": "Protect cool room from heat",
+        "utility": "Keep room dry",
+        "extract": "Assess extraction",
+        "compare": "Compare readings",
+        "monitor": "Show climate only",
+        "vent": "Monitor automatic ventilation"
+      }
+    },
+    "fire_mode": {
+      "options": {
+        "none": "None",
+        "external": "Existing signal",
+        "auto": "Automatic detection"
+      }
+    },
+    "priority": {
+      "options": {
+        "balanced": "Balanced · limit humidity",
+        "dry": "Drying first",
+        "cool": "Prefer cooling · advisory if too humid"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Ventilation advice",
+        "state": {
+          "air": "Ventilate",
+          "short": "Air briefly",
+          "optional": "Optional",
+          "no": "Keep closed",
+          "extract": "Extract",
+          "avoid": "Avoid extraction",
+          "unneeded": "No extraction needed",
+          "compare": "Comparison",
+          "error": "Sensor error",
+          "monitor": "Climate"
+        }
+      },
+      "absolute": {
+        "name": "Absolute humidity"
+      },
+      "potential": {
+        "name": "Supply air at room temperature"
+      },
+      "difference": {
+        "name": "Absolute humidity difference"
+      },
+      "source_temperature": {
+        "name": "Supply temperature"
+      },
+      "extra_source_temperature": {
+        "name": "{source} · Supply temperature"
+      },
+      "source_absolute": {
+        "name": "Absolute supply humidity"
+      },
+      "extra_source_absolute": {
+        "name": "{source} · Absolute supply humidity"
+      },
+      "source_relative": {
+        "name": "Relative supply humidity"
+      },
+      "extra_source_relative": {
+        "name": "{source} · Relative supply humidity"
+      },
+      "delta_temperature": {
+        "name": "Temperature difference"
+      },
+      "extra_delta_temperature": {
+        "name": "{source} · Temperature difference"
+      },
+      "slope": {
+        "name": "Temperature rise"
+      },
+      "extra_potential": {
+        "name": "{source} · Supply air at room temperature"
+      },
+      "extra_difference": {
+        "name": "{source} · Absolute humidity difference"
+      },
+      "confirmed": {
+        "name": "Confirmed advice",
+        "state": {
+          "air": "Ventilate",
+          "short": "Air briefly",
+          "optional": "Optional",
+          "no": "Keep closed",
+          "extract": "Extract",
+          "avoid": "Avoid extraction",
+          "unneeded": "No extraction needed",
+          "compare": "Comparison",
+          "error": "Sensor error",
+          "monitor": "Climate"
+        }
+      },
+      "reason": {
+        "name": "Reason"
+      },
+      "name": {
+        "name": "Active source"
+      },
+      "best": {
+        "name": "Best drying source"
+      },
+      "dew": {
+        "name": "Dew point"
+      },
+      "source_dew": {
+        "name": "Supply dew point"
+      },
+      "temp_rate": {
+        "name": "Temperature change"
+      },
+      "rh_rate": {
+        "name": "Relative humidity change"
+      },
+      "ah_rate": {
+        "name": "Absolute humidity change"
+      },
+      "start": {
+        "name": "Start threshold"
+      },
+      "stop": {
+        "name": "Stop threshold"
+      },
+      "since": {
+        "name": "Advice since"
+      },
+      "last_positive": {
+        "name": "Last positive advice"
+      },
+      "minutes": {
+        "name": "Airing duration"
+      },
+      "opened_at": {
+        "name": "Window observed open since"
+      },
+      "co2": {
+        "name": "CO₂"
+      },
+      "temperature": {
+        "name": "Reference temperature"
+      },
+      "relative": {
+        "name": "Relative reference humidity"
+      },
+      "count": {
+        "name": "Stations in use"
+      },
+      "excluded": {
+        "name": "Unused stations"
+      },
+      "spread_temperature": {
+        "name": "Temperature range"
+      },
+      "spread_absolute": {
+        "name": "Absolute humidity range"
+      },
+      "quality": {
+        "name": "Measurement quality",
+        "state": {
+          "ok": "Good",
+          "limited": "Limited",
+          "error": "Invalid"
+        }
+      },
+      "climate": {
+        "name": "Room climate",
+        "state": {
+          "ok": "OK",
+          "limited": "Limited",
+          "outdated": "Outdated",
+          "error": "Check readings"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperature"
+      },
+      "room_relative": {
+        "name": "Relative humidity"
+      },
+      "station_absolute": {
+        "name": "Absolute humidity {tag}"
+      }
+    },
+    "binary_sensor": {
+      "drier": {
+        "name": "Drier supply air"
+      },
+      "extra_drier": {
+        "name": "{source} · Drier supply air"
+      },
+      "fire": {
+        "name": "Fireplace active"
+      },
+      "blocked": {
+        "name": "Fireplace detection restricted"
+      },
+      "recommended": {
+        "name": "Ventilation recommended"
+      },
+      "stable": {
+        "name": "Ventilation confirmed"
+      },
+      "short_only": {
+        "name": "Air briefly"
+      },
+      "high": {
+        "name": "High humidity"
+      },
+      "low": {
+        "name": "Low humidity"
+      },
+      "cold": {
+        "name": "Too cold"
+      },
+      "hot": {
+        "name": "Too warm"
+      },
+      "temp_limit": {
+        "name": "Temperature restriction"
+      },
+      "fire_limit": {
+        "name": "Fireplace restriction"
+      },
+      "backup": {
+        "name": "Backup pair active"
+      },
+      "fault": {
+        "name": "Check readings"
+      },
+      "opened": {
+        "name": "Window open"
+      },
+      "close": {
+        "name": "Close window"
+      },
+      "co2_high": {
+        "name": "Elevated CO₂"
+      }
+    }
+  }
+}

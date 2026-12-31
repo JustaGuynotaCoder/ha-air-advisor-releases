@@ -1,0 +1,18 @@
+{
+  "domain": "air_advisor",
+  "name": "Air Advisor",
+  "codeowners": [
+    "@JustaGuynotaCoder"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/JustaGuynotaCoder/ha-air-advisor-releases#readme",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/issues",
+  "requirements": [],
+  "version": "0.6.0"
+}

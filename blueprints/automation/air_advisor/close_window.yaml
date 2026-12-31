@@ -1,0 +1,58 @@
+blueprint:
+  name: Air Advisor · Close window
+  description: >-
+    First enable the “Close window” binary sensor for the selected room.
+    The notification is shown in Home Assistant. Additional notifications are optional.
+  domain: automation
+  input:
+    indicator:
+      name: Close window
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: air_advisor
+    room:
+      name: Room name
+      selector:
+        text: {}
+    minutes:
+      name: Additional wait time in minutes
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 180
+          mode: box
+    local:
+      name: Show in Home Assistant
+      default: true
+      selector:
+        boolean: {}
+    extra:
+      name: Additional actions, such as a push notification
+      default: []
+      selector:
+        action: {}
+variables:
+  aa_room: !input room
+  aa_local: !input local
+  aa_message: "Bitte das Close window."
+triggers:
+  - trigger: state
+    entity_id: !input indicator
+    to: "on"
+    for:
+      minutes: !input minutes
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ aa_local }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          title: "Air Advisor · {{ aa_room }}"
+          message: "{{ aa_message }}"
+          notification_id: "aa_{{ trigger.entity_id }}"
+  - sequence: !input extra
+mode: single
