@@ -8,7 +8,7 @@ Die Vorabversion wurde mit Home Assistant Core 2026.2.3 in isolierten Testinstan
 
 Für die manuelle Installation brauchst du den Integrationsordner aus dem Installationspaket. Die Benachrichtigungsvorlagen gibt es separat. Über ein benutzerdefiniertes Repository kannst du nur installieren, wenn die gewünschte Version dort verfügbar ist.
 
-## Neu in 0.6.4 · 1. Januar 2027
+## Raumnavigation, Messqualität und Sicherung
 
 **Raumnavigation** findest du im Karteneditor unter **Details und Verlauf**. Standardmäßig bleiben die Pfeile und das Schließen-Symbol oben. Mit **Unten** erreichst du sie von unten. In beiden Fällen beträgt der Abstand zum Bildschirmrand 10 % der Bildschirmhöhe. Die Position gilt für diese Karte und bleibt beim Raumwechsel, Scrollen und Öffnen des Verlaufs gleich. Der Inhalt passt sich dem Raum an. Bei nur einem angezeigten Raum entfallen die Pfeile.
 
@@ -18,9 +18,7 @@ Für die untere Position genügt in der vorhandenen Kartenkonfiguration die Zeil
 - **Sicherung** prüft die Einstellungen vor der Übernahme. Änderungen seit der Vorschau erfordern eine neue Bestätigung. AA sichert vorhandene Einträge und versucht bei Fehlern, den alten Zustand wiederherzustellen. Ein unvollständiger Rücklauf wird gemeldet. Eine vollständige HA-Sicherung vor dem Update bleibt sinnvoll.
 - Gespeicherte Einträge bleiben erhalten. AA übernimmt die Sprache von Home Assistant. Die Karte gibt es auf Deutsch und Englisch, bei anderen Sprachen verwendet sie Englisch. Eine eigene Sprachauswahl in AA gibt es nicht. Externe Statusangaben werden auf die angezeigten Informationen begrenzt.
 
-## Neu in 0.6.3 · 1. Januar 2027
-
-Sichere vor dem Update den bisherigen Integrationsordner. Ersetze `/config/custom_components/air_advisor`, starte Home Assistant neu und lade das Dashboard neu. Die Karten lassen sich weiterverwenden.
+## Messwerte und Kartendarstellung
 
 ### Messwerte auswählen
 
@@ -42,8 +40,8 @@ room_overrides:
     show_dew: true
 ```
 
-**Hinweis für bestehende Karten**  
-Bisher galten `show_day`, `show_co2`, `show_dew` und `show_trend` nur für Anzeige und Überwachung. Explizit aktivierte Zusatzwerte erscheinen nun auch in Räumen mit Empfehlung. Ohne ausdrückliche Einstellung bleibt der Taupunkt bei Anzeige und Überwachung sichtbar. Ein Strich im Kontrollkästchen kennzeichnet diese gemischte Vorgabe.
+**Hinweis für bestehende Karten**
+Explizit aktivierte Zusatzwerte (`show_day`, `show_co2`, `show_dew`, `show_trend`) erscheinen auch in Räumen mit Empfehlung. Ohne ausdrückliche Einstellung bleibt der Taupunkt bei Anzeige und Überwachung sichtbar. Ein Strich im Kontrollkästchen kennzeichnet diese gemischte Vorgabe.
 
 ### Darstellung und Details
 
@@ -51,19 +49,13 @@ Bisher galten `show_day`, `show_co2`, `show_dew` und `show_trend` nur für Anzei
 - **Details und Verlauf → Sollwerte und zulässige Bereiche anzeigen** ergänzt die Temperatur- und Feuchteskalen um die eingestellten Grenzen und den Zielwert. Die Option erscheint bei Räumen mit Skalen in B und bei aktivierten Detailfenstern in A und C.
 - Neutrale Symbole sind eisblau. Grau kennzeichnet eine fehlende oder ungültige Bewertung. Die Farben der automatischen Lüftungsüberwachung und der Warnhinweise bleiben erhalten.
 
-## Änderungen in 0.6.2 · 1. Januar 2027
-
-**Update von 0.6.1**  
-Home Assistant sichern, den Ordner `/config/custom_components/air_advisor` ersetzen, HA neu starten und das Dashboard neu laden. Die Korrektur für den flackernden Verlauf ist enthalten. Ein zusätzlicher Austausch der JavaScript-Datei entfällt.
+## Außenwerte, Farben und Verlauf
 
 - **Außenwerte** bietet pro Karte die berechnete Referenz, einzelne Messstellen oder beides. Bestehende Karten behalten ihre bisherige Ansicht. Unter **Darstellung → Nur Außenwerte** erstellst du eine Karte ohne Innenräume.
 - **Anzeige und Messwerte → Farbschema** ändert die Bedeutung von Grün und Rot pro Karte. „Lüftungsmöglichkeit“ zeigt Lüften und Kurzlüften grün. „Handlungsbedarf“ zeigt beides rot und eine ablehnende Empfehlung grün. Bei Abluft gilt dieselbe Logik. Gelb, Sensorwarnungen und die automatische Lüftungsüberwachung bleiben unverändert.
 - Beim Aktualisieren der Raum- oder Außenwerte bleibt der geöffnete HA-Verlauf eingebunden, solange Messquellen und Zeitraum gleich bleiben. Der Dialog behält seine Scrollposition.
 
-## Änderungen in 0.6.1 · 1. Januar 2027
-
-**Update von 0.6.0**  
-Home Assistant sichern. Den Ordner `/config/custom_components/air_advisor` vollständig durch den gleichnamigen Ordner aus dem Archiv ersetzen. HA neu starten und das Dashboard in App oder Browser neu laden. Räume, Entitäten und Karten bleiben erhalten. Die Benachrichtigungsvorlagen sind unverändert.
+## Bedienung und Sensoreinstellungen
 
 ### Bedienung auf dem Dashboard
 
@@ -80,7 +72,7 @@ Home Assistant sichern. Den Ordner `/config/custom_components/air_advisor` volls
 - AA prüft den Meldeabstand innerhalb jeder Messstelle. Ein großer Abstand zwischen verschiedenen Stationen wird als Gruppeninformation angezeigt. Bei strenger Prüfung kann er die Referenz weiterhin sperren. Alter, Einheiten, Wertebereiche und der separate Vergleich zwischen Raum und Zuluft werden weiter geprüft.
 - Unter **Raum → Konfigurieren → Temperatur und Luftfeuchtigkeit** erkennst du allgemeine und eigene Werte. Mit **Allgemeine Werte wieder übernehmen** setzt du einzelne Abweichungen zurück. Die Vorschau vor dem Speichern zeigt die Auswirkung auf die aktuelle Bewertung. Die Diagnose findest du unter **Erweitert**.
 
-## Neu in 0.6.0
+## Automatische Lüftungsüberwachung und Messwerte
 
 ### Automatische Lüftung überwachen
 
@@ -100,22 +92,22 @@ Home Assistant sichern. Den Ordner `/config/custom_components/air_advisor` volls
 
 Unter **Raumklima** stehen bei Temperatur und relativer Luftfeuchtigkeit die Tageswerte mit ↓ und ↑. Dafür zählen nur gültige Messwerte, die AA seit Beginn des lokalen Kalendertags tatsächlich gesehen hat. Nach der ersten Einrichtung kann der Zeitraum entsprechend kürzer sein. Im aktuellen Karteneditor stehen diese Einstellungen unter **Außenwerte**.
 
-Bei neuen Räumen schließt AA nicht mehr vom Raumkürzel auf die Zuluft. Die Messstellen stehen in der eingestellten Reihenfolge und tragen den selbst gewählten Namen oder eine Nummer. Bereits vergebene Namen bleiben erhalten. AA registriert die Karte beim Laden des ersten Raum- oder Referenzeintrags und entfernt sie beim Entladen des letzten.
+Wähle die Zuluftquelle bei der Einrichtung des Raums aus. Die Messstellen stehen in der eingestellten Reihenfolge und tragen den selbst gewählten Namen oder eine Nummer. Bereits vergebene Namen bleiben erhalten. AA registriert die Karte beim Laden des ersten Raum- oder Referenzeintrags und entfernt sie beim Entladen des letzten.
 
-**Anzeige in 0.6.0** · Karte, Detaildialog und Einrichtung zeigen höchstens eine Nachkommastelle. Für numerische AA-Entitäten schlägt AA Home Assistant ebenfalls eine Nachkommastelle vor. Eigene HA-Anzeigevorgaben, externe Sensoren und native Diagramme können davon abweichen. AA rundet nur die Anzeige. Rohwerte, Attribute, Grenzwerte und Berechnungen behalten ihre bisherige Genauigkeit.
+**Anzeige** · Karte, Detaildialog und Einrichtung zeigen höchstens eine Nachkommastelle. Für numerische AA-Entitäten schlägt AA Home Assistant ebenfalls eine Nachkommastelle vor. Eigene HA-Anzeigevorgaben, externe Sensoren und native Diagramme können davon abweichen. AA rundet nur die Anzeige. Rohwerte, Attribute, Grenzwerte und Berechnungen behalten ihre bisherige Genauigkeit.
 
-## Update von 0.5.x
+## Update
 
 1. Sichere Home Assistant und den bisherigen Ordner `/config/custom_components/air_advisor`.
 2. Ersetze den Ordner durch `custom_components/air_advisor` aus diesem ZIP. Die vorhandenen Karten, Räume und Automationen kannst du behalten.
 3. Starte Home Assistant neu. Lade das Dashboard im Browser oder in der App vollständig neu, damit die neue Karte geladen wird.
 
-### Neu in 0.5.2
+### Raumsymbole und Zuluftquellen
 
 - Die Karte verwendet das Symbol des HA-Bereichs auf einem farbigen Kreis. Ohne Bereichssymbol wählt AA ein Symbol anhand des Raumnamens oder ein Thermometer. Räume ohne Empfehlung bleiben neutral. Für die bisherigen Statuspunkte im Karteneditor „Raumsymbole mit farbigem Hintergrund“ abschalten oder `room_symbols: false` setzen.
 - Hauptzuluft und Vergleich sind bei der Einrichtung und in der Detailansicht getrennt beschriftet. Die Vorschau zeigt die Zuordnung vor dem Speichern. Vorhandene Zuordnungen bleiben erhalten.
 - Mit „Weitere Sensoren am selben Messort verwenden“ kannst du zwei Messpaare mitteln. Fällt eines aus, zeigt AA an, welche Messung fehlt, und nutzt das gültige Paar weiter. Gibt es Hinweise auf unterschiedliche Messorte, fragt AA nach.
-- Meldet sich eine reine Vergleichsquelle zu lange nicht, blockiert diese Alterswarnung nicht mehr die Bestätigung der aktiven Empfehlung für Automationen. Die dafür tatsächlich verwendeten Messwerte werden weiterhin überwacht.
+- Meldet sich eine reine Vergleichsquelle zu lange nicht, blockiert diese Alterswarnung nicht die Bestätigung der aktiven Empfehlung für Automationen. Die dafür tatsächlich verwendeten Messwerte werden weiterhin überwacht.
 
 ### Beispiel für Zuluft aus einem anderen Raum und Vergleich mit Außenluft
 
@@ -124,34 +116,30 @@ Bei neuen Räumen schließt AA nicht mehr vom Raumkürzel auf die Zuluft. Die Me
 3. „Weiteren Raum oder Außenluft zum Vergleich hinzufügen“ einschalten. Im nächsten Schritt die eingerichtete Außenreferenz wählen.
 4. Die Vorschau prüfen und bestätigen. Die Außenluft erscheint separat im Detaildialog. Für diesen Vergleich wird kein Quellenwechsel benötigt.
 
-### Neuerungen aus 0.5.1
+### Raumdetails und Statistik
 
-- In A und C stehen bei Räumen ohne Empfehlung das Symbol des HA-Bereichs, der Raumname, Taupunkt und heutige Temperaturspanne links. Die drei Raumwerte bleiben rechts. Seit 0.5.2 dient auch der Raumname zur Symbolauswahl. Gespeicherte Schalter für Taupunkt und Tageswerte bleiben wirksam.
+- In A und C stehen bei Räumen ohne Empfehlung das Symbol des HA-Bereichs, der Raumname, Taupunkt und heutige Temperaturspanne links. Die drei Raumwerte bleiben rechts. Auch der Raumname dient zur Symbolauswahl, wenn kein Bereichssymbol vorhanden ist. Gespeicherte Schalter für Taupunkt und Tageswerte bleiben wirksam.
 - In den Raumdetails stehen die Taupunkte von Raum und Zuluft bei den Messwerten. Der Punkt auf der Skala zeigt den Istwert, der Strich das Ziel. Zahlenwerte zu den Grenzen findest du unter „Warum diese Empfehlung?“. Über den Karteneditor kannst du sie auch unter den Balken einblenden.
 - Räume ohne Lüftungsempfehlung zeigen vier Werte nebeneinander, auf schmalen Bildschirmen jeweils zwei. Der HA-Verlauf folgt direkt unter den Messwerten und ist bei diesen Räumen standardmäßig geöffnet.
-- „Messqualität, Statistiken und Zahlen, nach denen keiner gefragt hat“ bündelt Meldungen der Sensoren, Tageswerte, Trends und verfügbare Lüftungsdaten. Warnungen bleiben sofort sichtbar. Tageswerte beziehen sich auf die seit Mitternacht tatsächlich beobachteten Werte. Neue Statistiken wie die längste Lüftung zählen ab dem Update. Eine vollständige Lüftung setzt erfasste Fensterkontakte voraus.
+- „Messqualität, Statistiken und Zahlen, nach denen keiner gefragt hat“ bündelt Meldungen der Sensoren, Tageswerte, Trends und verfügbare Lüftungsdaten. Warnungen bleiben sofort sichtbar. Tageswerte beziehen sich auf die seit Mitternacht tatsächlich beobachteten Werte. Statistiken wie die längste Lüftung berücksichtigen die seit der Einrichtung erfassten Werte. Eine vollständige Lüftung setzt erfasste Fensterkontakte voraus.
 
-### Die neuen Kartenoptionen
+### Kartenoptionen
 
 | Im Karteneditor | YAML | Voreinstellung |
 | --- | --- | --- |
 | Trendpfeile | `trend_arrows` | `true` |
 | Grenzen und Zielwerte unter den Balken | `show_targets` | `false` |
-| Verlauf beim Öffnen | `history_open` | Ohne Angabe nur bei reiner Raumklimaanzeige geöffnet. `true` öffnet ihn überall, `false` lässt ihn eingeklappt. |
+| Verlauf beim Öffnen | `history_mode` | `auto`: geöffnet bei reiner Raumklimaanzeige, Lüftungsüberwachung und Außenwerten. Weitere Werte: `open`, `closed`, `remember`, `hidden`. Der bisherige Schalter `history_open` bleibt gültig, wenn `history_mode` nicht gesetzt ist. |
 
 Nach etwa zehn Minuten mit gültigen Messwerten erscheinen die Pfeile. Sie zeigen, ob die Werte steigen, stabil bleiben oder fallen. AA rechnet die Änderung auf eine Stunde hoch. Die Voreinstellungen sind 1 °C/h, 3 Prozentpunkte/h und 0,6 g/m³ pro Stunde. Unter **Allgemeine Einstellungen → Konfigurieren → Erweitert → Trendpfeile** kannst du die Schwellen ändern. Das hat nur Einfluss auf die Anzeige.
 
-### Hinweise für ältere Versionen ab 0.3.0
+### Kontrolle nach dem Update
 
-Sichere den bisherigen Ordner `/config/custom_components/air_advisor` und ersetze ihn durch den gleichnamigen Ordner aus dem ZIP. Starte Home Assistant neu und lade das Frontend vollständig neu. Vorhandene Räume, Karten und eindeutige IDs bleiben erhalten. Bei einem Wechsel von einer Version vor 0.5.0 ändert sich für „Nur Raumklima anzeigen“ der Zustand des Hauptsensors. Prüfe deshalb deine Automationen, wenn sie auf `monitor` abfragen. AA lädt die Kartenressource automatisch.
-
-**Beim ersten Start nach dem Update** prüfe die Messqualität und die Quellen in jedem Raum. Deine bereits gespeicherten individuellen Grenzwerte bleiben bestehen. Die Anzeige kann sich durch die neuen Funktionen ändern, vor allem durch Zeitprüfung und Feuchtespitzenerkennung. Für einen direkten Vergleich der bisherigen Grundentscheidung setze die Feuchtespitze auf 0 und lass Zusatzoptionen wie Kühlung ausgeschaltet.
+Prüfe die Messqualität und Zuluftquellen in jedem Raum. Individuelle Grenzwerte bleiben erhalten. Prüfe bestehende Automationen, bevor du alte Helfer entfernst.
 
 **Optional** kannst du vor dem Neustart den Ordner `blueprints/automation/air_advisor` aus dem separaten Vorlagenpaket nach `/config/blueprints/automation/` kopieren. Erst dadurch sind die Vorlagen verfügbar, Automationen musst du noch selbst daraus anlegen. Die README gehört nicht in den Integrationsordner.
 
 **Allgemeine Einstellungen** erscheint automatisch als eigener Eintrag neben den Räumen und Außenreferenzen. Über **Konfigurieren** an diesem Eintrag legst du die Standard-Außenreferenz fest, passt die Bewertungsmethoden und die Sensorüberwachung an und bestätigst gemeinsame Änderungen. Dort findest du auch Raumsuche, Diagnose und Sicherung. Änderst du stattdessen die Optionen eines Raums, gilt das nur für dessen Einrichtung. Du brauchst weder einen eigenen Raum noch einen Helfer für die allgemeinen Einstellungen.
-
-Beim Wechsel von 0.3.0 gilt für den Kamin das Verhalten aus 0.3.1. Bei „Automatisch erkennen“ wird ein früher ausgewählter Anstiegssensor ab diesem Update ignoriert. Der gespeicherte Wert der Aktivdauer bleibt erhalten. Der externe Signalmodus verwendet weiterhin den ausgewählten Timer oder Schalter. Alte Helfer erst entfernen, wenn auch keine andere Automation sie benötigt.
 
 ## Neuinstallation
 
@@ -372,14 +360,14 @@ Die Außenanzeige verwendet die Messstellen einer AA-Außenreferenz. Die Kürzel
 | Alle Messstellen | Eine Zeile pro Messstelle, ohne berechnete Referenz |
 | Außenreferenz und alle Messstellen | Referenz oben und aufklappbare Messstellen darunter |
 | Eigene Auswahl | Du wählst die Messstellen und die berechnete Referenz einzeln aus |
-| Bisherige Spaltenansicht | Drei Messgrößen wie in 0.6.1 |
+| Bisherige Spaltenansicht | Drei Messgrößen nebeneinander |
 
 Bei mehreren Gruppen wählst du zusätzlich die **Referenzgruppe**. „Standard“ folgt der bevorzugten Gruppe, ersatzweise der ersten verfügbaren. Eine namentlich gewählte Gruppe bleibt fest zugeordnet. Beim Wechsel zu einer anderen Gruppe wählst du die Sensoren neu aus. Die Pfeile ändern die Reihenfolge auf dieser Karte. Neue Stationen erscheinen automatisch bei „Alle Messstellen“, bei „Eigene Auswahl“ erst nach Auswahl.
 
-**Beispiel**  
+**Beispiel**
 Wähle „Eigene Auswahl“, aktiviere die berechnete Referenz sowie Nord und Reserve. Deaktiviere „Messstellen unter der Referenz aufklappen“, um alle drei Zeilen direkt zu sehen. Ost bleibt für die Berechnung verfügbar. Bei Reserve erscheint nur die Temperatur. Unter „Messgrößen“ kannst du den Taupunkt ergänzen oder die Anzeige auf die Temperatur beschränken.
 
-**Bedienung**  
+**Bedienung**
 Tippe auf einen verknüpften Wert für den HA-Verlauf oder halte ihn gedrückt, um das zugehörige Gerät zu öffnen. Ohne Gerätezuordnung öffnet sich die Entität. „Details“ zeigt die gesamte Referenzgruppe mit Messqualität und Berechnung. Dort lässt sich die Messgröße wechseln. Berechnete Werte ohne aktive Entität haben keinen eigenen Verlauf. Die Einzeltaupunkte brauchen keine neuen Entitäten.
 
 **Nur die berechnete Außenreferenz auf einer eigenen Karte**
@@ -413,7 +401,6 @@ Die Temperatur-Entitäts-ID identifiziert die jeweilige Messstelle. Ein geänder
 
 ### Darstellung und Reihenfolge
 **Eigene Reihenfolge** · Im Karteneditor „Eigene Reihenfolge als Standard“ aktivieren, mit den Pfeiltasten sortieren und die Karte speichern. Das funktioniert auch mit „Alle automatisch“ und „Alle außer …“. Neue Räume folgen am Ende. Den Schalter „Sortiermenü anzeigen“ bei Bedarf ausschalten. Die Einstellung gilt je Karte. Ein Wechsel im Dropdown ändert die gespeicherte Reihenfolge nicht. Bei erneuter Einbindung der Karte oder Navigation wird der Standard wiederhergestellt. Es gibt keinen Rücksetztimer.
-
 
 Im visuellen Editor der Karte **Air Advisor** die Darstellung und die Raumauswahl unabhängig festlegen.
 

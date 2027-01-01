@@ -2,11 +2,9 @@
 
 [English](../CHANGELOG.md)
 
-Die Liste beginnt mit der ersten öffentlichen Version. Ältere Versionen dienten der Entwicklung und wurden hier nicht veröffentlicht.
-
 ## [0.6.4](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.4) (01.01.2027)
 
-Änderungen gegenüber 0.6.0 (die Zwischenstände blieben intern).
+Änderungen gegenüber 0.6.0:
 
 - Raumnavigation bleibt oben oder unten an derselben Stelle, mit 10 % Abstand zur Bildschirmkante. Messwerte öffnen den HA-Verlauf.
 - Reine Außenkarte, Auswahl und Reihenfolge der Messstellen, eigene Messwertanzeige pro Raum, flexible Spalten, getrennte Temperatur- und Feuchtetrends und Tageswerte sowie ein optionales Farbschema.
@@ -14,7 +12,7 @@ Die Liste beginnt mit der ersten öffentlichen Version. Ältere Versionen diente
 - Strengere Prüfung von Sicherungen, Wiederherstellung bei Fehlern, getrennte Behandlung ungültiger Messwerte, reduzierte Diagnoseattribute und effizientere Auswertung größerer Außengruppen.
 - Benachrichtigungsbeispiel, überarbeitete Dokumentation und Regressionstests.
 
-Entitäts-IDs und Raumeinstellungen bleiben erhalten. Die isolierten HA-Tests und der lokale Praxistest ersetzen nicht die Prüfung deiner eigenen Automationen. HA vor dem Update sichern.
+Entitäts-IDs und Raumeinstellungen bleiben erhalten. Prüfe nach dem Update, ob deine Automationen weiterhin wie vorgesehen arbeiten. HA vor dem Update sichern.
 
 ## [0.6.0](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.0) (31.12.2026)
 
@@ -38,4 +36,3 @@ Getestet in isolierten Installationen mit Home Assistant Core 2026.2.3. Es hande
 - Erklärung der einzelnen Entitäten, ihres Zwecks und Beispiele für weniger alltägliche Raumkonstellationen auf Englisch und Deutsch.
 - Sprachlich überarbeitete Anleitungen in beiden Sprachen.
 
-An den Installationsdateien der Version 0.6.0 ändert sich dadurch nichts.
