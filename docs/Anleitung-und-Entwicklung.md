@@ -10,13 +10,13 @@ Für die manuelle Installation brauchst du den Integrationsordner aus dem Instal
 
 ## Neu in 0.6.4 · 1. Januar 2027
 
-**Raumnavigation** findest du im Karteneditor unter **Details und Verlauf**. Standardmäßig bleiben die Pfeile und das Schließen-Symbol oben. Mit **Unten** erreichst du sie mit 10 % Abstand zum unteren Bildschirmrand. Die Position gilt für diese Karte und bleibt beim Raumwechsel, Scrollen und Öffnen des Verlaufs gleich. Der Inhalt passt sich dem Raum an. Bei nur einem angezeigten Raum entfallen die Pfeile.
+**Raumnavigation** findest du im Karteneditor unter **Details und Verlauf**. Standardmäßig bleiben die Pfeile und das Schließen-Symbol oben. Mit **Unten** erreichst du sie von unten. In beiden Fällen beträgt der Abstand zum Bildschirmrand 10 % der Bildschirmhöhe. Die Position gilt für diese Karte und bleibt beim Raumwechsel, Scrollen und Öffnen des Verlaufs gleich. Der Inhalt passt sich dem Raum an. Bei nur einem angezeigten Raum entfallen die Pfeile.
 
 Für die untere Position genügt in der vorhandenen Kartenkonfiguration die Zeile `navigation_position: bottom`. Entferne die Zeile für die Standardposition. Die Einstellung gilt für das Raumfenster in A und C. Eine eingebettete Detailkarte und die Außenansicht haben keine Raumnavigation.
 
 - **Außenreferenz** prüft jeden Eingang einzeln. Eine unbrauchbare Messung beeinflusst die übrigen gültigen Messungen nicht. Fehlt die benötigte Feuchte, bleibt die Lüftungsfreigabe gesperrt.
 - **Sicherung** prüft die Einstellungen vor der Übernahme. Änderungen seit der Vorschau erfordern eine neue Bestätigung. AA sichert vorhandene Einträge und versucht bei Fehlern, den alten Zustand wiederherzustellen. Ein unvollständiger Rücklauf wird gemeldet. Eine vollständige HA-Sicherung vor dem Update bleibt sinnvoll.
-- Gespeicherte Einträge und die Spracheinstellung von Home Assistant bleiben erhalten. Externe Statusangaben werden auf die angezeigten Informationen begrenzt.
+- Gespeicherte Einträge bleiben erhalten. AA übernimmt die Sprache von Home Assistant. Die Karte gibt es auf Deutsch und Englisch, bei anderen Sprachen verwendet sie Englisch. Eine eigene Sprachauswahl in AA gibt es nicht. Externe Statusangaben werden auf die angezeigten Informationen begrenzt.
 
 ## Neu in 0.6.3 · 1. Januar 2027
 
@@ -98,7 +98,7 @@ Home Assistant sichern. Den Ordner `/config/custom_components/air_advisor` volls
 
 ### Karte und Messstellen
 
-Unter **Raumklima** stehen bei Temperatur und relativer Luftfeuchtigkeit die Tageswerte mit ↓ und ↑. Dafür zählen nur gültige Messwerte, die AA seit Beginn des lokalen Kalendertags tatsächlich gesehen hat. Nach der ersten Einrichtung kann der Zeitraum entsprechend kürzer sein. Im Karteneditor findest du **Außenwerte anzeigen · Außenreferenz** direkt unter der Darstellung.
+Unter **Raumklima** stehen bei Temperatur und relativer Luftfeuchtigkeit die Tageswerte mit ↓ und ↑. Dafür zählen nur gültige Messwerte, die AA seit Beginn des lokalen Kalendertags tatsächlich gesehen hat. Nach der ersten Einrichtung kann der Zeitraum entsprechend kürzer sein. Im aktuellen Karteneditor stehen diese Einstellungen unter **Außenwerte**.
 
 Bei neuen Räumen schließt AA nicht mehr vom Raumkürzel auf die Zuluft. Die Messstellen stehen in der eingestellten Reihenfolge und tragen den selbst gewählten Namen oder eine Nummer. Bereits vergebene Namen bleiben erhalten. AA registriert die Karte beim Laden des ersten Raum- oder Referenzeintrags und entfernt sie beim Entladen des letzten.
 

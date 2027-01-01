@@ -20,7 +20,7 @@ There are two ways to install it:
 5. You don't need to enable every additional entity. Pick the ones your automations actually use. The [entity guide](Entities-and-use-cases.md) explains why they exist. AA doesn't switch devices. Don't remove existing control and protection rules until you've checked the new values and timings against them.
 6. If you want the notification blueprints, copy `blueprints/automation/air_advisor/` from the separate blueprint archive to `/config/blueprints/automation/air_advisor/` (copy the contents if the destination already exists). Choose one language per notification. English and the original German blueprint paths are provided; no automation is created just by copying them. Avoid adding a second notification or confirmation wait for something you already do.
 
-The configuration and card use the Home Assistant language. Actual measurements matter, not the fact that a device has been told to switch on. If required readings are old or missing, AA may not be able to give advice.
+AA uses the Home Assistant language. The card supports English and German; for other languages it uses English. There is no separate language selector in AA. Actual measurements matter, not the fact that a device has been told to switch on. If required readings are old or missing, AA may not be able to give advice.
 
 ## Updating
 

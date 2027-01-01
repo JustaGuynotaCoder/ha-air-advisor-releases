@@ -2,7 +2,7 @@
 
 [English](Entities-and-use-cases.md) · [Anleitung](Anleitung-und-Entwicklung.md) · [Übersicht](README.de.md)
 
-Stand: 0.6.0.
+Stand: 0.6.4. Entitätskennungen und übersetzte Entitätsnamen sind gegenüber 0.6.0 unverändert.
 
 Für die meisten Räume braucht man nur einen Bruchteil der Entitäten. Die übrigen sind für Fälle da, in denen eine reine Lüftungsempfehlung nicht ausreicht. Etwa wenn ein Lüfter über eine Automation angesteuert werden soll oder sich ändert, von wo die Zuluft kommt.
 
@@ -169,7 +169,9 @@ Soll ein Lüfter nur bei voller Empfehlung und nicht bei Kurzlüften laufen, pr�
 
 Zwei Außenstationen messen 8 bzw. 10 g/m³. Innen sind es 9,7. Beim Mittelwert von 9 g/m³ sieht es nach einem Vorteil von 0,7 aus. Beim Maximum von 10 g/m³ ist der Unterschied hingegen −0,3. Wer lieber konservativ entscheidet, kann deshalb das Maximum der gültigen absoluten Feuchte nutzen.
 
-Bei „Temperaturmittel mit Ersatz“ zählt für die Temperatur zunächst das Mittel gültiger Thermometer mit zugeordneter Feuchte. Sind sämtliche dieser Temperaturen ungültig, zählt der erste gültige verbliebene Temperaturfühler. Ist das nur ein Thermometer, bleibt die Feuchte unbekannt. Anhand der Messstellenanzahl, ausgeschlossenen Messstellen, Spannweite und Messqualität lässt sich nachvollziehen, wie die Referenz zustande kommt.
+Bei „Temperaturmittel mit Ersatz“ zählt für die Temperatur zunächst das Mittel gültiger Thermometer mit zugeordneter Feuchte. Sind sämtliche dieser Temperaturen ungültig, zählt der erste gültige verbliebene Temperaturfühler. Ist das nur ein Thermometer, bleibt die Feuchte unbekannt. Anhand der Messstellenanzahl, ausgeschlossenen Messstellen, Spannweite und Messqualität lässt sich nachvollziehen, wie die Referenz zustande kommt. AA prüft den Meldeabstand von Temperatur und Feuchte innerhalb jeder Messstelle. Ein großer Zeitversatz zwischen verschiedenen Messstellen erscheint getrennt als Gruppenhinweis. Bei strenger Prüfung kann er die Referenz weiterhin sperren. Ein ungültiger Messwert macht nicht automatisch die gültigen Werte anderer Messstellen unbrauchbar. Fehlt jede gültige Feuchtemessung, kann AA keine feuchteabhängige Lüftungsempfehlung bestätigen.
+
+Die Auswahl der Außenwerte und abweichender Messwerte pro Raum betrifft nur die Karte. Eine ausgeblendete Messstelle kann weiterhin in die Berechnung einfließen. In den Außendetails lässt sich ablesen, welche Sensoren tatsächlich zu den einzelnen Messgrößen beitragen.
 
 ### Kamin
 

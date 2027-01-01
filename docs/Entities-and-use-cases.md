@@ -2,7 +2,7 @@
 
 [Deutsch](Entities-and-use-cases.de.md) · [Setup guide](Getting-started.md) · [Overview](../README.md)
 
-Version 0.6.0.
+Version 0.6.4. The entity keys and translated entity names are unchanged from 0.6.0.
 
 Most rooms need only a handful of these entities. The rest are there because sometimes a simple recommendation isn't enough. You might be running a fan through a Home Assistant automation, for example, or the air coming into a room might come from different places.
 
@@ -169,7 +169,9 @@ For a fan that should run on full ventilation advice, but not brief airing, the 
 
 Suppose two outdoor stations measure 8 and 10 g/m³ and the room is at 9.7. The average is 9, which suggests a drying advantage of 0.7. If you use the maximum (10), the difference is −0.3 instead. For a deliberately conservative decision about drying, that's a reason to use the highest valid absolute humidity.
 
-Paired temperature mean first averages valid thermometers assigned to humidity pairs. If none of those temperature readings is valid, AA uses the first valid remaining thermometer. If that is a temperature-only sensor, humidity remains unknown. Station counts, exclusions, spread and quality let you see how the reference was arrived at.
+Paired temperature mean first averages valid thermometers assigned to humidity pairs. If none of those temperature readings is valid, AA uses the first valid remaining thermometer. If that is a temperature-only sensor, humidity remains unknown. Station counts, exclusions, spread and quality let you see how the reference was arrived at. AA checks the time difference between temperature and humidity at each station. A larger time difference between stations is shown separately; strict checking can still block the group. An invalid station does not automatically make valid readings from other stations unusable. If no valid humidity reading remains, AA cannot confirm advice that requires humidity.
+
+The outdoor display and room-specific display overrides change only what the card shows. Hiding a station does not remove it from the reference calculation. The card explains which readings actually contribute to each metric.
 
 ### A fireplace
 
