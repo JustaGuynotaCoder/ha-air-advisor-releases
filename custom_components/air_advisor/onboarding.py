@@ -20,6 +20,7 @@ from .settings import BASE, central
 @dataclass(frozen=True)
 class ApprovedRoom:
     data: dict
+    restoring: bool = False
 
 
 def options(items, multi=False):
@@ -146,6 +147,10 @@ class Onboarding:
         return True
 
     async def async_step_user(self, user_input=None):
+        if self.hass.data.get("air_advisor.restoring") and not (
+            isinstance(user_input, ApprovedRoom) and user_input.restoring
+        ):
+            return self.async_abort(reason="areas_changed")
         if isinstance(user_input, ApprovedRoom):
             return await self.create_room(user_input.data)
         if user_input is None:

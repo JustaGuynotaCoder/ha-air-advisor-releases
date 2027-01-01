@@ -183,6 +183,10 @@ class Forms(ReferenceForms):
         ]
 
     async def async_step_pick(self, user_input=None):
+        from .validation import MAX_SOURCES
+
+        if len(self.cfg["sources"]) >= MAX_SOURCES:
+            return self.async_abort(reason="limit_reached")
         sources = self.old.get("sources", [])
         if user_input is None:
             self.previous = sources[self.index] if self.index < len(sources) else {}
@@ -578,6 +582,10 @@ class Forms(ReferenceForms):
         return self.form("external", {field("signal", self.old): SIGNAL})
 
     def finish(self):
+        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
+            "air_advisor.saving_defaults"
+        ):
+            return self.async_abort(reason="areas_changed")
         if self.editing:
             own = self.cfg
             omit = {"signal", "slope", "fire_mode", "absolute", "protect"}

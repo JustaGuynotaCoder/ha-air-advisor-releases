@@ -4,6 +4,18 @@
 
 Die Liste beginnt mit der ersten öffentlichen Version. Ältere Versionen dienten der Entwicklung und wurden hier nicht veröffentlicht.
 
+## [0.6.4](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.4) (01.01.2027)
+
+Änderungen gegenüber 0.6.0 (die Zwischenstände blieben intern).
+
+- Raumnavigation bleibt oben oder unten an derselben Stelle, mit 10 % Abstand zur Bildschirmkante. Messwerte öffnen den HA-Verlauf.
+- Reine Außenkarte, Auswahl und Reihenfolge der Messstellen, eigene Messwertanzeige pro Raum, flexible Spalten, getrennte Temperatur- und Feuchtetrends und Tageswerte sowie ein optionales Farbschema.
+- Verständlichere Messqualitäts- und Vergleichshinweise. Diagramme und Scrollposition bleiben bei normalen Aktualisierungen erhalten.
+- Strengere Prüfung von Sicherungen, Wiederherstellung bei Fehlern, getrennte Behandlung ungültiger Messwerte, reduzierte Diagnoseattribute und effizientere Auswertung größerer Außengruppen.
+- Benachrichtigungsbeispiel, überarbeitete Dokumentation und Regressionstests.
+
+Entitäts-IDs und Raumeinstellungen bleiben erhalten. Die isolierten HA-Tests und der lokale Praxistest ersetzen nicht die Prüfung deiner eigenen Automationen. HA vor dem Update sichern.
+
 ## [0.6.0](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.0) (31.12.2026)
 
 Erste öffentliche Testversion.

@@ -9,7 +9,7 @@ from homeassistant.helpers import config_validation as cv
 
 DOMAIN = "air_advisor"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-CARD = "/air_advisor/air-advisor.js?v=0.6.0"
+CARD = "/air_advisor/air-advisor.js?v=0.6.4"
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 
@@ -54,7 +54,7 @@ async def async_setup_entry(hass, entry):
     if entry.data.get("profile") == "admin":
         return True
     state = hass.data[DOMAIN]
-    if not state.get("creating_admin"):
+    if not state.get("creating_admin") and not hass.data.get("air_advisor.restoring"):
         state["creating_admin"] = True
 
         async def create():

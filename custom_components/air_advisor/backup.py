@@ -3,49 +3,101 @@
 import json
 import os
 import re
+import stat
+from contextlib import contextmanager, suppress
 from datetime import datetime
 from pathlib import Path
-
-from homeassistant.core import valid_entity_id
+from uuid import uuid4
 
 from . import DOMAIN, entries
 from .engine import DEFAULTS
-from .settings import BASE, LISTS, central, effective, ids, valid
+from .settings import BASE, central, effective, valid
 
 
 def folder(hass):
     return Path(hass.config.path("air_advisor_backups"))
 
 
+LIMIT = 5_000_000
+
+
+@contextmanager
+def directory(path, create=False):
+    if create:
+        path.mkdir(mode=0o700, exist_ok=True)
+    fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+    try:
+        os.fchmod(fd, 0o700)
+        yield fd
+    finally:
+        os.close(fd)
+
+
 def save(path, data):
-    path.mkdir(exist_ok=True)
-    name = datetime.now().strftime("AA_%Y%m%d_%H%M%S_%f.json")
-    with open(
-        path / name, "x", encoding="utf-8", opener=lambda p, f: os.open(p, f, 0o600)
-    ) as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    payload = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode()
+    if len(payload) > LIMIT:
+        raise ValueError
+    with directory(path, True) as fd:
+        token = uuid4().hex
+        name = datetime.now().strftime("AA_%Y%m%d_%H%M%S_%f_") + token + ".json"
+        tmp = "." + token
+        handle = os.open(
+            tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd
+        )
+        try:
+            with os.fdopen(handle, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(tmp, name, src_dir_fd=fd, dst_dir_fd=fd)
+            os.fsync(fd)
+        finally:
+            with suppress(FileNotFoundError):
+                os.unlink(tmp, dir_fd=fd)
     return name
 
 
-def files(path):
-    if not path.is_dir():
-        return []
-    return sorted(
-        [
-            p.name
-            for p in path.iterdir()
-            if re.fullmatch(r"AA_[a-zA-Z0-9_-]+\.json", p.name)
-            and not p.is_symlink()
-            and p.is_file()
-        ],
-        reverse=True,
+def allowed(name):
+    return isinstance(name, str) and re.fullmatch(
+        r"AA_[a-zA-Z0-9_-]{1,240}\.json", name
     )
 
 
-def read(path, name):
-    if name not in files(path) or (path / name).stat().st_size > 5000000:
+def files(path):
+    try:
+        with directory(path) as fd, os.scandir(fd) as items:
+            return sorted(
+                (
+                    p.name
+                    for p in items
+                    if allowed(p.name) and p.is_file(follow_symlinks=False)
+                ),
+                reverse=True,
+            )
+    except FileNotFoundError:
+        return []
+
+
+def unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
         raise ValueError
-    return json.loads((path / name).read_text(encoding="utf-8"))
+    return result
+
+
+def read(path, name):
+    if not allowed(name):
+        raise ValueError
+    with directory(path) as fd:
+        handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+        with os.fdopen(handle, "rb") as stream:
+            meta = os.fstat(handle)
+            if not stat.S_ISREG(meta.st_mode) or meta.st_size > LIMIT:
+                raise ValueError
+            raw = stream.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
 
 
 def export(hass):
@@ -57,11 +109,24 @@ def export(hass):
 
 
 def validate(hass, obj):
-    if (
-        obj["format"] != "air_advisor/1"
-        or not isinstance(obj["rooms"], list)
-        or not obj["rooms"]
-    ):
+    from .validation import check
+
+    try:
+        check(hass, obj)
+        _validate(hass, obj)
+    except (
+        TypeError,
+        KeyError,
+        AttributeError,
+        OverflowError,
+        RecursionError,
+        IndexError,
+    ) as err:
+        raise ValueError from err
+
+
+def _validate(hass, obj):
+    if not obj["rooms"]:
         raise ValueError
     shared = obj["defaults"]
     for profile, settings in shared.items():
@@ -88,92 +153,57 @@ def validate(hass, obj):
     refs = set()
     seen = set()
     for c in obj["rooms"]:
-        if (
-            not isinstance(c["room"], str)
-            or not c["room"].strip()
-            or c["room"].casefold() in seen
-        ):
+        name = c["room"].casefold()
+        if name in seen:
             raise ValueError
-        seen.add(c["room"].casefold())
-        if c.get("profile") == "reference":
-            if c.get("inherit") and not isinstance(c["inherit"], list):
-                raise ValueError
+        seen.add(name)
+        profile = c["profile"]
+        if profile == "reference":
             validate_reference(hass, c)
             if c["rid"] in refs or not valid(effective(hass, c, shared)):
                 raise ValueError
             refs.add(c["rid"])
             continue
-        if c.get("profile") not in DEFAULTS or not valid(effective(hass, c, shared)):
+        if profile not in DEFAULTS or not valid(effective(hass, c, shared)):
             raise ValueError
-        if (
-            not set(c.get("inherit", [])) <= BASE.keys()
-            or not isinstance(c["sources"], list)
-            or (not c["sources"]) != (c["profile"] in ("monitor", "vent"))
+        if (not c["sources"]) != (profile in ("monitor", "vent")):
+            raise ValueError
+        if len({c["temperature"], c["humidity"], c.get("absolute")}) != 3:
+            raise ValueError
+        mode = c.get("fire_mode", "none")
+        if mode not in ("none", "external", "auto") or (
+            mode == "external" and not c.get("signal")
         ):
             raise ValueError
-        if (
-            not c["temperature"]
-            or not c["humidity"]
-            or c["temperature"] == c["humidity"]
-        ):
-            raise ValueError
-        if (
-            c.get("fire_mode", "none") not in ("none", "external", "auto")
-            or c.get("fire_mode") == "external"
-            and not c.get("signal")
-        ):
-            raise ValueError
-        if any(
-            not isinstance(c.get(k, []), list) for k in (*LISTS, "ignore", "inherit")
-        ):
-            raise ValueError
-        if c.get("area_id") and not isinstance(c["area_id"], str):
-            raise ValueError
-        names = set()
+        seen_refs = set()
         for src in c["sources"]:
-            if src.get("ref"):
-                if (
-                    not isinstance(src["ref"], str)
-                    or not isinstance(src["name"], str)
-                    or src["name"] in names
-                ):
+            if "ref" in src:
+                if src["ref"] in seen_refs:
                     raise ValueError
-                names.add(src["name"])
-                continue
-            if (
-                not isinstance(src["name"], str)
-                or not src["name"]
-                or src["name"] in names
-                or not src["temperature"]
+                seen_refs.add(src["ref"])
+            elif (
+                not src["temperature"]
                 or not (src.get("humidity") or src.get("absolute"))
-                or bool(src.get("second_h")) != bool(src.get("second_t"))
-                or not isinstance(src.get("uid", ""), str)
+                or ("second_h" in src) != ("second_t" in src)
             ):
                 raise ValueError
-            names.add(src["name"])
-        if c.get("route") and c.get("alternate") not in names - {
-            c["sources"][0]["name"]
+        if c.get("route") and c.get("alternate") not in {
+            s["name"] for s in c["sources"][1:]
         }:
             raise ValueError
-        if not all(isinstance(eid, str) and valid_entity_id(eid) for eid in ids(c)):
-            raise ValueError
-        if not valid(
-            c | {k: v for k, v in effective(hass, c, shared).items() if k not in c}
-        ):
-            for k in c.get("inherit", []):
-                c[k] = central(hass, c["profile"], shared)[k]
-            if not valid(effective(hass, c, shared)):
-                raise ValueError
-
-    if any(
-        src.get("ref") and src["ref"] not in refs
-        for room in obj["rooms"]
-        for src in room["sources"]
-    ):
+    if "_preferred" in shared and shared["_preferred"] not in refs:
         raise ValueError
 
 
 async def set_defaults(hass, d, skip=None):
+    hass.data["air_advisor.saving_defaults"] = True
+    try:
+        await _set_defaults(hass, d, skip)
+    finally:
+        hass.data.pop("air_advisor.saving_defaults", None)
+
+
+async def _set_defaults(hass, d, skip=None):
     if DOMAIN not in hass.data:
         from homeassistant.helpers.storage import Store
 

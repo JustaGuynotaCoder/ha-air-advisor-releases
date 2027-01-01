@@ -1,5 +1,7 @@
 """Freshness per HA entity, based on reports, never on a change of value."""
 
+from collections.abc import Mapping
+from datetime import datetime
 from math import ceil
 
 from homeassistant.helpers.storage import Store
@@ -69,16 +71,20 @@ def inspect(hass, c, entities, now, details, record=True):
         row = details.setdefault(eid, {})
         st = hass.states.get(eid)
         reported = getattr(st, "last_reported", None)
-        if not st or st.state in ("unknown", "unavailable"):
-            row["issue"] = "missing"
-        elif (
-            not reported
-            or st.attributes.get("restored")
-            or reported.timestamp() > now + 5
+        try:
+            ts = reported.timestamp() if isinstance(reported, datetime) else None
+        except (ValueError, OverflowError, OSError):
+            ts = None
+        if (
+            not st
+            or not isinstance(getattr(st, "state", None), str)
+            or st.state in ("unknown", "unavailable")
+            or not isinstance(getattr(st, "attributes", None), Mapping)
         ):
+            row["issue"] = "missing"
+        elif ts is None or st.attributes.get("restored") or ts > now + 5:
             row["issue"] = "uncertain"
         else:
-            ts = reported.timestamp()
             age = max(0, (now - ts) / 60)
             times.append(ts)
             row.update(age=round(age, 1), reported=int(ts))

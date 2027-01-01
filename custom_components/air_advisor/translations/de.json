@@ -182,7 +182,7 @@
           "absolute": "Absolute Luftfeuchtigkeit",
           "weight": "Gewicht",
           "remove": "Diese Messstelle entfernen",
-          "tag": "Name in der Karte (optional, z. B. Nord oder Garten)"
+          "tag": "Name in der Karte (optional, bis zu 32 Zeichen)"
         }
       },
       "ref_review": {
@@ -227,7 +227,7 @@
       "same_source": "Raum und Zuluft brauchen unterschiedliche Temperaturfühler.",
       "conflict": "Prüfe die gewählten Werte und ihre Reihenfolge.",
       "route": "Lege unter „Zuluft und Vergleichsquellen“ eine zweite Quelle an.",
-      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder AA-Entitäten verwenden.",
+      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder AA-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
       "different_site": "Innen- und Außenwerte erkannt. Nur mitteln, wenn beide Messpaare am selben Ort messen."
     },
     "abort": {
@@ -236,6 +236,9 @@
       "partial": "Nicht alle Räume wurden angelegt. Prüfe die vorhandenen Einträge und suche erneut.",
       "already_configured": "Bereich bereits eingerichtet.",
       "no_backup": "Keine AA_*.json in /config/air_advisor_backups gefunden.",
+      "restore_failed": "Import abgebrochen. Die bisherigen Einstellungen wurden wiederhergestellt.",
+      "rollback_failed": "Wiederherstellung unvollständig. Prüfe die Einträge und die letzte Sicherung.",
+      "limit_reached": "Zu viele Räume, Quellen oder Messstellen.",
       "bad_backup": "Ungültige Sicherung oder widersprüchliche Raumzuordnung. Keine Übernahme.",
       "cancel": "Keine Änderungen übernommen.",
       "applied": "Einstellungen übernommen.",
@@ -340,7 +343,7 @@
           "search": "Räume und Sensoren suchen",
           "diagnostics": "Diagnose",
           "backup_menu": "Sichern und Wiederherstellen",
-          "room_edit": "Raum und Sensoren",
+          "room_edit": "Raum, Methode und Sensoren",
           "supply_edit": "Zuluft und Vergleichsquellen",
           "comfort": "Temperatur und Luftfeuchtigkeit",
           "connect": "Zusatzfunktionen",
@@ -350,11 +353,12 @@
           "advanced": "Erweitert",
           "defaults": "Allgemeine Vorgaben übernehmen",
           "spread": "Mehrere Sensoren vergleichen",
-          "ventilation": "Lüftungsüberwachung"
+          "ventilation": "Lüftungsüberwachung",
+          "station_names": "Messstellen benennen"
         }
       },
       "local": {
-        "title": "Diesen Raum anpassen",
+        "title": "Erweitert",
         "menu_options": {
           "comfort": "Temperatur und Luftfeuchtigkeit",
           "summer": "Kühlung, CO₂ und Feuchtespitzen",
@@ -366,7 +370,8 @@
           "external_value": "Externe absolute Feuchte",
           "copy_room": "Einstellungen eines Raums kopieren",
           "defaults": "Allgemeine Vorgaben übernehmen",
-          "spread": "Mehrere Sensoren vergleichen"
+          "spread": "Mehrere Sensoren vergleichen",
+          "diagnostics": "Diagnose"
         }
       },
       "shared": {
@@ -384,18 +389,28 @@
       },
       "comfort": {
         "title": "Temperatur und Luftfeuchtigkeit",
-        "description": "**{scope}**\n\nDie Werte bestimmen die Lüftungsempfehlung. Das Ziel muss zwischen Minimum und Maximum liegen.",
+        "description": "**{scope}**\n\nGeänderte Raumwerte bleiben bei Änderungen der allgemeinen Vorgaben erhalten.",
         "data": {
-          "t_min": "Mindesttemperatur (°C)",
-          "t_target": "Zieltemperatur (°C)",
-          "t_max": "Höchsttemperatur (°C)",
-          "rh_min": "Mindestfeuchte (%)",
-          "rh_target": "Zielfeuchte (%)",
-          "rh_max": "Höchstfeuchte (%)",
-          "protect": "Auskühlen und Überhitzen vermeiden"
+          "t_min": "Mindesttemperatur (°C) · Allgemein",
+          "t_target": "Zieltemperatur (°C) · Allgemein",
+          "t_max": "Höchsttemperatur (°C) · Allgemein",
+          "rh_min": "Mindestfeuchte (%) · Allgemein",
+          "rh_target": "Zielfeuchte (%) · Allgemein",
+          "rh_max": "Höchstfeuchte (%) · Allgemein",
+          "protect": "Auskühlen und Überhitzen vermeiden · Allgemein",
+          "own_t_min": "Mindesttemperatur (°C) · Eigener Wert",
+          "own_t_target": "Zieltemperatur (°C) · Eigener Wert",
+          "own_t_max": "Höchsttemperatur (°C) · Eigener Wert",
+          "own_rh_min": "Mindestfeuchte (%) · Eigener Wert",
+          "own_rh_target": "Zielfeuchte (%) · Eigener Wert",
+          "own_rh_max": "Höchstfeuchte (%) · Eigener Wert",
+          "own_protect": "Auskühlen und Überhitzen vermeiden · Eigener Wert",
+          "reset_fields": "Allgemeine Werte wieder übernehmen"
         },
         "data_description": {
-          "protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
+          "protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein.",
+          "reset_fields": "Auswahl überschreibt Eingaben für diese Felder.",
+          "own_protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
         }
       },
       "summer": {
@@ -579,7 +594,7 @@
           "absolute": "Absolute Luftfeuchtigkeit",
           "weight": "Gewicht",
           "remove": "Diese Messstelle entfernen",
-          "tag": "Name in der Karte (optional, z. B. Nord oder Garten)"
+          "tag": "Name in der Karte (optional, bis zu 32 Zeichen)"
         }
       },
       "ref_review": {
@@ -785,6 +800,19 @@
           "out_h": "Außen · relative Feuchte",
           "vent_default": "Standard-Außenreferenz nutzen, wenn unten keine Außenwerte gewählt sind"
         }
+      },
+      "station_names": {
+        "title": "Messstellen benennen",
+        "data": {
+          "station": "Messstelle auswählen"
+        }
+      },
+      "rename_station": {
+        "title": "Name in der Karte",
+        "description": "**{station}**\n\nBis zu 32 Zeichen. Leer lassen für die automatische Nummerierung.",
+        "data": {
+          "tag": "Anzeigename"
+        }
       }
     },
     "error": {
@@ -801,11 +829,12 @@
       "same_source": "Raum und Zuluft brauchen unterschiedliche Temperaturfühler.",
       "conflict": "Prüfe die gewählten Werte und ihre Reihenfolge.",
       "route": "Lege unter „Zuluft und Vergleichsquellen“ eine zweite Quelle an.",
-      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder AA-Entitäten verwenden.",
+      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder AA-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
       "duration": "Wähle zwischen einer Minute und 24 Stunden. Lass die Sekunden auf 0.",
       "timing": "Der erste Hinweis muss vor der Warnung liegen.",
       "different_site": "Innen- und Außenwerte erkannt. Nur mitteln, wenn beide Messpaare am selben Ort messen.",
-      "vent_pair": "Für jeden Messort Temperatur und relative Feuchte zusammen wählen."
+      "vent_pair": "Für jeden Messort Temperatur und relative Feuchte zusammen wählen.",
+      "bad_label": "Einen eindeutigen Namen mit höchstens 32 Zeichen wählen."
     },
     "abort": {
       "already_added": "Raum oder Messpaar bereits vorhanden. Starte die Suche erneut.",
@@ -813,6 +842,9 @@
       "partial": "Nicht alle Räume wurden angelegt. Prüfe die vorhandenen Einträge und suche erneut.",
       "already_configured": "Bereich bereits eingerichtet.",
       "no_backup": "Keine AA_*.json in /config/air_advisor_backups gefunden.",
+      "restore_failed": "Import abgebrochen. Die bisherigen Einstellungen wurden wiederhergestellt.",
+      "rollback_failed": "Wiederherstellung unvollständig. Prüfe die Einträge und die letzte Sicherung.",
+      "limit_reached": "Zu viele Räume, Quellen oder Messstellen.",
       "bad_backup": "Ungültige Sicherung oder widersprüchliche Raumzuordnung. Keine Übernahme.",
       "cancel": "Keine Änderungen übernommen.",
       "applied": "Einstellungen übernommen.",

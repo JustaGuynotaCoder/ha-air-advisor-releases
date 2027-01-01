@@ -66,7 +66,11 @@ class Room(DataUpdateCoordinator):
 
     def read(self, entity):
         state = self.hass.states.get(entity)
-        if state is None or state.state in ("unknown", "unavailable"):
+        if (
+            state is None
+            or not isinstance(state.state, str)
+            or state.state in ("unknown", "unavailable")
+        ):
             raise ValueError(entity)
         return state.state
 
@@ -224,10 +228,19 @@ class Room(DataUpdateCoordinator):
                 elif k == "stop_sensor":
                     d["need_stop"] = number(value, 1, 99)
                 else:
+                    if k in ("fan", "dryer", "locked", "need", "automation"):
+                        if value not in ("on", "off"):
+                            raise ValueError(k)
+                    elif k in ("wait_reason", "location", "priority_until"):
+                        value = " ".join(
+                            "".join(
+                                ch if ch.isprintable() else " " for ch in value[:256]
+                            ).split()
+                        )[:80]
+                    else:
+                        continue
                     d["external"][k] = value
                     if k == "need":
-                        if value not in ("on", "off"):
-                            raise ValueError("need")
                         d["demand"] = value == "on"
             except (ValueError, TypeError):
                 d["issues"].append(c[k])
@@ -393,6 +406,21 @@ class Room(DataUpdateCoordinator):
             },
         }
         registry = er.async_get(self.hass)
+
+        # Expose existing IDs for the native dialog, never create extra entities.
+        def reading(key, suffix=""):
+            eid = registry.async_get_entity_id(
+                "sensor", DOMAIN, self.entry_id + "_" + key + suffix
+            )
+            return eid if eid and self.hass.states.get(eid) else None
+
+        d["measures"] = {
+            "temperature": c["temperature"],
+            "relative": c["humidity"],
+            "absolute": c.get("absolute") or reading("absolute"),
+            "dew": reading("dew"),
+            "co2": c.get("co2"),
+        }
         rooms = ar.async_get(self.hass)
         devices = dr.async_get(self.hass)
         area = rooms.async_get_area(
@@ -597,6 +625,34 @@ class Room(DataUpdateCoordinator):
                     "active": i == index,
                 }
                 source["readings"] = pair_ids
+                suffix = "_" + spec.get("uid", str(i)) if i else ""
+                fields = {}
+                for name, key in (
+                    ("temperature", "source_temperature"),
+                    ("relative", "source_relative"),
+                    ("absolute", "source_absolute"),
+                    ("dew", "source_dew"),
+                    ("potential", "potential"),
+                ):
+                    if i == index or i:
+                        fields[name] = (
+                            reading(key, suffix)
+                            if not i or key != "source_dew"
+                            else None
+                        )
+                if spec.get("ref"):
+                    source["ref_id"] = spec["ref"]
+                elif len(pairs) == 1:
+                    secondary = spec.get("second_t") in pair_ids
+                    fields["temperature"] = spec.get(
+                        "second_t" if secondary else "temperature"
+                    )
+                    fields["relative"] = spec.get(
+                        "second_h" if secondary else "humidity"
+                    )
+                    if not secondary and spec.get("absolute"):
+                        fields["absolute"] = spec["absolute"]
+                source["supply_measures"] = fields
                 if bad and (not spec.get("ref") or not (i == index and ref)):
                     d["issues"].append(spec["name"] + " · " + bad[0])
                 if len(pairs) == 2:
@@ -691,6 +747,20 @@ class Room(DataUpdateCoordinator):
                 self.interrupt_observation()
             return d
         self.advice.finish(c, d, ts)
+        # Keep display duration independent of automation confirmation timers.
+        key = (
+            "close"
+            if d.get("close")
+            else "running"
+            if d.get("opened")
+            else d["status"],
+            d.get("active_idx"),
+            d.get("reason") if d["status"] == "compare" else None,
+        )
+        if getattr(self, "_display_key", None) != key:
+            self._display_key = key
+            self._display_start = ts
+        d["display_since"] = self._display_start
         # Quality warnings from an independent comparison stay visible, but
         # only readings used for the current decision may block confirmation.
         inactive = set()
@@ -705,6 +775,7 @@ class Room(DataUpdateCoordinator):
                 *(d["reference_details"][eid] for eid in d.get("reference_used", [])),
             ]
         ):
+            d["confirmation_blocked"] = True
             self.advice.confirmed = self.advice.candidate = None
             d["stable"] = False if d["status"] != "error" else None
             if d.get("confirmed") in ("air", "short", "extract"):
@@ -985,7 +1056,7 @@ class ReferenceSensor(Extra):
         if self.key != "temperature":
             return (
                 {"aa_group_id": self.coordinator.rid, "aa_metric": self.key}
-                if self.key in ("relative", "absolute")
+                if self.key in ("relative", "absolute", "dew")
                 else None
             )
         return {**self.coordinator.data, "aa_reference": self.coordinator.rid}

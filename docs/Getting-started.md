@@ -2,13 +2,13 @@
 
 [Detailed German guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md) · [Entities and use cases](Entities-and-use-cases.md)
 
-## Installing 0.6.0
+## Installing 0.6.4
 
 This is a test release, licensed under GPL-3.0-only. It was tested in isolated Home Assistant Core 2026.2.3 instances. Back up your HA setup first.
 
 There are two ways to install it:
 
-- **HACS / Marketplace:** Add `https://github.com/JustaGuynotaCoder/ha-air-advisor-releases` as a custom integration repository. Choose version 0.6.0 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
+- **HACS / Marketplace:** Add `https://github.com/JustaGuynotaCoder/ha-air-advisor-releases` as a custom integration repository. Choose version 0.6.4 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
 - **Manually:** Download the installation ZIP from the release page, extract it and copy the entire `custom_components/air_advisor` directory to `/config/custom_components/`. Restart HA.
 
 ## Setting up rooms
@@ -26,11 +26,81 @@ The configuration and card use the Home Assistant language. Actual measurements 
 
 Keep your existing integration entries, room configuration and dashboard. Back up the old integration directory, replace the whole directory with the matching version, restart HA and refresh the browser/app. Check source assignments and measurement quality limits after updating. A recommendation appearing in a card is not reason enough to remove an automation that already works.
 
+## Changes in 0.6.4 · 1 January 2027
+
+**Details and history → Room navigation** places the arrows and close button at the top (default) or bottom of the room dialog, with a 10% viewport margin. The controls stay in place as you switch rooms, scroll or expand history. A single room only needs the close button. The setting is per card and applies to popups in compact and overview layouts. In YAML, add `navigation_position: bottom` to an existing card or remove the line to return to the default.
+
+- The outdoor reference checks measurements independently. Valid inputs remain usable. A decision requiring humidity stays blocked if all humidity readings are unusable.
+- Restore validates settings before applying them and checks for changes since preview. Existing entries are backed up before the import. Air Advisor attempts to roll back on failure and reports incomplete recovery. Keep a full HA backup before updating.
+- External status attributes are limited to display information. Existing entries, entity IDs and the Home Assistant language preference are retained.
+
+## Changes in 0.6.3 · 1 January 2027
+
+- **Display and readings** combines filters, symbols and optional room readings. Compact and overview cards can display daily low and high values for temperature and relative humidity separately, together with individual hourly trends, dew point and CO₂. Missing optional readings are skipped.
+- Under **Individual room overrides**, select **Add room**. Each reading can inherit its card setting or be shown or hidden. **Restore card defaults** clears that room’s overrides on this card. Other cards, advice and automations remain unchanged.
+- Under **Layout → Room columns**, choose one column, automatic layout or a limit of two or three columns. Automatic uses at least 330 pixels per column. Manual limits use at least 280 pixels. A narrow card falls back to one column.
+- **Details and history → Show targets and allowed ranges** adds numbers to the temperature and humidity scales in room details. Neutral room icons use ice blue. Invalid readings use gray.
+- Previously enabled extras now apply to rooms with advice too. The default dew point setting still depends on room type. Existing `columns: true` maps to automatic. The legacy `show_trend` remains the fallback for both `show_temp_rate` and `show_rh_rate`.
+
+Example using a placeholder AA room entity ID.
+
+```yaml
+type: custom:air-advisor-card
+view: overview
+columns: 2
+show_day: true
+show_day_rh: false
+room_overrides:
+  sensor.example_air_advisor:
+    show_day_rh: true
+    show_dew: true
+```
+
+## Changes in 0.6.2 · 1 January 2027
+
+### Outdoor readings
+
+In **Edit card → Outdoor readings**, choose the calculated reference, all stations, both, a custom selection or no outdoor readings. The original columns remain available on existing cards. A display change leaves the reference calculation and advice untouched.
+
+- Choose **View → Outdoor readings only** for a standalone outdoor card. If several groups exist, select a fixed group or follow the default.
+- In **Custom selection**, select the individual stations and optionally the calculated reference. Use the arrows to reorder stations. Switching to a different group clears the previous station selection.
+- Show temperature, relative humidity, absolute humidity and optionally dew point. Temperature-only stations show their temperature when selected. Turn off **Expand stations below reference** to see a single table. New overview cards in the visual editor start with expandable stations when outdoor readings appear automatically.
+- Tap a linked value for its HA history or hold it to open the corresponding device. **Details** shows all sources for the group and lets you switch metrics. Calculated values without an active entity have no separate history.
+
+For a standalone reference card, use the following configuration.
+
+```yaml
+type: custom:air-advisor-card
+view: outdoor
+title: Outside
+outdoor: auto
+outdoor_display: reference
+```
+
+For a custom selection, use `outdoor_display: custom` and list the temperature entity IDs under `outdoor_stations`. Set `outdoor_reference: true` to include the reference. Use `outdoor_expand: false` for the table. The other display modes are `stations`, `both`, `legacy` and `"off"`. Existing cards without this setting keep their previous layout.
+
+### Colors and history
+
+Choose **Display and readings → Color scheme**. The default `opportunity` shows ventilation advice in green. Choose `color_scheme: action` for red when ventilation is recommended and green when advised against. Optional advice, sensor warnings and automatic ventilation monitoring keep their colors.
+
+The open room and outdoor dialogs preserve the history graph and scroll position across reading updates. The previous standalone graph fix is included.
+
+## Changes in 0.6.1 · 1 January 2027
+
+- Tap the room name for details. Header arrows cycle through visible rooms in the current card order. A single room has no arrows. The dashboard stays in place while the dialog scrolls.
+- Tap a linked reading for Home Assistant history. Hold it for the device page. An entity without a device opens its own dialog. Calculated values without an enabled entity have no separate history. The quality section links to individual sensors.
+- The editor separates room filters, order, readings and history. Set `history_mode` to `auto`, `open`, `closed`, `remember` or `hidden`. Automatic opens charts for monitoring and outdoor views. Remember stores the last choice per room or outdoor metric in this browser. The legacy `history_open` boolean still applies when the new option is absent.
+- Daily extremes and hourly trends are in room details by default. Existing explicit `show_day` and `show_trend` settings still work. The displayed start time tracks the current advice since room loading or the last change. Automation delays are independent.
+- Differences name the supply source. Open its section to see room minus supply in brackets next to absolute humidity and supply humidity at room temperature. Positive means drier supply.
+- Choose **Name stations** in an outdoor reference to set display names up to 32 characters. Clear a name to restore automatic numbering. The outdoor view explains which measurements are used for each metric.
+- Tap a quality indicator to review affected sensors. Yellow indicates a warning, red an unavailable assessment. Timing differences between stations are reported separately from gaps within a pair. Strict mode still rejects excessive gaps. Existing age limits apply.
+- Room limits show whether they follow shared defaults. Select individual overrides to reset them. Diagnostics are under **Advanced**. No new entities or updated blueprints are required.
+
 ## What changed in 0.6.0?
 
 ### The dashboard
 
-Room details now show the highest and lowest temperature and relative humidity actually observed today. In the card editor you'll find the outdoor display directly below the view selector.
+Room details now show the highest and lowest temperature and relative humidity actually observed today. In the current card editor, outdoor display options are under **Outdoor readings**.
 
 New rooms don't guess the neighbouring supply room from an abbreviation. The station list follows your configured order and labels. Leave labels blank and AA will number the stations.
 

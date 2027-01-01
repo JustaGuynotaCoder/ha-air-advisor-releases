@@ -303,6 +303,10 @@ class General:
         )
 
     async def async_step_apply_all(self, user_input=None):
+        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
+            "air_advisor.saving_defaults"
+        ):
+            return self.async_abort(reason="areas_changed")
         if not user_input or not user_input["confirm"]:
             return self.async_abort(reason="cancel")
         if (

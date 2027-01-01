@@ -182,7 +182,7 @@
           "absolute": "Absolute humidity",
           "weight": "Weight",
           "remove": "Remove station",
-          "tag": "Card label (optional, e.g. North or Garden)"
+          "tag": "Card label (optional, up to 32 characters)"
         }
       },
       "ref_review": {
@@ -227,7 +227,7 @@
       "same_source": "Use different temperature sensors for room and supply.",
       "conflict": "Check order, whole minutes and conflicts with existing settings. Select one device per function except windows.",
       "route": "Add a second source under room settings first.",
-      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities.",
+      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities. Labels are limited to 32 characters.",
       "different_site": "Indoor and outdoor readings detected. Only average if both pairs measure the same location."
     },
     "abort": {
@@ -236,6 +236,9 @@
       "partial": "Some rooms could not be added. Check existing entries and scan again.",
       "already_configured": "Area already configured.",
       "no_backup": "No AA_*.json in /config/air_advisor_backups.",
+      "restore_failed": "Import stopped. Previous settings restored.",
+      "rollback_failed": "Restore incomplete. Check your entries and the latest backup.",
+      "limit_reached": "Too many rooms, sources or stations.",
       "bad_backup": "Invalid backup or conflicting rooms. Nothing imported.",
       "cancel": "Nothing changed.",
       "applied": "Shared settings saved.",
@@ -340,7 +343,7 @@
           "search": "Find rooms and sensors",
           "diagnostics": "Diagnostics",
           "backup_menu": "Backup and restore",
-          "room_edit": "Room and sensors",
+          "room_edit": "Room, method and sensors",
           "supply_edit": "Supply and comparison sources",
           "comfort": "Temperature and humidity",
           "connect": "Additional features",
@@ -350,11 +353,12 @@
           "advanced": "Advanced",
           "defaults": "Use shared defaults",
           "spread": "Compare multiple sensors",
-          "ventilation": "Ventilation monitoring"
+          "ventilation": "Ventilation monitoring",
+          "station_names": "Name stations"
         }
       },
       "local": {
-        "title": "Customize room",
+        "title": "Advanced",
         "menu_options": {
           "comfort": "Temperature and humidity",
           "summer": "Cooling, CO₂ and humidity spikes",
@@ -366,7 +370,8 @@
           "external_value": "External absolute humidity",
           "copy_room": "Copy another room’s settings",
           "defaults": "Use shared defaults",
-          "spread": "Compare multiple sensors"
+          "spread": "Compare multiple sensors",
+          "diagnostics": "Diagnostics"
         }
       },
       "shared": {
@@ -384,18 +389,28 @@
       },
       "comfort": {
         "title": "Temperature and humidity",
-        "description": "{scope} · Enter ascending limits.",
+        "description": "**{scope}**\n\nCustom room values stay fixed when shared defaults change.",
         "data": {
-          "t_min": "Minimum °C",
-          "t_target": "Target °C",
-          "t_max": "Maximum °C",
-          "rh_min": "Lower threshold %",
-          "rh_target": "Target %",
-          "rh_max": "Upper threshold %",
-          "protect": "Limit cooling and overheating"
+          "t_min": "Minimum °C · Shared",
+          "t_target": "Target °C · Shared",
+          "t_max": "Maximum °C · Shared",
+          "rh_min": "Lower threshold % · Shared",
+          "rh_target": "Target % · Shared",
+          "rh_max": "Upper threshold % · Shared",
+          "protect": "Limit cooling and overheating · Shared",
+          "own_t_min": "Minimum °C · Custom",
+          "own_t_target": "Target °C · Custom",
+          "own_t_max": "Maximum °C · Custom",
+          "own_rh_min": "Lower threshold % · Custom",
+          "own_rh_target": "Target % · Custom",
+          "own_rh_max": "Upper threshold % · Custom",
+          "own_protect": "Limit cooling and overheating · Custom",
+          "reset_fields": "Use shared defaults again"
         },
         "data_description": {
-          "protect": "Advise ventilation less often in cold or hot conditions. High humidity may still justify ventilation in cold conditions."
+          "protect": "Advise ventilation less often in cold or hot conditions. High humidity may still justify ventilation in cold conditions.",
+          "reset_fields": "Selected defaults override edits to these fields.",
+          "own_protect": "Advise ventilation less often in cold or hot conditions. High humidity may still justify ventilation in cold conditions."
         }
       },
       "summer": {
@@ -579,7 +594,7 @@
           "absolute": "Absolute humidity",
           "weight": "Weight",
           "remove": "Remove station",
-          "tag": "Card label (optional, e.g. North or Garden)"
+          "tag": "Card label (optional, up to 32 characters)"
         }
       },
       "ref_review": {
@@ -785,6 +800,19 @@
           "out_h": "Outdoor relative humidity",
           "vent_default": "Use default outdoor reference if no outdoor sensors are selected below"
         }
+      },
+      "station_names": {
+        "title": "Name stations",
+        "data": {
+          "station": "Select station"
+        }
+      },
+      "rename_station": {
+        "title": "Card label",
+        "description": "**{station}**\n\nUp to 32 characters. Leave blank for automatic numbering.",
+        "data": {
+          "tag": "Display name"
+        }
       }
     },
     "error": {
@@ -801,11 +829,12 @@
       "same_source": "Use different temperature sensors for room and supply.",
       "conflict": "Check order, whole minutes and conflicts with existing settings. Select one device per function except windows.",
       "route": "Add a second source under room settings first.",
-      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities.",
+      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities. Labels are limited to 32 characters.",
       "duration": "Choose between one minute and 24 hours. Leave seconds at zero.",
       "timing": "The first notice must precede the warning.",
       "different_site": "Indoor and outdoor readings detected. Only average if both pairs measure the same location.",
-      "vent_pair": "Select both temperature and relative humidity for each location."
+      "vent_pair": "Select both temperature and relative humidity for each location.",
+      "bad_label": "Choose a unique name of up to 32 characters."
     },
     "abort": {
       "already_added": "Room or sensor pair already added. Scan again.",
@@ -813,6 +842,9 @@
       "partial": "Some rooms could not be added. Check existing entries and scan again.",
       "already_configured": "Area already configured.",
       "no_backup": "No AA_*.json in /config/air_advisor_backups.",
+      "restore_failed": "Import stopped. Previous settings restored.",
+      "rollback_failed": "Restore incomplete. Check your entries and the latest backup.",
+      "limit_reached": "Too many rooms, sources or stations.",
       "bad_backup": "Invalid backup or conflicting rooms. Nothing imported.",
       "cancel": "Nothing changed.",
       "applied": "Shared settings saved.",

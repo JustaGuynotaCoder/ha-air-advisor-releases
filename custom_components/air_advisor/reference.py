@@ -43,11 +43,15 @@ def validate_reference(hass, c):
         or c.get("sources") != []
     ):
         raise ValueError
+    from .validation import MAX_MEMBERS
+
+    if len(c["members"]) > MAX_MEMBERS:
+        raise ValueError
     seen = set()
     for m in c["members"]:
         if (
             not isinstance(m.get("tag", ""), str)
-            or len(m.get("tag", "")) > 12
+            or len(m.get("tag", "")) > 32
             or not m.get("temperature")
             or not 1 <= m["weight"] <= 100
             or m.get("humidity")
@@ -85,15 +89,22 @@ def aggregate(values, limit, method):
             return None, []
         # A strict majority must agree within the configured spread.
         ordered = sorted(values)
-        clusters = [
-            [v for v in ordered if low <= v[0] <= low + limit]
-            for low in sorted({v[0] for v in ordered})
-        ]
-        best = max(map(len, clusters))
-        groups = [g for g in clusters if len(g) == best]
-        if best <= len(values) / 2 or len(groups) != 1:
+        # Sorted sliding window. Equal best clusters are ambiguous.
+        right = best = start = 0
+        tie = False
+        for left, (low, _, _) in enumerate(ordered):
+            if left and ordered[left - 1][0] == low:
+                continue
+            while right < len(ordered) and ordered[right][0] <= low + limit:
+                right += 1
+            size = right - left
+            if size > best:
+                start, best, tie = left, size, False
+            elif size == best:
+                tie = True
+        if best <= len(values) / 2 or tie:
             return None, []
-        values = groups[0]
+        values = ordered[start : start + best]
     if method == "weighted":
         result = sum(v * w for v, w, _ in values) / sum(w for _, w, _ in values)
     elif method == "median":
@@ -103,21 +114,23 @@ def aggregate(values, limit, method):
     return result, [i for _, _, i in values]
 
 
-def tag(members, i):
-    names = [m.get("tag", "") for m in members]
-    reserved = {x for x in names if x}
+def tags(members):
+    reserved = {m.get("tag") for m in members}
     used = set()
-    for pos, name in enumerate(names):
+    n = 1
+    for m in members:
+        name = m.get("tag")
         if not name or name in used:
-            name = next(
-                x
-                for x in (str(n) for n in range(1, len(names) + 2))
-                if x not in used and x not in reserved
-            )
-        if pos == i:
-            return name
+            while str(n) in reserved:
+                n += 1
+            name = str(n)
+            n += 1
         used.add(name)
-    raise IndexError(i)
+        yield name
+
+
+def tag(members, i):
+    return list(tags(members))[i]
 
 
 def calculate(hass, c, now, record=True):
@@ -125,9 +138,10 @@ def calculate(hass, c, now, record=True):
     tvals = []
     avals = []
     stations = []
+    labels = list(tags(c["members"]))
     for i, m in enumerate(c["members"]):
         station = {
-            "tag": tag(c["members"], i),
+            "tag": labels[i],
             "temp_id": m["temperature"],
             "rh_id": m.get("humidity"),
             "abs_id": m.get("absolute"),
@@ -152,8 +166,9 @@ def calculate(hass, c, now, record=True):
             inspect(hass, c, [m["temperature"], h], now, details, record)
             state = hass.states.get(h)
             unit = state.attributes.get("unit_of_measurement")
-            if unit and unit.replace("3", "³") != (
-                "%" if m.get("humidity") else "g/m³"
+            if unit is not None and (
+                not isinstance(unit, str)
+                or unit.replace("3", "³") != ("%" if m.get("humidity") else "g/m³")
             ):
                 raise ValueError
             a = (
@@ -165,11 +180,14 @@ def calculate(hass, c, now, record=True):
                 absolute=a,
                 relative=float(state.state) if m.get("humidity") else air(t, ah=a)[1],
             )
-            avals.append((a, m["weight"], i))
-        except (ValueError, TypeError) as err:
-            details.setdefault(eid, {}).setdefault(
-                "issue", "skew" if str(err) == "skew" else "missing"
+            station["dew"] = (
+                dew(t, station["relative"]) if station["relative"] else None
             )
+            avals.append((a, m["weight"], i))
+        except (ValueError, TypeError, OverflowError) as err:
+            row = details.setdefault(eid, {})
+            if row.get("issue") not in ("lost", "stale", "uncertain", "missing"):
+                row["issue"] = "skew" if str(err) == "skew" else "missing"
     tm = c["method"]
     preferred = [v for v in tvals if stations[v[2]]["pair"]]
     if tm == "paired_mean":
@@ -199,12 +217,14 @@ def calculate(hass, c, now, record=True):
                 m = c["members"][i]
                 details[m.get(kind) or m["absolute"]]["issue"] = "spread"
                 partial = True
-    conflict = False
-    try:
-        inspect(hass, c, chosen, now, details, record)
-    except ValueError:
-        conflict = True
+    # Pair checks above are per location. A group-wide span cannot
+    # identify a bad thermometer. Keep it separate from per-entity issues.
+    stamps = [details[eid]["reported"] for eid in chosen]
+    span = (max(stamps) - min(stamps)) / 60 if stamps else 0
+    conflict = bool(c["strict"] and span > c["skew"])
     problem = notes(details)
+    if conflict:
+        problem.append("skew")
     has_h = any(m.get("humidity") or m.get("absolute") for m in c["members"])
     failed = conflict or t is None or (has_h and a is None)
     if conflict:
@@ -215,6 +235,8 @@ def calculate(hass, c, now, record=True):
         r = None
     return {
         "stations": stations,
+        "group_gap": round(span, 1) if span > c["skew"] else None,
+        "group_blocked": conflict,
         "group": c["room"],
         "aa_preferred": hass.data.get(DOMAIN, {}).get("defaults", {}).get("_preferred")
         == c["rid"],

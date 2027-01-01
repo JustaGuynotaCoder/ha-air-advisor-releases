@@ -4,6 +4,18 @@
 
 This list starts with the first public release. Earlier versions were used during development and were not published here.
 
+## [0.6.4](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.4) (2027-01-01)
+
+Changes since 0.6.0 (the intermediate versions were internal).
+
+- Room navigation stays in place, at the top or bottom, with a 10% screen margin. Native HA history opens from readings.
+- Outdoor-only cards, selection and ordering of stations, per-room reading overrides, responsive columns, separate temperature and humidity trends and daily extremes, and optional color scheme.
+- Better measurement quality hints and clearer comparison-source labels. History graphs and scroll position no longer reset on routine updates.
+- Stronger configuration-backup validation and restore recovery, isolated invalid readings, more limited diagnostic attributes and improved handling of larger reference groups.
+- Notification example, updated documentation, and regression tests.
+
+Existing entity IDs and room settings are retained. The isolated HA tests and the local installation do not replace testing your own automations. Back up HA before upgrading.
+
 ## [0.6.0](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.0) (2026-12-31)
 
 First public test release.

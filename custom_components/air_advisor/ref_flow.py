@@ -15,6 +15,54 @@ from .settings import effective
 
 
 class ReferenceForms:
+    async def async_step_station_names(self, user_input=None):
+        from .reference import tag
+
+        members = self.raw["members"]
+        if user_input is not None:
+            self.rename_index = int(user_input["station"])
+            return await self.async_step_rename_station()
+        return self.form(
+            "station_names",
+            {
+                vol.Required("station"): options(
+                    [
+                        (str(i), tag(members, i) + " · " + member["temperature"])
+                        for i, member in enumerate(members)
+                    ]
+                )
+            },
+        )
+
+    async def async_step_rename_station(self, user_input=None):
+        members = list(self.raw["members"])
+        i = self.rename_index
+        member = members[i]
+        err = None
+        if user_input is not None:
+            name = user_input.get("tag", "").strip()
+            if len(name) > 32 or (
+                name
+                and any(
+                    j != i and x.get("tag", "").casefold() == name.casefold()
+                    for j, x in enumerate(members)
+                )
+            ):
+                err = "bad_label"
+            else:
+                members[i] = {**member, "tag": name}
+                return self.preview({**self.raw, "members": members})
+        return self.form(
+            "rename_station",
+            {
+                vol.Optional(
+                    "tag", description={"suggested_value": member.get("tag", "")}
+                ): str
+            },
+            err,
+            station=markdown(member["temperature"]),
+        )
+
     async def async_step_reference(self, user_input=None):
         old = self.raw if self.editing else {}
         err = None
@@ -207,6 +255,14 @@ class ReferenceForms:
         if user_input:
             act = user_input["action"]
             if act == "save":
+                from .validation import MAX_MEMBERS
+
+                if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
+                    "air_advisor.saving_defaults"
+                ):
+                    return self.async_abort(reason="areas_changed")
+                if len(c["members"]) > MAX_MEMBERS:
+                    return self.async_abort(reason="limit_reached")
                 if any(
                     (e.options or e.data)["room"].casefold() == c["room"].casefold()
                     for e in self.others()

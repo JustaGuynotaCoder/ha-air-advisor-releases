@@ -15,6 +15,9 @@ Ein Fenster zu öffnen ist nicht immer sinnvoll. Unter Umständen steigt danach 
 - Hat ein Lüfter seine eigene Regelung, lässt sich dennoch beobachten, wie lange es dauert, bis die Feuchte wieder sinkt. Außen- und Zuluftmesswerte können in diese Betrachtung eingehen.
 - Zeigt einzelne Räume oder das ganze Haus auf einem Dashboard.
 
+- Zeigt je nach Karte nur die Außenreferenz, gewählte Messstellen oder beides; auch als reine Außenkarte.
+- Messwerte pro Karte und Raum frei auswählen und die Raumnavigation oben oder unten im Detailfenster anordnen.
+
 ## In Arbeit
 
 Ich möchte möglichst viele unnötige Helfer und Templates loswerden. Diese Werte sollen in HA verfügbar sein, ohne dass sich jeder wieder dieselben Templates zusammenbauen muss.
@@ -27,9 +30,19 @@ Mein Benutzername **JustaGuynotaCoder** ist ernst gemeint. Ich hasse Programmier
 
 Wer sich daran stört, soll sich zum Teufel scheren. Programmierer sind ohnehin für alles Übel auf der Welt verantwortlich.
 
+## Beispiel · Push-Nachricht zum Lüften
+
+Aktiviere im Schlafzimmer den Binärsensor **Lüften bestätigt**. Erstelle mit der Blaupause **Air Advisor · Lüften empfohlen** eine Automation, wähle den Sensor aus und gib den Raumnamen ein. Lass die zusätzliche Wartezeit bei **0 Minuten**. Air Advisor wartet standardmäßig bereits drei Minuten.
+
+Wähle unter **Weitere Aktionen** die Benachrichtigungsaktion deines Smartphones. Trage als Titel `Air Advisor · {{ aa_room }}` und als Nachricht `{{ aa_message }}` ein. Wenn du nur die Push-Nachricht möchtest, schalte **In Home Assistant anzeigen** aus.
+
+Auf dem Handy erscheint dann beispielsweise **Air Advisor · Schlafzimmer** mit dem Text „Lüften ist jetzt sinnvoll.“ Bei „Lüften nach Bedarf“ bleibt das Handy still.
+
+Für eine eigene Automation genügt als Auslöser der Wechsel von **Lüften bestätigt** von `off` auf `on`. Wähle nur eine der beiden Varianten, damit du keine doppelten Nachrichten bekommst.
+
 ## Stand und Dokumentation
 
-- Öffentliche Vorabversion: `0.6.0` (noch kein Marktplatz-Katalogeintrag).
+- Öffentliche Vorabversion: `0.6.4` (noch kein Marktplatz-Katalogeintrag).
 - [Ausführliche Anleitung und Konfiguration](Anleitung-und-Entwicklung.md)
 - [Changelog](CHANGELOG.de.md)
 - [Entitäten und Anwendungsfälle](Entities-and-use-cases.de.md) · [English](Entities-and-use-cases.md)
@@ -39,8 +52,10 @@ Wer sich daran stört, soll sich zum Teufel scheren. Programmierer sind ohnehin 
 
 Vorher Home Assistant sichern. Manuell den Ordner `custom_components/air_advisor` aus dem Installationspaket nach `/config/custom_components/` kopieren. HA neu starten und das Dashboard neu laden.
 
-In HACS oder Marketplace unter den benutzerdefinierten Repositories `https://github.com/JustaGuynotaCoder/ha-air-advisor-releases` als Integration hinzufügen. Vorabversion 0.6.0 auswählen (gegebenenfalls Vorabversionen in der Versionsauswahl aktivieren), Air Advisor installieren und HA neu starten. Die installierte Version prüfen. Die Vorabversion ist noch kein Katalogeintrag.
+In HACS oder Marketplace unter den benutzerdefinierten Repositories `https://github.com/JustaGuynotaCoder/ha-air-advisor-releases` als Integration hinzufügen. Vorabversion 0.6.4 auswählen (gegebenenfalls Vorabversionen in der Versionsauswahl aktivieren), Air Advisor installieren und HA neu starten. Die installierte Version prüfen. Die Vorabversion ist noch kein Katalogeintrag.
 
 Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** Air Advisor auswählen. Mit einer Außenreferenz oder einem Raum beginnen. Optionale Benachrichtigungsvorlagen liegen separat bei.
 
 Testversion für Home Assistant Core 2026.2.3. Fehler nur anonymisiert melden.
+
+Für Sicherheitsprobleme siehe [SECURITY.md](../SECURITY.md).

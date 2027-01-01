@@ -1,13 +1,11 @@
 """Short steps for local overrides, shared settings and read-only integrations."""
 
 import voluptuous as vol
-from homeassistant.config_entries import SOURCE_USER
-from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import selector as sel
 
 from . import DOMAIN, backup, entries
 from .extras import apply_suggestions, proposals
-from .onboarding import ApprovedRoom, markdown, options, same_room
+from .onboarding import markdown, options, same_room
 from .settings import (
     BASE,
     EXT,
@@ -26,24 +24,9 @@ TIMES = {"warn", "strong", "age", "skew", "cross_skew"}
 
 
 def entity(key, o):
-    domains = {
-        "vent_fan": ["fan", "switch", "binary_sensor"],
-        "vent_door": ["binary_sensor"],
-        **{
-            key_0: ["sensor"]
-            for key_0 in ("vent_t", "vent_h", "out_t", "out_h", "vent_power")
-        },
-        "windows": ["binary_sensor"],
-        "route": ["binary_sensor", "input_boolean", "switch"],
-        "fan": ["switch", "fan", "binary_sensor"],
-        "dryer": ["switch", "humidifier", "binary_sensor"],
-        "need": ["input_boolean", "binary_sensor"],
-        "locked": ["input_boolean", "binary_sensor"],
-        "co2": ["sensor"],
-        "absolute": ["sensor"],
-        "automation": ["automation", "input_boolean", "switch"],
-        "stop_sensor": ["sensor", "input_number"],
-    }
+    from .validation import DOMAINS
+
+    domains = DOMAINS
     domain = domains.get(key)
     field = vol.Optional(
         key, description={"suggested_value": o[key]} if o.get(key) else {}
@@ -78,10 +61,22 @@ def knob(k):
 
 class Restore:
     async def async_step_restore(self, user_input=None):
+        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
+            "air_advisor.saving_defaults"
+        ):
+            return self.async_abort(reason="areas_changed")
+        if DOMAIN not in self.hass.data:
+            from homeassistant.setup import async_setup_component
+
+            if not await async_setup_component(self.hass, DOMAIN, {}):
+                return self.async_abort(reason="bad_backup")
         if not user_input:
-            names = await self.hass.async_add_executor_job(
-                backup.files, backup.folder(self.hass)
-            )
+            try:
+                names = await self.hass.async_add_executor_job(
+                    backup.files, backup.folder(self.hass)
+                )
+            except OSError:
+                return self.async_abort(reason="bad_backup")
             if not names:
                 return self.async_abort(reason="no_backup")
             return self.form(
@@ -101,7 +96,10 @@ class Restore:
             RecursionError,
         ):
             return self.async_abort(reason="bad_backup")
-        self.before = [(e.entry_id, e.options or e.data) for e in entries(self.hass)]
+        from .restore import snapshot
+
+        self.snapshot = snapshot(self.hass)
+        self.before = [(i, o or d) for i, (_, d, o, _, _) in self.snapshot[0].items()]
         self.plan = []
         known = []
         missing = set()
@@ -125,6 +123,17 @@ class Restore:
             known.append(c)
             self.plan.append((match[0] if match else None, c))
             missing.update(x for x in ids(c) if self.hass.states.get(x) is None)
+        from .validation import MAX_ROOMS
+
+        touched = {i for i, c in self.plan if i}
+        if len(self.before) + len(self.plan) - len(touched) > MAX_ROOMS:
+            return self.async_abort(reason="limit_reached")
+        if any(
+            not valid(effective(self.hass, c, self.payload["defaults"]))
+            for i, c in self.before
+            if i not in touched
+        ):
+            return self.async_abort(reason="bad_backup")
         added = [markdown(c["room"]) for eid, c in self.plan if not eid]
         updated = [markdown(c["room"]) for eid, c in self.plan if eid]
         return self.form(
@@ -138,46 +147,9 @@ class Restore:
     async def async_step_restore_confirm(self, user_input=None):
         if not user_input or not user_input["confirm"]:
             return self.async_abort(reason="cancel")
-        if self.before != [
-            (e.entry_id, e.options or e.data) for e in entries(self.hass)
-        ]:
-            return self.async_abort(reason="areas_changed")
-        shared = self.payload["defaults"]
-        touched = {i for i, c in self.plan}
-        if any(
-            not valid(effective(self.hass, c, shared))
-            for i, c in self.before
-            if i not in touched
-        ):
-            return self.async_abort(reason="bad_backup")
-        if self.before:
-            try:
-                await self.hass.async_add_executor_job(
-                    backup.save, backup.folder(self.hass), backup.export(self.hass)
-                )
-            except OSError:
-                return self.async_abort(reason="write_error")
-        await backup.set_defaults(self.hass, shared)
-        new = []
-        for eid, c in self.plan:
-            if eid:
-                self.hass.config_entries.async_update_entry(
-                    self.hass.config_entries.async_get_entry(eid),
-                    options=c,
-                    title=c["room"],
-                )
-            else:
-                new.append(c)
-        if not new:
-            return self.async_abort(reason="restored")
-        first, *rest = new
-        for c in rest:
-            result = await self.hass.config_entries.flow.async_init(
-                DOMAIN, context={"source": SOURCE_USER}, data=ApprovedRoom(c)
-            )
-            if result["type"] != FlowResultType.CREATE_ENTRY:
-                return self.async_abort(reason="partial")
-        return await self.create_room(first)
+        from .restore import restore
+
+        return self.async_abort(reason=await restore(self))
 
 
 class Settings:
@@ -191,11 +163,11 @@ class Settings:
         self.global_mode = False
         profile = self.raw["profile"]
         if profile == "reference":
-            opts = ["reference", "quality", "spread", "diagnostics"]
+            opts = ["station_names", "reference", "quality", "spread", "diagnostics"]
             if self.overrides():
                 opts.insert(-1, "defaults")
         elif profile in ("monitor", "vent"):
-            opts = ["room_edit", "contacts", "local", "diagnostics"]
+            opts = ["room_edit", "contacts", "local"]
             if profile == "vent":
                 opts.insert(1, "ventilation")
         else:
@@ -205,7 +177,6 @@ class Settings:
                 "comfort",
                 "connect",
                 "local",
-                "diagnostics",
             ]
         return self.async_show_menu(step_id="init", menu_options=opts)
 
@@ -276,11 +247,13 @@ class Settings:
         return await self.async_step_fire()
 
     async def async_step_export(self, user_input=None):
+        if self.hass.data.get("air_advisor.restoring"):
+            return self.async_abort(reason="areas_changed")
         try:
             name = await self.hass.async_add_executor_job(
                 backup.save, backup.folder(self.hass), backup.export(self.hass)
             )
-        except OSError:
+        except (OSError, ValueError, TypeError):
             return self.async_abort(reason="write_error")
         return self.async_abort(reason="saved", description_placeholders={"file": name})
 
@@ -330,6 +303,7 @@ class Settings:
                 for e in self.others()
             ):
                 opts.append("copy_room")
+        opts.append("diagnostics")
         return self.async_show_menu(step_id="local", menu_options=opts)
 
     def topics(self):
@@ -477,8 +451,14 @@ class Settings:
             base = {**BASE, **self.original_defaults.get("_global", {})}
         values = base if self.global_mode else self.old
         err = None
+        local_limits = group == "comfort" and not self.global_mode
+        own = set(keys) - inherited(self.raw) if local_limits else set()
         if data:
             data = dict(data)
+            reset = set(data.pop("reset_fields", [])) & own
+            if local_limits:
+                data = {k.removeprefix("own_"): v for k, v in data.items()}
+                data.update({k: base[k] for k in reset})
             for key in TIMES.intersection(data):
                 value = data[key]
                 minutes = (
@@ -509,7 +489,7 @@ class Settings:
                     result = {
                         **self.raw,
                         **data,
-                        "inherit": sorted(inherited(self.raw) - changed),
+                        "inherit": sorted((inherited(self.raw) - changed) | reset),
                     }
                     if valid(effective(self.hass, result)):
                         return self.preview(result)
@@ -531,7 +511,23 @@ class Settings:
                     sel.DurationSelectorConfig(allow_negative=False, enable_day=False)
                 )
             else:
-                schema[vol.Required(k, default=v)] = knob(k)
+                field = "own_" + k if k in own else k
+                schema[vol.Required(field, default=v)] = knob(k)
+        if own:
+            from .field_names import field_name
+
+            def describe(key):
+                val = base[key]
+                text = (
+                    (self.tr("Ja", "Yes") if val else self.tr("Nein", "No"))
+                    if isinstance(val, bool)
+                    else self.tr(f"{val:g}".replace(".", ","), f"{val:g}")
+                )
+                return field_name(group, key, self.hass.config.language) + " · " + text
+
+            schema[vol.Optional("reset_fields", default=[])] = options(
+                [(k, describe(k)) for k in keys if k in own], True
+            )
         if self.global_mode:
             scope = (
                 self.tr("Allgemeine Vorgaben", "Shared defaults")
@@ -673,13 +669,32 @@ class Settings:
             room = e.runtime_data
             projected = room.preview(cfg)
             if cfg["profile"] == "reference":
+                from .reference import tag
+
+                labels = {
+                    "ok": self.tr("verfügbar", "available"),
+                    "limited": self.tr("eingeschränkt", "limited"),
+                    "error": self.tr("nicht verfügbar", "unavailable"),
+                }
                 results.append(
                     markdown(cfg["room"])
                     + " · "
-                    + room.data["quality"]
+                    + labels[room.data["quality"]]
                     + " → "
-                    + projected["quality"]
+                    + labels[projected["quality"]]
                 )
+                before = room.cfg["members"]
+                after = cfg["members"]
+                if [m["temperature"] for m in before] == [
+                    m["temperature"] for m in after
+                ]:
+                    for i in range(len(after)):
+                        if tag(before, i) != tag(after, i):
+                            results.append(
+                                markdown(tag(before, i))
+                                + " → "
+                                + markdown(tag(after, i))
+                            )
                 continue
             names = {
                 "monitor": "Nur Raumklima",
@@ -723,6 +738,10 @@ class Settings:
         )
 
     async def async_step_confirm(self, user_input=None):
+        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
+            "air_advisor.saving_defaults"
+        ):
+            return self.async_abort(reason="areas_changed")
         if not user_input or not user_input["confirm"]:
             return self.async_abort(reason="cancel")
         if self.original_defaults != self.hass.data[DOMAIN][
