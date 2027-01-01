@@ -37,7 +37,7 @@ blueprint:
 variables:
   aa_room: !input room
   aa_local: !input local
-  aa_message: "Bitte das Close window."
+  aa_message: "Please close the window."
 triggers:
   - trigger: state
     entity_id: !input indicator
