@@ -4,6 +4,8 @@
 
 [Detailed German guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md) · [Entities and use cases](Entities-and-use-cases.md)
 
+[Screenshots of the dashboard, room details and sensor quality](Screenshots.md)
+
 ## Settings in 0.8.1
 
 Choose **Stoßlüften → room entry → Configure**. The description identifies the selected room. Display-only rooms offer **Room and sensors** and **Diagnostics and management**. Automatic ventilation monitoring adds its own settings.

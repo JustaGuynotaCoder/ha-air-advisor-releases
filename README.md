@@ -1,46 +1,80 @@
 # Stoßlüften | When to Air Out
 
-[How timing, learning and the 80% surface temperature work](docs/Learning.md)
+<!-- ha-marketplace:exclude-start -->
+[![Release](https://img.shields.io/github/v/release/JustaGuynotaCoder/ha-lueften-releases?include_prereleases&label=release)](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases)
+[![Validate](https://github.com/JustaGuynotaCoder/ha-lueften-releases/actions/workflows/validate.yaml/badge.svg?branch=main)](https://github.com/JustaGuynotaCoder/ha-lueften-releases/actions/workflows/validate.yaml)
+[![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 
-Local indoor climate, humidity and ventilation advice for Home Assistant.
+[English](README.md) · [Deutsch](docs/README.de.md)
 
-[Deutsch](docs/README.de.md)
+<img src="custom_components/lueften/brand/icon.png" alt="Stoßlüften icon" width="128">
 
-![Stoßlüften](custom_components/lueften/brand/icon.png)
+Opening a window isn't always a good idea. Sometimes you make the room more humid or merely cool it down. I wanted Home Assistant to work out when it actually makes sense to air a room. Stoßlüften does that with the climate sensors you already have.
 
-Opening a window isn't always a good idea. Sometimes you make the room more humid or merely cool it down. I wanted Home Assistant to work out when it actually makes sense to air a room. Stoßlüften does that with the climate sensors you already have. It runs locally.
+It runs locally and leaves control of windows, fans, dehumidifiers and heating to you or your Home Assistant automations.
+
+**Public preview · 0.8.1 · Home Assistant Core 2026.2.3 or newer.** Not yet listed in the Marketplace catalog.
+
+[Installation](#installation) · [Setup and usage](docs/Getting-started.md) · [Releases](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases)
+
+## Screenshots
+
+<p align="center">
+  <a href="docs/images/en/01_desktop_room_overview.png"><img src="docs/images/en/01_desktop_room_overview.png" alt="Room overview" width="235"></a>
+  <a href="docs/images/en/03_desktop_room_detail.png"><img src="docs/images/en/03_desktop_room_detail.png" alt="Room detail" width="380"></a>
+  <a href="docs/images/en/07_mobile_room_detail.png"><img src="docs/images/en/07_mobile_room_detail.png" alt="Mobile room detail" width="146"></a>
+</p>
+
+Actual Home Assistant screenshots. English labels were translated with the help of an LLM; the readings, indicators and layout have not been changed. Images were cropped and exact report timestamps redacted where shown. [All screenshots, including mobile and diagnostic views](docs/Screenshots.md).
 
 ## What it does
 
-- Shows temperature, relative and absolute humidity, dew point and the day's highs and lows.
-- Combines several outdoor sensors into one reference, which can be used in several rooms.
-- Tells you when the outdoor air, or air coming from the next room, is suitable for airing. You can set different temperature and humidity limits for different rooms.
-- Can change which supply-air source it uses based on a window or door contact you assign.
-- Lets you see how long windows have been open, whether airing has helped and whether any measured values are too old to trust.
-- Can take a fireplace into account.
-- If a fan has its own controller, Stoßlüften can observe how long it takes the room to dry after a rise in humidity. Outside and supply-air conditions can be included if you have the sensors.
-- Shows individual rooms or the whole house on the same dashboard.
-- Learns approximate airing duration and expected cooling from suitable window openings and explains discarded observations. Optionally detects possible airings without contacts (without learning a duration).
-- Calculates the temperature at which a surface would reach 80% relative humidity. It does not measure wall temperature.
-- Accounts for a mobile dehumidifier at its configured location and can use actual device activity or measured power.
-- Optionally calculates and remembers room-specific dehumidification demand; exposes active supply and confirmation for use in automations.
-
-- Choose only the calculated outdoor reference, selected stations or both, including an outdoor-only card.
-- Choose readings per card or room and place the navigation at the top or bottom of the room dialog.
-
-## In progress
+- **Room climate:** temperature, relative and absolute humidity, dew point, daily highs and lows and measurement quality.
+- **Ventilation advice:** compares the room with outdoor air or incoming air from another room. Each room can have its own temperature and humidity limits. Door or window contacts can select the active source.
+- **Outdoor reference:** combines several outdoor sensors and makes the result available to multiple rooms.
+- **Learning:** records suitable window openings, assesses whether airing helped, learns approximate airing time and cooling, and explains discarded observations. Without a contact it can detect possible airings, but does not learn a duration from them.
+- **Humidity and drying:** monitors drying after a rise in humidity, calculates the surface temperature at which 80% relative humidity would be reached, and can remember room-specific dehumidification demand. It does not measure wall temperature.
+- **Special cases:** takes fireplaces, separately controlled fans, and the location or activity of a mobile dehumidifier into account. External device activity can come from status or measured power.
+- **Dashboard and automations:** shows single rooms or the whole house, with selectable measurements, outdoor reference or individual stations, and adjustable room navigation. Optional entities provide active supply-air source, demand and confirmed advice; notification blueprints are available.
 
 I'd like to get rid of as many unnecessary template sensors and helpers as possible. HA ought to have these values available without everyone having to write the same templates.
 
-Stoßlüften tells you when ventilation makes sense. What you do with that information is up to you or your automations. It does not switch devices itself.
+## What you need
 
-## Why I made this
+- Home Assistant Core 2026.2.3 or newer.
+- Temperature and humidity sensors for each room you want to assess.
+- Temperature and humidity readings for the incoming air if you want to compare whether airing would help. A shared outdoor reference can serve several rooms.
 
-My username **JustaGuynotaCoder** isn't a joke. I hate programming. Unfortunately, I couldn't find a solution that did what I needed, so here I am, doing this shit anyway. I decide what the integration should do and test whether it actually works. LLMs write the code.
+Window contacts, CO₂ sensors and device activity inputs are optional. Start with one room; you can add the other features later.
 
-Anyone who has a problem with that can go to hell. Programmers are responsible for all the evil in the world anyway.
+## Installation
 
-## Example · Get a push notification when it’s time to ventilate
+Back up Home Assistant before installation.
+
+<!-- ha-marketplace:exclude-start -->
+### Marketplace or HACS
+
+[![Open the custom repository in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=JustaGuynotaCoder&repository=ha-lueften-releases&category=integration)
+
+This is a custom repository, not a catalog listing. If the link doesn't work, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom repository of type Integration. For older HA versions use HACS. Select the current pre-release (enable pre-releases in the version picker if needed), install and restart HA. Check the installed version.
+
+### Manual installation
+
+1. Download the installation ZIP under [Releases](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases).
+2. Extract it and copy the entire `custom_components/lueften` directory to `/config/custom_components/`.
+3. Restart Home Assistant and reload the dashboard.
+<!-- ha-marketplace:exclude-end -->
+
+### First room
+
+1. Open Settings → Devices & services → Add integration and select Stoßlüften.
+2. Set up a shared outdoor reference if you have outdoor sensors, then add a room with its climate sensors and select an assessment method and supply-air source.
+3. Add the Stoßlüften card in the dashboard editor.
+
+The [setup guide](docs/Getting-started.md) describes the configuration and the optional notification blueprints.
+
+## Example: get a push notification when it is time to ventilate
 
 Enable **Ventilation confirmed** for the bedroom. Create an automation from the **Stoßlüften · Ventilation recommended** blueprint, select that sensor and enter the room name. Leave the additional wait at **0 minutes**. Stoßlüften already waits three minutes by default.
 
@@ -52,21 +86,24 @@ For a custom automation, trigger when **Ventilation confirmed** changes from `of
 
 ## Documentation
 
-- Current release: `0.8.1`. [Download published releases](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases).
-- [English setup and usage guide](docs/Getting-started.md)
-- [Entities and use cases](docs/Entities-and-use-cases.md) · [Deutsch](docs/Entities-and-use-cases.de.md)
-- [German detailed guide](docs/Anleitung-und-Entwicklung.md)
-- [Changelog](CHANGELOG.md)
-- [GPL-3.0-only license](LICENSE)
+| Guide | Contents |
+| --- | --- |
+| [Setup and usage](docs/Getting-started.md) | Installation, first room, dashboard and options |
+| [Learning and surface temperature](docs/Learning.md) | Airing duration, observations, cooling and the 80% threshold |
+| [Entities and use cases](docs/Entities-and-use-cases.md) | What each entity does and how to use it in automations |
+| [Sources](docs/Sources.md) | Background and references |
+| [Changelog](CHANGELOG.md) | Changes between releases |
+| [Deutsche Anleitung](docs/Anleitung-und-Entwicklung.md) | Full German guide |
 
-## Installation
+## Feedback
 
-Back up Home Assistant first. For manual installation, extract the installation archive, copy `custom_components/lueften` into `/config/custom_components/` and restart Home Assistant. Reload the dashboard.
+This is a test release. If a recommendation seems wrong, check the selected air source and the measurement quality first. Missing or stale measurements can prevent advice. Report reproducible problems using [GitHub Issues](https://github.com/JustaGuynotaCoder/ha-lueften-releases/issues), with the installed version, relevant settings and anonymized examples only. Do not post private configuration exports.
 
-Open the custom repositories menu, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as an integration. Select the 0.8.1 pre-release (enable pre-releases in the version picker if needed) and install Stoßlüften. Restart Home Assistant. Check the installed version before continuing. This preview is not a catalog listing.
+For security concerns, see [SECURITY.md](SECURITY.md). [Contribution notes](CONTRIBUTING.md) and [GPL-3.0-only license](LICENSE).
 
-In **Settings → Devices & services → Add integration**, select **Stoßlüften**. Start with a shared outdoor reference or add a room. Optional notification blueprints are supplied separately.
+## Why I made this
 
-Test preview for Home Assistant Core 2026.2.3. Report issues with anonymized examples only.
+My username **JustaGuynotaCoder** isn't a joke. I hate programming. Unfortunately, I couldn't find a solution that did what I needed, so here I am, doing this shit anyway. I decide what the integration should do and test whether it actually works. LLMs write the code.
 
-For security concerns, see [SECURITY.md](SECURITY.md).
+Anyone who has a problem with that can go to hell. Programmers are responsible for all the evil in the world anyway.
+

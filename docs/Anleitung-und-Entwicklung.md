@@ -4,6 +4,8 @@
 
 ![Stoßlüften icon](../custom_components/lueften/brand/icon.png)
 
+[Bildschirmfotos: Dashboard, Raumdetails und Messqualität](Screenshots.de.md)
+
 **Vorabversion zum Testen · GPL-3.0-only**
 
 Die Vorabversion wurde mit Home Assistant Core 2026.2.3 in isolierten Testinstanzen getestet. Mach vor der Installation eine Sicherung. Lass deine bisherige Geräte- und Schutzsteuerung weiterlaufen. Bei Fehlermeldungen bitte nur anonymisierte Beispiele verwenden.
