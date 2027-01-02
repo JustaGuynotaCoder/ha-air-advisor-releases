@@ -2,8 +2,6 @@
 
 [How timing, learning and the 80% surface temperature work](Learning.md)
 
-**Updating from 0.7.0 or 0.8.0** · Back up HA and replace only the lueften directory. Restart and reload the dashboard. Existing rooms and contacts are kept. No migration tool is needed for this update.
-
 [Detailed German guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md) · [Entities and use cases](Entities-and-use-cases.md)
 
 ## Settings in 0.8.1
@@ -26,9 +24,7 @@ For a fixed unit leave both location fields empty. For a mobile dehumidifier ass
 
 This is a test release, licensed under GPL-3.0-only. It was tested in isolated Home Assistant Core 2026.2.3 instances. Back up your HA setup first.
 
-Upgrading from Air Advisor 0.6.x requires a separate migration because the domain and entity IDs change. The migration tool is not included in this release. Do not update an existing HACS installation in place; keep the old integration until you have a verified migration plan. For a fresh install, use the ZIP directly.
-
-- **HACS / Marketplace:** For a fresh install, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom integration repository. Choose version 0.8.1 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
+- **HACS / Marketplace:** Add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom integration repository. Choose version 0.8.1 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
 - **Manually:** Download the installation ZIP from the release page, extract it and copy the entire `custom_components/lueften` directory to `/config/custom_components/`. Restart HA.
 
 ## Setting up rooms
@@ -38,11 +34,11 @@ Upgrading from Air Advisor 0.6.x requires a separate migration because the domai
 3. Reload the browser/app and add the Stoßlüften card in the dashboard editor. Choose the rooms or labels you want to see. You can also select the outdoor reference; `outdoor: auto` uses your preferred one.
 4. If you have a fan that already has its own controller, select **Monitor automatic ventilation** in the room settings. Changing an existing room to this method removes its previous supply-source assignments. Under **Ventilation monitoring** you can add fan status, power, a door contact and a pair measuring incoming air if you have them. Stoßlüften uses the preferred outdoor reference by default if there is one, unless you turn that off or assign an outdoor pair yourself.
 5. You don't need to enable every additional entity. Pick the ones your automations actually use. The [entity guide](Entities-and-use-cases.md) explains why they exist. Stoßlüften doesn't switch devices. Don't remove existing control and protection rules until you've checked the new values and timings against them.
-6. If you want the notification blueprints, copy `blueprints/automation/lueften/` from the separate blueprint archive to `/config/blueprints/automation/lueften/` (copy the contents if the destination already exists). Choose one language per notification. Both languages use the new blueprint directory; no automation is created just by copying them. Avoid adding a second notification or confirmation wait for something you already do.
+6. If you want the notification blueprints, copy `blueprints/automation/lueften/` from the separate blueprint archive to `/config/blueprints/automation/lueften/` (copy the contents if the destination already exists). Choose one language per notification. No automation is created just by copying the files. Avoid adding a second notification or confirmation wait for something you already do.
 
 Stoßlüften uses the Home Assistant language. The card supports English and German; for other languages it uses English. There is no separate language selector in Stoßlüften. Actual measurements matter, not the fact that a device has been told to switch on. If required readings are old or missing, Stoßlüften may not be able to give advice.
 
-## Updating within the lueften domain
+## Installing future updates
 
 Keep your existing integration entries, room configuration and dashboard. Back up the old integration directory, replace the whole directory with the matching version, restart HA and refresh the browser/app. Check source assignments and measurement quality limits after updating. A recommendation appearing in a card is not reason enough to remove an automation that already works.
 

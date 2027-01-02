@@ -2,8 +2,6 @@
 
 [Lüftungsdauer, Lernstatus und kritische Oberflächentemperatur](Lernen.md)
 
-**Update von 0.7.0 oder 0.8.0** · HA sichern, nur den Ordner lueften ersetzen, neu starten und das Dashboard neu laden. Räume und Kontakte bleiben erhalten. Für dieses Update ist kein Umzug nötig.
-
 ![Stoßlüften icon](../custom_components/lueften/brand/icon.png)
 
 **Vorabversion zum Testen · GPL-3.0-only**
@@ -127,11 +125,7 @@ Wähle die Zuluftquelle bei der Einrichtung des Raums aus. Die Messstellen stehe
 
 **Anzeige** · Karte, Detaildialog und Einrichtung zeigen höchstens eine Nachkommastelle. Für numerische Stoßlüften-Entitäten schlägt Stoßlüften Home Assistant ebenfalls eine Nachkommastelle vor. Eigene HA-Anzeigevorgaben, externe Sensoren und native Diagramme können davon abweichen. Stoßlüften rundet nur die Anzeige. Rohwerte, Attribute, Grenzwerte und Berechnungen behalten ihre bisherige Genauigkeit.
 
-## Umstieg von 0.6.4
-
-Der Wechsel der Domain ändert Entitäts-IDs und den Kartentyp. Vorher HA vollständig sichern. Eine bestehende Einrichtung muss separat migriert werden. Alte Einträge bis zur Prüfung behalten.
-
-## Update innerhalb der Domain lueften
+## Künftige Updates installieren
 
 1. Sichere Home Assistant und den bisherigen Ordner `/config/custom_components/lueften`.
 2. Ersetze den Ordner durch `custom_components/lueften` aus diesem ZIP. Die vorhandenen Karten, Räume und Automationen kannst du behalten.
@@ -461,8 +455,8 @@ entities:
 
 Alternativ `view` auf `compact` oder `detail` setzen. `exclude` schließt Räume aus, `entity` wählt einen einzelnen. Nur eine der drei Auswahlarten verwenden. `sort` akzeptiert auch `name` und `humidity`.
 
-## Migration und Rückweg
+## Automationen prüfen und Sicherungen wiederherstellen
 
-Prüfe vor der Umstellung im eigenen System alle Zustände, Kontakte, Grenzwerte und Bestätigungszeiten, die deine Automationen verwenden. Vergleichstests sind hilfreich, ersetzen aber keinen Test mit echten Geräten.
+Prüfe vor dem Einsatz in eigenen Automationen alle Zustände, Kontakte, Grenzwerte und Bestätigungszeiten, die deine Automationen verwenden. Vergleichstests sind hilfreich, ersetzen aber keinen Test mit echten Geräten.
 
-Willst du zurück zur alten Version, stelle die vollständige Sicherung samt bisherigem Integrationsordner wieder her. Löschst du einzelne Räume, geht deren lokale Statistik verloren.
+Falls eine Wiederherstellung nötig ist, nutze deine vollständige HA-Sicherung. Löschst du einzelne Räume, geht deren lokale Statistik verloren.

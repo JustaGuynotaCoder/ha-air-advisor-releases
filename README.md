@@ -2,8 +2,6 @@
 
 [How timing, learning and the 80% surface temperature work](docs/Learning.md)
 
-**Updating from 0.7.0 or 0.8.0** · Back up HA and replace only the lueften directory. Restart and reload the dashboard. Existing rooms and contacts are kept. No migration tool is needed for this update.
-
 Local indoor climate, humidity and ventilation advice for Home Assistant.
 
 [Deutsch](docs/README.de.md)
@@ -63,11 +61,9 @@ For a custom automation, trigger when **Ventilation confirmed** changes from `of
 
 ## Installation
 
-**Already using Air Advisor (0.6.x)?** The domain and entity IDs have changed. This is not an in-place update. Back up Home Assistant and keep your working installation until you have a separate migration plan for your settings, dashboards, automations and history. The migration tool is not included in this release. For now, keep 0.6.x if you need to preserve that setup.
-
 Back up Home Assistant first. For manual installation, extract the installation archive, copy `custom_components/lueften` into `/config/custom_components/` and restart Home Assistant. Reload the dashboard.
 
-For a new installation, open the custom repositories menu, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as an integration. Select the 0.8.1 pre-release (enable pre-releases in the version picker if needed) and install Stoßlüften. Restart Home Assistant. Check the installed version before continuing. This preview is not a catalog listing.
+Open the custom repositories menu, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as an integration. Select the 0.8.1 pre-release (enable pre-releases in the version picker if needed) and install Stoßlüften. Restart Home Assistant. Check the installed version before continuing. This preview is not a catalog listing.
 
 In **Settings → Devices & services → Add integration**, select **Stoßlüften**. Start with a shared outdoor reference or add a room. Optional notification blueprints are supplied separately.
 

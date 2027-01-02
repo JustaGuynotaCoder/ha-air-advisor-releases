@@ -2,8 +2,6 @@
 
 [Lüftungsdauer, Lernstatus und kritische Oberflächentemperatur](Lernen.md)
 
-**Update von 0.7.0 oder 0.8.0** · HA sichern, nur den Ordner lueften ersetzen, neu starten und das Dashboard neu laden. Räume und Kontakte bleiben erhalten. Für dieses Update ist kein Umzug nötig.
-
 ![Stoßlüften](../custom_components/lueften/brand/icon.png)
 
 Ein Fenster zu öffnen ist nicht immer sinnvoll. Unter Umständen steigt danach die Luftfeuchte im Raum oder man kühlt ihn einfach nur aus. Ich wollte, dass Home Assistant mir sagen kann, wann sich das Lüften tatsächlich lohnt. Dazu verwendet Stoßlüften die Klimasensoren, die ohnehin vorhanden sind. Die Integration läuft lokal.
@@ -58,11 +56,9 @@ Für eine eigene Automation genügt als Auslöser der Wechsel von **Lüften best
 
 ## Installation
 
-**Air Advisor (0.6.x) bereits installiert?** Domain und Entitäts-IDs ändern sich. Ein normales Update reicht nicht aus. Sichere Home Assistant vollständig und behalte die funktionierende Installation, bis Einstellungen, Dashboards, Automationen und Verlauf separat migriert wurden. Das Umzugswerkzeug ist nicht Bestandteil dieser Version. Bleibe vorerst bei 0.6.x, wenn du diese Einrichtung erhalten möchtest.
-
 Vorher Home Assistant sichern. Manuell den Ordner `custom_components/lueften` aus dem Installationspaket nach `/config/custom_components/` kopieren. HA neu starten und das Dashboard neu laden.
 
-Für eine Neuinstallation in HACS oder Marketplace unter den benutzerdefinierten Repositories `https://github.com/JustaGuynotaCoder/ha-lueften-releases` als Integration hinzufügen. Vorabversion 0.8.1 auswählen (gegebenenfalls Vorabversionen in der Versionsauswahl aktivieren), Stoßlüften installieren und HA neu starten. Die installierte Version prüfen. Die Vorabversion ist noch kein Katalogeintrag.
+In HACS oder Marketplace unter den benutzerdefinierten Repositories `https://github.com/JustaGuynotaCoder/ha-lueften-releases` als Integration hinzufügen. Vorabversion 0.8.1 auswählen (gegebenenfalls Vorabversionen in der Versionsauswahl aktivieren), Stoßlüften installieren und HA neu starten. Die installierte Version prüfen. Die Vorabversion ist noch kein Katalogeintrag.
 
 Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** Stoßlüften auswählen. Mit einer Außenreferenz oder einem Raum beginnen. Optionale Benachrichtigungsvorlagen liegen separat bei.
 
