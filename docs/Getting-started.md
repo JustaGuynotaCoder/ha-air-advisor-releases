@@ -2,17 +2,33 @@
 
 [How timing, learning and the 80% surface temperature work](Learning.md)
 
-**Updating from 0.7.0** · Back up HA and replace only the lueften directory. Restart and reload the dashboard. Existing rooms and contacts are kept. No migration tool is needed for this update.
+**Updating from 0.7.0 or 0.8.0** · Back up HA and replace only the lueften directory. Restart and reload the dashboard. Existing rooms and contacts are kept. No migration tool is needed for this update.
 
 [Detailed German guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md) · [Entities and use cases](Entities-and-use-cases.md)
 
-## Installing 0.8.0
+## Settings in 0.8.1
+
+Choose **Stoßlüften → room entry → Configure**. The description identifies the selected room. Display-only rooms offer **Room and sensors** and **Diagnostics and management**. Automatic ventilation monitoring adds its own settings.
+
+Assign window and routing contacts under **Room and sensors**. Choose the active source and switching under **Supply air**. **Room climate** covers thresholds, cooling, fireplace and hysteresis. **Ventilation** covers detection, closing advice, learning and delays. Use **Devices and automations** for optional fan, dehumidifier, demand and external control inputs.
+
+Use **← Back** in submenus. In a form, select **Return to menu without saving** and press **OK** to discard the draft. Saving ends the flow. Shared settings cover rooms, outdoor air, room climate, ventilation, measurements and management. Edit existing outdoor stations on their reference entry.
+
+### Devices and automations
+
+For a fixed unit leave both location fields empty. For a mobile dehumidifier assign the same location entity in each room and supply the exact matching value for that room. A location without a match value is display only. Activity takes precedence over a switch. On means active for a binary sensor. Power must reach the configured threshold in W. A remote device does not affect learning. Unknown location or local activity pauses learning and a location change invalidates a session. Assign each appliance only once.
+
+**External automations** reports whether the controller is enabled and its own waiting reason. The actual fan state is separate. Priority timers show an end time or paused remaining duration. Control, interlocks and emergency operation stay in HA.
+
+[Demand, thresholds and automation attributes](Entities-and-use-cases.md)
+
+## Installing 0.8.1
 
 This is a test release, licensed under GPL-3.0-only. It was tested in isolated Home Assistant Core 2026.2.3 instances. Back up your HA setup first.
 
 Upgrading from Air Advisor 0.6.x requires a separate migration because the domain and entity IDs change. The migration tool is not included in this release. Do not update an existing HACS installation in place; keep the old integration until you have a verified migration plan. For a fresh install, use the ZIP directly.
 
-- **HACS / Marketplace:** For a fresh install, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom integration repository. Choose version 0.8.0 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
+- **HACS / Marketplace:** For a fresh install, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom integration repository. Choose version 0.8.1 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
 - **Manually:** Download the installation ZIP from the release page, extract it and copy the entire `custom_components/lueften` directory to `/config/custom_components/`. Restart HA.
 
 ## Setting up rooms
@@ -36,7 +52,7 @@ Keep your existing integration entries, room configuration and dashboard. Back u
 
 - The outdoor reference checks measurements independently. Valid inputs remain usable. A decision requiring humidity stays blocked if all humidity readings are unusable.
 - Restore validates settings before applying them and checks for changes since preview. Existing entries are backed up before the import. Stoßlüften attempts to roll back on failure and reports incomplete recovery. Keep a full HA backup before updating.
-- External status attributes are limited to display information. The card follows your Home Assistant language preference.
+- External device states are read only. They can suspend learning. Demand and the stop threshold can affect comparison with hysteresis. The card follows your Home Assistant language preference.
 
 ## Choosing room readings and layout
 
@@ -98,7 +114,7 @@ The open room and outdoor dialogs preserve the history graph and scroll position
 - Differences name the supply source. Open its section to see room minus supply in brackets next to absolute humidity and supply humidity at room temperature. Positive means drier supply.
 - Choose **Name stations** in an outdoor reference to set display names up to 32 characters. Clear a name to restore automatic numbering. The outdoor view explains which measurements are used for each metric.
 - Tap a quality indicator to review affected sensors. Yellow indicates a warning, red an unavailable assessment. Timing differences between stations are reported separately from gaps within a pair. Strict mode still rejects excessive gaps. Existing age limits apply.
-- Room limits show whether they follow shared defaults. Select individual overrides to reset them. Diagnostics are under **Advanced**. You do not need additional entities or notification blueprints to change these settings.
+- Room limits show whether they follow shared defaults. Select individual overrides to reset them. Diagnostics are under **Diagnostics and management**. You do not need additional entities or notification blueprints to change these settings.
 
 ## Outdoor reference and ventilation monitoring
 

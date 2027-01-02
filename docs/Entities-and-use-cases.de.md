@@ -2,7 +2,7 @@
 
 [English](Entities-and-use-cases.md) · [Anleitung](Anleitung-und-Entwicklung.md) · [Übersicht](README.de.md)
 
-Stand 0.8.0. Neue Entitäts-IDs beginnen nach dem Punkt mit `lueften_`. Prüfe die tatsächlichen IDs in Home Assistant.
+Stand 0.8.1. Neue Entitäts-IDs beginnen nach dem Punkt mit `lueften_`. Prüfe die tatsächlichen IDs in Home Assistant.
 
 Für die meisten Räume braucht man nur einen Bruchteil der Entitäten. Die übrigen sind für Fälle da, in denen eine reine Lüftungsempfehlung nicht ausreicht. Etwa wenn ein Lüfter über eine Automation angesteuert werden soll oder sich ändert, von wo die Zuluft kommt.
 
@@ -11,6 +11,24 @@ Wer lediglich wissen will, ob Lüften sinnvoll ist, kann sich an der Karte orien
 Stoßlüften bewertet, es schaltet nichts. Wie lange etwa ein Lüfter laufen darf, wann er pausieren muss und was bei einem Fehler geschieht, gehört in die jeweilige Gerätesteuerung.
 
 Die Namen in den Tabellen entsprechen der deutschen HA-Anzeige. Die Kennungen in Klammern stammen aus dem Code; die tatsächlichen Entity-IDs vergibt HA für deine Räume. Je nach Methode und zugeordneten Sensoren stehen nicht alle Entitäten zur Verfügung. Ein unbekannter Wert ist nicht null und kein Signal zum Einschalten.
+
+## Entfeuchtungsbedarf und Zuluft
+
+Unter **Geräte und Automationen → Entfeuchtungsbedarf** kannst du ein vorhandenes Signal verwenden oder den Bedarf berechnen lassen. Die Berechnung erzeugt einen Binärsensor mit dem Namensende `_dehumidification_demand`. Wähle Start und Stopp je Raum. Ab Start meldet er Ein, bei oder unter Stopp Aus. Zwischen beiden Grenzen bleibt der letzte Zustand auch über einen Neustart erhalten. Ohne gültigen Feuchtewert meldet er unbekannt. Für die Umstellung kannst du den bisherigen Bedarf einmalig übernehmen. Ohne vorherigen Zustand bleibt der Zwischenbereich unbekannt, bis eine Grenze erreicht wird.
+
+Es gilt 40 % ≤ Stopp < Start ≤ 70 %. Externe Schwellen müssen beide gültig sein und die Einheit % haben. Andernfalls gelten beide lokalen Werte. Bei rein lokalen Schwellen kannst du am Raumgerät die deaktivierten Zahlenentitäten `demand_start` und `demand_stop` freischalten. Nur der Vergleich mit Hysterese verwendet den Bedarf und die Stoppschwelle für die Empfehlung. Der Sensor schaltet nichts.
+
+Der Hauptsensor des Raums liefert folgende Attribute für die Auswertung mit Zuluft.
+
+| Attribut | Bedeutung |
+| --- | --- |
+| `active_source_id` | Kennung aus `sources[].source_id`. Eine Umbenennung ändert sie nicht. Bei unbekannter Umschaltung ist sie leer. |
+| `decision_valid` | Die aktive Bewertung ist verwendbar. Fehler einer separaten Vergleichsquelle können trotzdem `fault` auslösen. |
+| `status`, `confirmed`, `stable` | Aktuelle Bewertung, zuletzt bestätigter Zustand und positive Bestätigung. Dabei zählen auch Kurzlüften und Abluft als positiv. |
+| `air_confirmed` | Nur bei durchgehend bestätigtem `air` und gültigen Eingängen wahr. Beginnt beim Quellenwechsel neu. |
+| `difference` | Absolute Feuchte im Raum minus aktive Zuluft in g/m³. Positive Werte bedeuten trockenere Zuluft. |
+
+Für acht Minuten Bestätigung stelle **Lüftung → Wartezeiten für Automationen → Lüften empfohlen** auf 8. Prüfe dann `air_confirmed` ohne zweite Wartezeit. Prüfe bei Bedarf auch die erwartete Quellenkennung, echte Kontakte und Gerätesperren. Eine Bestätigung allein ist keine Schaltfreigabe. Ein eigener Schließhinweis kann bei offenem Fenster die Differenz fünf Minuten lang auf höchstens 0,3 g/m³ prüfen. Unterbrich die Zeit, sobald das Fenster schließt, Daten ungültig werden, die Quelle wechselt oder der Vorteil zurückkehrt.
 
 ## Raumwerte
 

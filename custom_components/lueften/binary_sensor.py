@@ -8,7 +8,7 @@ from .sensor import BaseReading
 class Indicator(BaseReading, BinarySensorEntity):
     @property
     def is_on(self):
-        return self.value()
+        return self.reading_value()
 
     @property
     def icon(self):
@@ -16,6 +16,7 @@ class Indicator(BaseReading, BinarySensorEntity):
             "fire": "mdi:fire",
             "blocked": "mdi:timer-lock-outline",
             "drier": "mdi:water-minus",
+            "dehumidification_demand": "mdi:water-percent-alert",
         }.get(self.key, "mdi:information-outline")
 
 
@@ -35,6 +36,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     indicators = [
         Indicator(room, entry, "drier", i) for i in range(len(room.cfg["sources"]))
     ]
+    if room.cfg.get("demand_id"):
+        indicators.append(Indicator(room, entry, "dehumidification_demand"))
     if room.cfg.get("fire_mode") in ("auto", "external"):
         indicators.append(Indicator(room, entry, "fire"))
     if room.cfg.get("fire_mode") == "auto":

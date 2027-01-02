@@ -28,28 +28,38 @@ class General:
             "room": self.config_entry.title,
             "sources": [],
         }
+        self.global_mode = True
         return self.async_show_menu(
             step_id="init",
             menu_options=[
-                "default_source",
-                "methods",
-                "quality",
-                "closing",
-                "advanced",
                 "search",
-                "diagnostics",
+                "outside_menu",
+                "methods",
+                "common_air",
+                "readings_menu",
                 "backup_menu",
             ],
         )
 
-    async def async_step_advanced(self, user_input=None):
+    async def async_step_outside_menu(self, user_input=None):
+        items = ["reference"]
+        if catalog(self.hass):
+            items.append("default_source")
+        return self.async_show_menu(step_id="outside_menu", menu_options=items)
+
+    async def async_step_common_air(self, user_input=None):
         return self.async_show_menu(
-            step_id="advanced", menu_options=["delay", "spread", "trends"]
+            step_id="common_air", menu_options=["delay", "closing"]
+        )
+
+    async def async_step_readings_menu(self, user_input=None):
+        return self.async_show_menu(
+            step_id="readings_menu", menu_options=["quality", "spread", "trends"]
         )
 
     async def async_step_backup_menu(self, user_input=None):
         return self.async_show_menu(
-            step_id="backup_menu", menu_options=["export", "restore"]
+            step_id="backup_menu", menu_options=["diagnostics", "export", "restore"]
         )
 
     async def create_room(self, c):
@@ -83,7 +93,7 @@ class General:
 
     async def async_step_search(self, user_input=None):
         return self.async_show_menu(
-            step_id="search", menu_options=["discover", "suggest"]
+            step_id="search", menu_options=["discover", "manual", "suggest"]
         )
 
     async def async_step_discover(self, user_input=None):

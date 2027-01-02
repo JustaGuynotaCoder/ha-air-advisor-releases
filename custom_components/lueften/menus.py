@@ -8,7 +8,6 @@ from .extras import apply_suggestions, proposals
 from .onboarding import markdown, options, same_room
 from .settings import (
     BASE,
-    EXT,
     GROUPS,
     LISTS,
     RANGES,
@@ -60,8 +59,9 @@ def knob(k):
 
 
 def airing_form(flow, c, step):
-    schema = entity("windows", c)
-    schema[vol.Optional("infer", default=c.get("infer", False))] = bool
+    schema = {} if step == "detection" else entity("windows", c)
+    if not c.get("windows"):
+        schema[vol.Optional("infer", default=c.get("infer", False))] = bool
     schema[vol.Optional("appliances", default=list(c.get("appliances", [])))] = options(
         [
             ("fan", flow.tr("Mechanische Lüftung", "Mechanical ventilation")),
@@ -71,7 +71,8 @@ def airing_form(flow, c, step):
         True,
     )
     schema.update(entity("influences", c))
-    schema.update(entity("co2", c))
+    if step != "detection":
+        schema.update(entity("co2", c))
     return flow.form(step, schema)
 
 
@@ -189,19 +190,70 @@ class Settings:
             opts = ["station_names", "reference", "quality", "spread", "diagnostics"]
             if self.overrides():
                 opts.insert(-1, "defaults")
-        elif profile in ("monitor", "vent"):
-            opts = ["room_edit", "contacts", "local"]
-            if profile == "vent":
-                opts.insert(1, "ventilation")
         else:
-            opts = [
-                "room_edit",
-                "supply_edit",
-                "comfort",
-                "connect",
-                "local",
-            ]
+            opts = ["sensors_menu"]
+            if profile == "vent":
+                opts.append("ventilation")
+            elif profile != "monitor":
+                opts.extend(["supply_menu", "climate_menu", "air_menu", "devices"])
+            opts.append("local")
+        self.supply_only = False
         return self.async_show_menu(step_id="init", menu_options=opts)
+
+    async def async_step_sensors_menu(self, user_input=None):
+        opts = [
+            "room_edit",
+            "co2_only" if self.raw["profile"] in ("monitor", "vent") else "contacts",
+            "external_value",
+        ]
+        if len(self.raw["sources"]) > 1 or self.raw.get("route"):
+            opts.append("route_contacts")
+        if self.raw["profile"] not in ("monitor", "vent"):
+            opts.append("inspect")
+        return self.async_show_menu(step_id="sensors_menu", menu_options=opts)
+
+    async def async_step_supply_menu(self, user_input=None):
+        self.supply_only = False
+        opts = ["supply_edit"]
+        if len(self.raw["sources"]) > 1:
+            opts.append("routing")
+        return self.async_show_menu(step_id="supply_menu", menu_options=opts)
+
+    async def async_step_climate_menu(self, user_input=None):
+        c = self.raw
+        opts = ["comfort"]
+        if c["profile"] not in ("compare", "extract"):
+            opts.append("summer")
+        if c["profile"] == "living":
+            opts.append("fire_mode")
+            if c.get("fire_mode") == "auto":
+                opts.append("hearth")
+        if c["profile"] == "compare":
+            opts.append("band_mode")
+            if c.get("hysteresis"):
+                opts.append("bands")
+        return self.async_show_menu(step_id="climate_menu", menu_options=opts)
+
+    async def async_step_air_menu(self, user_input=None):
+        from .learning import PROFILES
+
+        opts = ["delay"]
+        if self.raw["profile"] in PROFILES:
+            opts.insert(0, "detection")
+            if self.raw.get("windows") or self.raw.get("infer"):
+                opts.append("closing")
+            if (
+                self.raw.get("windows")
+                or self.raw.get("infer")
+                or (
+                    self.config_entry.state.value == "loaded"
+                    and self.config_entry.runtime_data.advice.stats.get("airing")
+                )
+            ):
+                opts.append("reset_airing")
+        elif self.raw.get("windows"):
+            opts.append("closing")
+        return self.async_show_menu(step_id="air_menu", menu_options=opts)
 
     async def async_step_ventilation(self, user_input=None):
         from .settings import VENT
@@ -308,28 +360,16 @@ class Settings:
 
     async def async_step_local(self, user_input=None):
         self.global_mode = False
-        opts = ["quality", "external_value"]
-        from .learning import PROFILES
-
-        if self.raw["profile"] in PROFILES:
-            opts.append("reset_airing")
+        opts = ["quality"]
+        if any(src.get("second_t") for src in self.raw["sources"]):
+            opts.append("spread")
         if self.overrides():
-            opts.insert(0, "defaults")
-        if self.raw["profile"] not in ("monitor", "vent"):
-            opts += ["delay"]
-            if any(src.get("second_t") for src in self.raw["sources"]):
-                opts.append("spread")
-            if self.raw.get("windows") or self.raw.get("infer"):
-                opts += ["closing"]
-            if self.raw.get("hysteresis") and self.raw["profile"] == "compare":
-                opts += ["bands"]
-            if self.raw.get("fire_mode") == "auto":
-                opts += ["hearth"]
-            if any(
-                (e.options or e.data)["profile"] == self.raw["profile"]
-                for e in self.others()
-            ):
-                opts.append("copy_room")
+            opts.append("defaults")
+        if self.raw["profile"] not in ("monitor", "vent") and any(
+            (e.options or e.data)["profile"] == self.raw["profile"]
+            for e in self.others()
+        ):
+            opts.append("copy_room")
         opts.append("diagnostics")
         return self.async_show_menu(step_id="local", menu_options=opts)
 
@@ -397,6 +437,14 @@ class Settings:
 
     def fields(self, group):
         keys = GROUPS[group]
+        if (
+            not self.global_mode
+            and group == "bands"
+            and (self.raw.get("demand_id") or self.raw.get("stop_sensor"))
+        ):
+            keys = {k: v for k, v in keys.items() if k != "need_stop"}
+        if not self.global_mode and group == "summer" and not self.raw.get("co2"):
+            keys = {k: v for k, v in keys.items() if k != "ppm"}
         if group == "comfort" and self.old["profile"] != "living":
             keys = {k: v for k, v in keys.items() if k != "protect"}
         if group == "quality" and self.raw["profile"] in (
@@ -567,17 +615,6 @@ class Settings:
             scope = markdown(self.raw["room"])
         return self.form(group, schema, err, scope=scope)
 
-    async def async_step_connect(self, user_input=None):
-        p = self.raw["profile"]
-        opts = ["contacts", "devices", "inspect"]
-        if len(self.raw["sources"]) > 1 or p == "compare":
-            opts.insert(1, "routing")
-        if p == "living":
-            opts.insert(1, "fire_mode")
-        if p not in ("compare", "extract"):
-            opts.insert(1, "summer")
-        return self.async_show_menu(step_id="connect", menu_options=opts)
-
     async def async_step_reset_airing(self, user_input=None):
         if user_input is None:
             return self.form(
@@ -601,35 +638,246 @@ class Settings:
         await room.statistics.async_save(room.advice.stats)
         return self.async_abort(reason="airing_reset")
 
-    async def async_step_contacts(self, user_input=None):
-        from .learning import PROFILES
+    async def async_step_co2_only(self, user_input=None):
+        return self.connect_form("co2_only", ["co2"], user_input)
 
-        if self.raw["profile"] in PROFILES:
-            if user_input is None:
-                return airing_form(self, self.raw, "contacts")
-            data = {
+    async def async_step_contacts(self, user_input=None):
+        keys = ["co2"]
+        if self.raw["profile"] not in ("monitor", "vent"):
+            keys.append("windows")
+        return self.connect_form("contacts", keys, user_input)
+
+    async def async_step_route_contacts(self, user_input=None):
+        return self.connect_form("route_contacts", ["route"], user_input)
+
+    async def async_step_routing(self, user_input=None):
+        c = self.raw
+        names = [s["name"] for s in c["sources"][1:]]
+        schema = {
+            vol.Required("alternate", default=c.get("alternate", names[0])): options(
+                [(n, n) for n in names]
+            ),
+            vol.Required(
+                "use_route", default=c.get("use_route", bool(c.get("route")))
+            ): bool,
+        }
+        if user_input is not None:
+            result = {**c, **user_input}
+            if result["use_route"] and not c.get("route"):
+                return self.form("routing", schema, "route")
+            return self.preview(result)
+        return self.form("routing", schema)
+
+    async def async_step_band_mode(self, user_input=None):
+        if user_input is not None:
+            return self.preview({**self.raw, **user_input})
+        return self.form(
+            "band_mode",
+            {
+                vol.Required(
+                    "hysteresis", default=self.raw.get("hysteresis", False)
+                ): bool
+            },
+        )
+
+    async def async_step_detection(self, user_input=None):
+        if user_input is not None:
+            result = {
                 k: v
                 for k, v in self.raw.items()
-                if k not in ("windows", "infer", "appliances", "influences", "co2")
+                if k not in ("infer", "appliances", "influences")
             }
-            return self.preview(data | airing_data(user_input))
+            return self.preview(result | airing_data(user_input))
+        return airing_form(self, self.raw, "detection")
+
+    async def async_step_devices(self, user_input=None):
+        return self.async_show_menu(
+            step_id="devices",
+            menu_options=[
+                "fan_setup",
+                "dryer_setup",
+                "demand_menu",
+                "automation_setup",
+            ],
+        )
+
+    async def async_step_fan_setup(self, user_input=None):
+        return self.appliance("fan", user_input)
+
+    async def async_step_dryer_setup(self, user_input=None):
+        return self.appliance("dryer", user_input)
+
+    def appliance(self, key, data):
+        from .validation import sensor
+
+        activity = key + "_activity"
+        watts = key + "_watts"
+        fields = [key, activity, watts]
+        current = self.raw
+        schema = entity(key, current) | entity(activity, current)
+        error = None
+        if key == "dryer":
+            fields += ["location", "location_value"]
+            schema.update(entity("location", current))
+            schema[
+                vol.Optional(
+                    "location_value",
+                    description={"suggested_value": current.get("location_value", "")},
+                )
+            ] = str
+        if data is not None:
+            data = {
+                k: v.strip() if isinstance(v, str) else v for k, v in data.items() if v
+            }
+            if not data.get(activity, "").startswith("sensor."):
+                data.pop(watts, None)
+            if data.get("location_value") and not (data.get(key) or data.get(activity)):
+                error = "position"
+            if data.get("location_value"):
+                from .equipment import live
+
+                st = live(self.hass, data.get("location"))
+                if (
+                    not data.get("location")
+                    or len(data["location_value"]) > 255
+                    or (
+                        st
+                        and st.attributes.get("options")
+                        and data["location_value"] not in st.attributes["options"]
+                    )
+                ):
+                    error = "position"
+            try:
+                for k in (key, activity, "location"):
+                    if data.get(k):
+                        sensor(self.hass, k, data[k])
+            except ValueError:
+                error = "device_input"
+            if not error:
+                return self.preview(
+                    {k: v for k, v in current.items() if k not in fields} | data
+                )
+        schema[vol.Optional(watts, default=current.get(watts, 5))] = sel.NumberSelector(
+            sel.NumberSelectorConfig(
+                min=0.1, max=10000, step=0.1, mode=sel.NumberSelectorMode.BOX
+            )
+        )
+        return self.form(key + "_setup", schema, error)
+
+    async def async_step_automation_setup(self, user_input=None):
         return self.connect_form(
-            "contacts",
-            ("co2",)
-            if self.raw["profile"] in ("monitor", "vent")
-            else ("windows", "co2"),
+            "automation_setup",
+            ["automation", "wait_reason", "locked", "priority_until"],
             user_input,
         )
 
-    async def async_step_routing(self, user_input=None):
-        return self.connect_form(
-            "routing", ("route", "alternate", "hysteresis"), user_input
+    async def async_step_demand_menu(self, user_input=None):
+        c = self.raw
+        mode = (
+            "native"
+            if c.get("demand_id")
+            else "external"
+            if c.get("need") or c.get("stop_sensor")
+            else "off"
+        )
+        if user_input is None:
+            return self.form(
+                "demand_menu",
+                {
+                    vol.Required("mode", default=mode): options(
+                        [
+                            ("off", self.tr("Aus", "Off")),
+                            (
+                                "native",
+                                self.tr(
+                                    "Von Stoßlüften berechnen lassen",
+                                    "Calculate in Stoßlüften",
+                                ),
+                            ),
+                            (
+                                "external",
+                                self.tr(
+                                    "Vorhandenen Bedarf übernehmen",
+                                    "Use existing demand",
+                                ),
+                            ),
+                        ]
+                    )
+                },
+            )
+        if user_input["mode"] == "native":
+            return await self.async_step_demand_native()
+        if user_input["mode"] == "external":
+            return await self.async_step_demand_external()
+        return self.preview(self.without_demand())
+
+    def without_demand(self):
+        from .equipment import DEMAND
+
+        return {k: v for k, v in self.raw.items() if k not in DEMAND}
+
+    async def async_step_demand_external(self, user_input=None):
+        from .validation import sensor
+
+        error = None
+        if user_input is not None:
+            try:
+                if not user_input.get("need"):
+                    raise ValueError
+                for k, v in user_input.items():
+                    sensor(self.hass, k, v)
+                return self.preview(self.without_demand() | user_input)
+            except ValueError:
+                error = "device_input"
+        return self.form(
+            "demand_external",
+            entity("need", self.raw) | entity("stop_sensor", self.raw),
+            error,
         )
 
-    async def async_step_devices(self, user_input=None):
-        return self.connect_form(
-            "devices", tuple(k for k in EXT if k != "co2"), user_input
-        )
+    async def async_step_demand_native(self, user_input=None):
+        from uuid import uuid4
+
+        from .equipment import signal, validate_device
+        from .validation import sensor
+
+        c = self.raw
+        error = None
+        if user_input is not None:
+            proposal = self.without_demand() | dict(
+                user_input, demand_id=c.get("demand_id") or uuid4().hex
+            )
+            self.seed_entity = proposal.pop("need", None)
+            try:
+                validate_device(proposal)
+                for k in ("need", "stop_sensor", "start_sensor"):
+                    if user_input.get(k):
+                        sensor(self.hass, k, user_input[k])
+                if self.seed_entity and signal(self.hass, self.seed_entity) is None:
+                    error = "seed_missing"
+                else:
+                    return self.preview(proposal)
+            except ValueError as exc:
+                error = "pair" if str(exc) == "pair" else "device_input"
+        values = c if user_input is None else user_input
+        schema = {}
+        for k in ("demand_start", "demand_stop"):
+            schema[
+                vol.Required(k, **({"default": values[k]} if k in values else {}))
+            ] = sel.NumberSelector(
+                sel.NumberSelectorConfig(
+                    min=40, max=70, step=1, mode=sel.NumberSelectorMode.BOX
+                )
+            )
+        if not c.get("demand_id"):
+            schema.update(entity("need", values))
+        for k in ("start_sensor", "stop_sensor"):
+            schema.update(
+                entity(
+                    k, values if user_input is not None or c.get("start_sensor") else {}
+                )
+            )
+        return self.form("demand_native", schema, error)
 
     def connect_form(self, step, keys, user_input):
         c = self.raw
@@ -637,29 +885,19 @@ class Settings:
         if user_input is not None:
             result = {k: v for k, v in c.items() if k not in keys}
             result.update(user_input)
-            if result.get("route") and not result.get("alternate"):
-                err = "route"
-            else:
-                return self.preview(result)
+            if step == "contacts" and result.get("windows"):
+                result.pop("infer", None)
+            if step == "route_contacts":
+                if result.get("route"):
+                    result.setdefault("alternate", c["sources"][1]["name"])
+                    result.setdefault("use_route", bool(c.get("route")))
+                else:
+                    result.pop("alternate", None)
+                    result.pop("use_route", None)
+            return self.preview(result)
         schema = {}
         for k in keys:
-            if k not in ("hysteresis", "alternate"):
-                schema.update(entity(k, c))
-        if step == "routing":
-            if len(c["sources"]) > 1:
-                names = [s["name"] for s in c["sources"][1:]]
-                schema[
-                    vol.Required(
-                        "alternate",
-                        default=c.get("alternate")
-                        if c.get("alternate") in names
-                        else names[0],
-                    )
-                ] = options([(n, n) for n in names])
-            if c["profile"] == "compare":
-                schema[
-                    vol.Required("hysteresis", default=c.get("hysteresis", False))
-                ] = bool
+            schema.update(entity(k, c))
         return self.form(step, schema, err)
 
     async def async_step_inspect(self, user_input=None):
@@ -712,6 +950,11 @@ class Settings:
         )
 
     def preview(self, c, shared=None):
+        if c.get("influences"):
+            owned = {
+                c.get(key) for key in ("fan", "dryer", "fan_activity", "dryer_activity")
+            }
+            c = dict(c, influences=[v for v in c["influences"] if v not in owned])
         self.proposed = c
         self.shared_edit = shared
         results = []
@@ -819,6 +1062,21 @@ class Settings:
                 return self.async_abort(reason="areas_changed")
             await backup.set_defaults(self.hass, self.shared_edit)
             return self.async_abort(reason="applied")
+        if (
+            self.proposed.get("demand_id")
+            and not self.raw.get("demand_id")
+            and getattr(self, "seed_entity", None)
+        ):
+            from .equipment import signal
+
+            seed = signal(self.hass, self.seed_entity)
+            if seed is None or self.config_entry.state.value != "loaded":
+                return self.async_abort(reason="seed_missing")
+            runtime = self.config_entry.runtime_data
+            runtime.advice.stats["humidity_demand"] = {
+                "id": self.proposed["demand_id"],
+                "on": seed,
+            }
         if self.proposed["room"] != self.raw["room"]:
             self.hass.config_entries.async_update_entry(
                 self.config_entry, title=self.proposed["room"]

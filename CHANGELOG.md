@@ -2,6 +2,14 @@
 
 [Deutsch](docs/CHANGELOG.de.md)
 
+## [0.8.1](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.8.1) (2027-01-02) · Preview
+
+- Context-sensitive room settings with return navigation and separate device and automation forms.
+- Mobile dehumidifier location, binary activity and power readings for learning filters.
+- Optional persistent per-room dehumidification demand and two disabled local threshold numbers.
+- [Active supply and confirmation for automations](docs/Entities-and-use-cases.md). Unknown or restored contacts no longer count as closed.
+- Corrected dialog labels and headings; the selected room is identified in the description. Device control stays in Home Assistant.
+
 ## [0.8.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.8.0) (2027-01-02) · Preview
 
 - Estimated duration and cooling from comparable window openings. Details show learning progress and exclusions.

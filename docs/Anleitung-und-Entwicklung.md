@@ -1,8 +1,8 @@
-# Stoßlüften · 0.8.0
+# Stoßlüften · 0.8.1
 
 [Lüftungsdauer, Lernstatus und kritische Oberflächentemperatur](Lernen.md)
 
-**Update von 0.7.0** · HA sichern, nur den Ordner lueften ersetzen, neu starten und das Dashboard neu laden. Räume und Kontakte bleiben erhalten. Für dieses Update ist kein Umzug nötig.
+**Update von 0.7.0 oder 0.8.0** · HA sichern, nur den Ordner lueften ersetzen, neu starten und das Dashboard neu laden. Räume und Kontakte bleiben erhalten. Für dieses Update ist kein Umzug nötig.
 
 ![Stoßlüften icon](../custom_components/lueften/brand/icon.png)
 
@@ -11,6 +11,33 @@
 Die Vorabversion wurde mit Home Assistant Core 2026.2.3 in isolierten Testinstanzen getestet. Mach vor der Installation eine Sicherung. Lass deine bisherige Geräte- und Schutzsteuerung weiterlaufen. Bei Fehlermeldungen bitte nur anonymisierte Beispiele verwenden.
 
 Für die manuelle Installation brauchst du den Integrationsordner aus dem Installationspaket. Die Benachrichtigungsvorlagen gibt es separat. Über ein benutzerdefiniertes Repository kannst du nur installieren, wenn die gewünschte Version dort verfügbar ist.
+
+## Einstellungen in 0.8.1
+
+Öffne **Stoßlüften → Raumeintrag → Konfigurieren**. Die Beschreibung zeigt, welcher Raum gerade bearbeitet wird. Nur passende Menüs erscheinen. Bei reiner Anzeige bleiben **Raum und Sensoren** sowie **Diagnose und Verwaltung**. Für selbst geregelte Lüftungen gibt es zusätzlich die Überwachung.
+
+| Was möchtest du tun? | Menü |
+| --- | --- |
+| Messwerte oder Fensterkontakte zuordnen | Raum und Sensoren |
+| Hauptzuluft, Vergleich oder automatischen Wechsel einrichten | Zuluft |
+| Grenzwerte, Kühlung, Kamin oder Hysterese anpassen | Raumklima |
+| Erkennung, Fensterhinweise, Lerndaten oder Wartezeiten ändern | Lüftung |
+| Lüfter, Entfeuchter, Bedarf oder externe Automationen einbinden | Geräte und Automationen |
+| Messqualität prüfen, Raumwerte kopieren oder Vorgaben übernehmen | Diagnose und Verwaltung |
+
+**← Zurück** führt aus dem Untermenü nach oben. In Formularen **Zurück zum Menü, ohne zu speichern** wählen und mit **OK** bestätigen. Das verwirft den aktuellen Entwurf. Nach dem Speichern endet der Dialog.
+
+Unter **Allgemeine Einstellungen** findest du Räume, Außenluft, Raumklima, Lüftung, Messwerte und Verwaltung. Die Messstellen einer vorhandenen Außenreferenz bearbeitest du am Eintrag dieser Referenz.
+
+### Geräte und Automationen
+
+Alle Zuordnungen sind freiwillig. Für fest installierte Geräte bleiben beide Standortfelder leer. Wähle bei einem mobilen Entfeuchter in jedem betroffenen Raum denselben Standorthelfer und trage den dazugehörigen Raumwert exakt ein. Ein Standort ohne Raumwert dient nur der Anzeige.
+
+Ein Betriebssensor hat Vorrang vor dem Schalter. Bei Leistung in Watt gilt das Gerät ab der eingestellten Leistung als aktiv. Bei einem Binärsensor zählt Ein. Außerhalb des Raums stört der Entfeuchter die Beobachtung nicht. Ein unbekannter Standort oder Betriebszustand vor Ort unterbricht das Lernen. Bei einem Standortwechsel wird die laufende Beobachtung verworfen. Ordne Lüfter und Entfeuchter jeweils nur einmal zu.
+
+**Externe Automationen** zeigt, ob die Regelung aktiviert ist und warum sie laut der externen Steuerung wartet. Ein aktivierter Regler bedeutet nicht, dass der Lüfter läuft. Beim Lüftungsvorrang zeigt die Karte das Timerende oder bei Pause die Restzeit. Alle Schaltvorgänge, Sperren und Notbetrieb bleiben in deiner Automation.
+
+[Entfeuchtungsbedarf, Schwellen und Status für Automationen](Entities-and-use-cases.de.md)
 
 ## Raumnavigation, Messqualität und Sicherung
 
@@ -74,14 +101,14 @@ Explizit aktivierte Zusatzwerte (`show_day`, `show_co2`, `show_dew`, `show_trend
 - Unter **Außenreferenz → Konfigurieren → Messstellen benennen** kannst du Namen mit bis zu 32 Zeichen vergeben. Ein leeres Feld stellt die Nummerierung wieder her. Die HA-Entitäts-IDs bleiben gleich. Die Außenansicht zeigt die verwendeten Messstellen je Messgröße. Ein reiner Temperaturfühler liefert keinen Feuchtewert.
 - Ein gelbes Ausrufezeichen weist auf eine Einschränkung hin. Rot bedeutet, dass eine Bewertung fehlt. Antippen führt zur Messqualität. Gemeinsame Hinweise zur Außenreferenz sind gebündelt. Die Details zeigen Meldealter und betroffene Sensoren.
 - Stoßlüften prüft den Meldeabstand innerhalb jeder Messstelle. Ein großer Abstand zwischen verschiedenen Stationen wird als Gruppeninformation angezeigt. Bei strenger Prüfung kann er die Referenz weiterhin sperren. Alter, Einheiten, Wertebereiche und der separate Vergleich zwischen Raum und Zuluft werden weiter geprüft.
-- Unter **Raum → Konfigurieren → Temperatur und Luftfeuchtigkeit** erkennst du allgemeine und eigene Werte. Mit **Allgemeine Werte wieder übernehmen** setzt du einzelne Abweichungen zurück. Die Vorschau vor dem Speichern zeigt die Auswirkung auf die aktuelle Bewertung. Die Diagnose findest du unter **Erweitert**.
+- Unter **Raum → Konfigurieren → Raumklima → Temperatur und Luftfeuchtigkeit** erkennst du allgemeine und eigene Werte. Mit **Allgemeine Werte wieder übernehmen** setzt du einzelne Abweichungen zurück. Die Vorschau vor dem Speichern zeigt die Auswirkung auf die aktuelle Bewertung. Die Diagnose findest du unter **Diagnose und Verwaltung**.
 
 ## Automatische Lüftungsüberwachung und Messwerte
 
 ### Automatische Lüftung überwachen
 
-1. Unter **Konfigurieren → Raum und Sensoren** die Bewertungsmethode **Automatische Lüftung überwachen** wählen. Für die Überwachung reichen Temperatur und relative Feuchte im Raum. Achtung beim Wechsel von einer Lüftungsempfehlung auf diese Methode: Stoßlüften entfernt die bisherigen Zuluftquellen und die dazugehörigen Schaltzuordnungen dieses Raums. Also vorher sichern.
-2. Unter **Konfigurieren → Lüftungsüberwachung** kannst du bei Bedarf Lüfterzustand, Leistungsaufnahme in Watt, Türkontakt sowie Temperatur und Feuchte der tatsächlich nachströmenden Luft ergänzen. Der Türkontakt hilft bei der Auswertung. Nur weil ein Lüfter eingeschaltet ist, muss noch lange keine Luft strömen.
+1. Unter **Konfigurieren → Raum und Sensoren → Name, Methode und Messpaar** die Bewertungsmethode **Automatische Lüftung überwachen** wählen. Für die Überwachung reichen Temperatur und relative Feuchte im Raum. Achtung beim Wechsel von einer Lüftungsempfehlung auf diese Methode: Stoßlüften entfernt die bisherigen Zuluftquellen und die dazugehörigen Schaltzuordnungen dieses Raums. Also vorher sichern.
+2. Unter **Konfigurieren → Automatische Lüftung überwachen** kannst du bei Bedarf Lüfterzustand, Leistungsaufnahme in Watt, Türkontakt sowie Temperatur und Feuchte der tatsächlich nachströmenden Luft ergänzen. Der Türkontakt hilft bei der Auswertung. Nur weil ein Lüfter eingeschaltet ist, muss noch lange keine Luft strömen.
 3. Stoßlüften nutzt die Standard-Außenreferenz, wenn sie eingerichtet und die Option aktiv ist. Wählst du ausdrücklich ein Außenmesspaar, hat dieses Vorrang. Die Luft draußen muss nicht dieselbe Temperatur und Feuchte haben wie die Luft, die im Raum nachströmt.
 4. Öffne den Raum in der Karte. Zwischen den Raumwerten und dem Verlauf findest du die aktuelle Beobachtung und die Zusatzwerte, soweit vorhanden. Der Hauptsensor meldet weiterhin die Messqualität. Die Beobachtung findest du auch im Attribut `vent`. Stoßlüften gibt hier weder eine Fensterempfehlung ab noch schaltet es etwas.
 
@@ -119,7 +146,7 @@ Der Wechsel der Domain ändert Entitäts-IDs und den Kartentyp. Vorher HA vollst
 
 ### Beispiel für Zuluft aus einem anderen Raum und Vergleich mit Außenluft
 
-1. Im betreffenden Raum **Konfigurieren → Zuluft und Vergleichsquellen** öffnen.
+1. Im betreffenden Raum **Konfigurieren → Zuluft → Hauptzuluft und Vergleichsquellen** öffnen.
 2. Den Raum, aus dem die Luft tatsächlich kommt, als Hauptzuluft behalten. Waren Außensensoren als zweites Messpaar eingetragen, „Weitere Sensoren am selben Messort verwenden“ ausschalten.
 3. „Weiteren Raum oder Außenluft zum Vergleich hinzufügen“ einschalten. Im nächsten Schritt die eingerichtete Außenreferenz wählen.
 4. Die Vorschau prüfen und bestätigen. Die Außenluft erscheint separat im Detaildialog. Für diesen Vergleich wird kein Quellenwechsel benötigt.
@@ -139,7 +166,7 @@ Der Wechsel der Domain ändert Entitäts-IDs und den Kartentyp. Vorher HA vollst
 | Grenzen und Zielwerte unter den Balken | `show_targets` | `false` |
 | Verlauf beim Öffnen | `history_mode` | `auto`: geöffnet bei reiner Raumklimaanzeige, Lüftungsüberwachung und Außenwerten. Weitere Werte: `open`, `closed`, `remember`, `hidden`. Der bisherige Schalter `history_open` bleibt gültig, wenn `history_mode` nicht gesetzt ist. |
 
-Nach etwa zehn Minuten mit gültigen Messwerten erscheinen die Pfeile. Sie zeigen, ob die Werte steigen, stabil bleiben oder fallen. Stoßlüften rechnet die Änderung auf eine Stunde hoch. Die Voreinstellungen sind 1 °C/h, 3 Prozentpunkte/h und 0,6 g/m³ pro Stunde. Unter **Allgemeine Einstellungen → Konfigurieren → Erweitert → Trendpfeile** kannst du die Schwellen ändern. Das hat nur Einfluss auf die Anzeige.
+Nach etwa zehn Minuten mit gültigen Messwerten erscheinen die Pfeile. Sie zeigen, ob die Werte steigen, stabil bleiben oder fallen. Stoßlüften rechnet die Änderung auf eine Stunde hoch. Die Voreinstellungen sind 1 °C/h, 3 Prozentpunkte/h und 0,6 g/m³ pro Stunde. Unter **Allgemeine Einstellungen → Konfigurieren → Messwerte → Trendpfeile** kannst du die Schwellen ändern. Das hat nur Einfluss auf die Anzeige.
 
 ### Kontrolle nach dem Update
 
@@ -155,7 +182,7 @@ Prüfe die Messqualität und Zuluftquellen in jedem Raum. Individuelle Grenzwert
 2. Home Assistant neu starten. Einstellungen → Geräte & Dienste → Integration hinzufügen → Stoßlüften.
 3. Die gewünschten Räume markieren. Stoßlüften legt nach der Bestätigung pro Raum einen eigenen Eintrag an. Weitere Räume später über „Eintrag hinzufügen“ ergänzen.
 4. Lade Browser bzw. App vollständig neu, sobald der erste Raum eingerichtet ist. Im Dashboard: Karte hinzufügen → Stoßlüften. Standardmäßig erscheinen alle Räume, im Karteneditor kannst du auch einen einzelnen Raum auswählen. Tippen öffnet die Details. Schließen kannst du sie mit ×, Escape oder einem Tipp außerhalb. Die gewählte Sortierung im Menü gilt bis zum Neuladen.
-5. Stoßlüften lädt die Karte selbst. Du brauchst dafür weder HACS noch Browser Mod, Mushroom, Thermal Comfort oder einen externen Dienst. Fehlt die Karte nach dem Neuladen, prüfe zuerst im angemeldeten Browser /lueften/lueften.js?v=0.8.0. Lege keine zweite Ressource an.
+5. Stoßlüften lädt die Karte selbst. Du brauchst dafür weder HACS noch Browser Mod, Mushroom, Thermal Comfort oder einen externen Dienst. Fehlt die Karte nach dem Neuladen, prüfe zuerst im angemeldeten Browser /lueften/lueften.js?v=0.8.1. Lege keine zweite Ressource an.
 
 ## Außenreferenz
 
@@ -163,7 +190,7 @@ Prüfe die Messqualität und Zuluftquellen in jedem Raum. Individuelle Grenzwert
 2. Wähle die erkannten Messstellen aus oder fahre ohne Auswahl mit der manuellen Eingabe fort. Stoßlüften macht die Vorschläge unter anderem anhand der Gerätezuordnung und ähnlicher Namen. Prüfe selbst, ob Temperatur und Feuchte tatsächlich am selben Ort gemessen werden. Nimm möglichst die Rohsensoren. Wenn du sowohl eine berechnete Referenz als auch deren Rohsensoren einträgst, zählen manche Messwerte mehrfach.
 3. Pro Messstelle Temperatur und bei Bedarf entweder relative oder absolute Feuchte eintragen. Weitere Messstellen in der Vorschau ergänzen oder bearbeiten. Reine Temperaturfühler fließen nur in die Temperaturreferenz ein. Nur Gruppen mit mindestens einem Feuchtefühler sind als Zuluft auswählbar.
 4. Prüfe die Werte und speichere. Temperatur, relative und absolute Feuchte sind standardmäßig aktiviert. Taupunkt, Anzahl verwendeter und ungenutzter Messstellen, Temperatur- und Feuchtespanne, Messqualität, Ersatzbetrieb und Prüfhinweis kannst du bei Bedarf in der Entitätenliste aktivieren. Wenn die Gruppe keine Feuchtemessung enthält, bleiben die Feuchtewerte unbekannt.
-5. Unter **Allgemeine Einstellungen → Konfigurieren → Standard-Außenreferenz** die Gruppe als Vorauswahl für neue Räume wählen. Bei vorhandenen Räumen direkte Außenquellen gesammelt anhand des Namens oder einzelne Quellen ausdrücklich auswählen. Namen wie „Garten“ oder „Wetterstation“ können ebenfalls erkannt werden. Die Vorschau vor der Bestätigung prüfen. Pro Raum nur eine Quelle ersetzen. Bestehende Referenzen werden ausschließlich bei ausdrücklicher Auswahl ersetzt. Reihenfolge, Namen und Umschaltkontakte bleiben bei dieser Sammeländerung erhalten. Zum Bearbeiten einer einzelnen Zuluft **Raum → Konfigurieren → Zuluft und Vergleichsquellen** öffnen.
+5. Unter **Allgemeine Einstellungen → Konfigurieren → Außenluft → Standard-Außenreferenz** die Gruppe als Vorauswahl für neue Räume wählen. Bei vorhandenen Räumen direkte Außenquellen gesammelt anhand des Namens oder einzelne Quellen ausdrücklich auswählen. Namen wie „Garten“ oder „Wetterstation“ können ebenfalls erkannt werden. Die Vorschau vor der Bestätigung prüfen. Pro Raum nur eine Quelle ersetzen. Bestehende Referenzen werden ausschließlich bei ausdrücklicher Auswahl ersetzt. Reihenfolge, Namen und Umschaltkontakte bleiben bei dieser Sammeländerung erhalten. Zum Bearbeiten einer einzelnen Zuluft **Raum → Konfigurieren → Zuluft → Hauptzuluft und Vergleichsquellen** öffnen.
 6. Für Temperatur und absolute Feuchte kannst du unterschiedliche Verfahren wählen. Bei „Wie Temperatur“ verwendet Stoßlüften dasselbe Verfahren. Ein Fühler ohne Feuchtemessung liefert nur einen Temperaturwert. Wenn du beide Messgrößen gewichtest, gilt das Gewicht der Messstelle für beide.
 
 **Berechnung** · Stoßlüften übernimmt die absolute Feuchte jeder Messstelle direkt oder berechnet sie aus deren Temperatur und relativer Feuchte. Es wertet Temperatur und Feuchte getrennt aus. Die relative Referenzfeuchte berechnet Stoßlüften aus den zusammengeführten Werten für Temperatur und absolute Feuchte.
@@ -184,7 +211,7 @@ Wenn zwei Werte einander widersprechen, liefert die automatische Methode für di
 
 ## Nur Raumklima anzeigen
 
-Willst du zum Beispiel in der Garage nur wissen, wie das Raumklima ist, reichen Temperatur und relative Feuchte. Unter **Raum → Konfigurieren → Raum und Sensoren** kannst du die Methode wechseln. Der Wechsel zu „Nur Raumklima anzeigen“ entfernt die Zuluftzuordnung und Lüftungsoptionen dieses Raums. Der Hauptsensor behält seine ID und zeigt die Messqualität (`ok`, `limited`, `outdated`, `error`). Das Statusattribut für die Karte bleibt bei gültigen Werten `monitor`.
+Willst du zum Beispiel in der Garage nur wissen, wie das Raumklima ist, reichen Temperatur und relative Feuchte. Unter **Raum → Konfigurieren → Raum und Sensoren → Name, Methode und Messpaar** kannst du die Methode wechseln. Der Wechsel zu „Nur Raumklima anzeigen“ entfernt die Zuluftzuordnung und Lüftungsoptionen dieses Raums. Der Hauptsensor behält seine ID und zeigt die Messqualität (`ok`, `limited`, `outdated`, `error`). Das Statusattribut für die Karte bleibt bei gültigen Werten `monitor`.
 
 Die Karte zeigt Temperatur, relative und absolute Feuchte ohne Ampel. Solche Räume zählen bei den Empfehlungen nicht mit und erscheinen auch nicht bei „Nur Handlungsbedarf“. Taupunkt, CO₂, Trends und Tagesminimum und -maximum der beobachteten Temperatur kannst du im Karteneditor für Kompaktansicht und Übersicht zuschalten. Für den Tagesbereich zählt die erste Beobachtung des lokalen Kalendertags. In den Raumdetails stehen die vorhandenen Zusatzwerte direkt.
 
@@ -199,7 +226,7 @@ Die Karte zeigt Temperatur, relative und absolute Feuchte ohne Ampel. Solche Rä
 ### Was die Suche berücksichtigt
 
 - Stoßlüften prüft zuerst die bevorzugten Temperatur- und Feuchteentitäten des HA-Bereichs, danach die direkte Bereichszuordnung der Entität und anschließend die des Geräts. Unzugeordnete Sensoren lassen sich anhand von Bereichsnamen, Aliasen, Geräte- und Entitätsnamen finden.
-- Ein eindeutiges Messpaar am gleichen Gerät oder mit gleichem Namensstamm hilft Stoßlüften, mehrere Treffer auseinanderzuhalten. Die Erkennung verwendet verfügbare Sensoren mit plausiblen Werten. Diagnosewerte, berechnete Größen wie Taupunkt und eigene Air-Advisor-Entitäten werden nach Möglichkeit aussortiert.
+- Ein eindeutiges Messpaar am gleichen Gerät oder mit gleichem Namensstamm hilft Stoßlüften, mehrere Treffer auseinanderzuhalten. Die Erkennung verwendet verfügbare Sensoren mit plausiblen Werten. Diagnosewerte, berechnete Größen wie Taupunkt und eigene Stoßlüften-Entitäten werden nach Möglichkeit aussortiert.
 - Die Suche zeigt, was beim Aufrufen gerade vorhanden ist. Selbst ein eindeutiger Name sagt noch nicht sicher, wo der Sensor hängt. Prüfe deshalb, welche Sensoren tatsächlich im Raum messen und wo die Zuluft herkommt. Die Suche ändert keine bestehenden HA-Bereiche und legt keine HA-Helfer an.
 - Stoßlüften überspringt schon eingerichtete Bereiche, gleichnamige Räume und bereits verwendete eindeutige Messpaare. Vorhandene Einstellungen kannst du am jeweiligen Eintrag unter „Konfigurieren“ ändern. Bei der Übernahme speichert Stoßlüften die Sensor-IDs. Änderst du später die Bereichssensoren in HA, ersetzt Stoßlüften seine Zuordnungen nicht automatisch.
 
@@ -211,7 +238,7 @@ Bei der Sammelauswahl berechnet Stoßlüften die absolute Raumfeuchte aus Temper
 
 ## Messwerte
 
-Gib für den Raum Temperatur und relative Feuchte an. Die absolute Raumfeuchte berechnet Stoßlüften selbst. Hast du dafür schon einen direkten Messwert in g/m³, kannst du ihn unter **Erweitert → Externe absolute Feuchte** zuordnen. Ein bereits vor dem Update zugeordneter Sensor hat weiterhin Vorrang, bis du das Feld leerst. Für jede Zuluftquelle brauchst du Temperatur und mindestens einen Feuchtewert. Temperatur in °C oder °F, relative Feuchte in %, absolute in g/m³. Fehlen die Einheiten, geht Stoßlüften von °C, % bzw. g/m³ aus. Kombiniere nur zusammenpassende Sensoren. Stoßlüften rechnet mit der Magnus-Näherung über Wasser, der Taupunkt ist für diese Berechnung nicht nötig.
+Gib für den Raum Temperatur und relative Feuchte an. Die absolute Raumfeuchte berechnet Stoßlüften selbst. Hast du dafür schon einen direkten Messwert in g/m³, kannst du ihn unter **Raum und Sensoren → Externe absolute Feuchte** zuordnen. Ein bereits vor dem Update zugeordneter Sensor hat weiterhin Vorrang, bis du das Feld leerst. Für jede Zuluftquelle brauchst du Temperatur und mindestens einen Feuchtewert. Temperatur in °C oder °F, relative Feuchte in %, absolute in g/m³. Fehlen die Einheiten, geht Stoßlüften von °C, % bzw. g/m³ aus. Kombiniere nur zusammenpassende Sensoren. Stoßlüften rechnet mit der Magnus-Näherung über Wasser, der Taupunkt ist für diese Berechnung nicht nötig.
 
 Ohne eingerichteten Quellenwechsel bestimmt der erste Eintrag die Empfehlung. Jede weitere Quelle siehst du separat im Detaildialog. Das heißt nicht, dass eine Tür offen ist oder Luft zwischen den Messorten strömt. Ein zweites Messpaar innerhalb EINER Quelle ist für zwei Sensoren am gleichen Ort gedacht. Stoßlüften mittelt Temperatur und absolute Feuchte der gültigen Paare. Fällt eines aus, kennzeichnet Stoßlüften das verbleibende mit *. Fällt die aktive Quelle ganz aus, erscheint ein Fehler. Eine andere Quelle übernimmt nicht von allein. Der Assistent geht die Quellen nacheinander durch. Wenn du „Weiteren Raum oder Außenluft zum Vergleich hinzufügen“ ausschaltest, entfernt Stoßlüften nach der Bestätigung alle folgenden Quellen.
 
@@ -219,7 +246,7 @@ Ohne eingerichteten Quellenwechsel bestimmt der erste Eintrag die Empfehlung. Je
 
 Wähle beim nächsten Raum eine vorhandene Quelle und prüfe die vorgeschlagenen Sensoren. „Neue Quelle“ öffnet leere Felder. Bei neuen Räumen schlägt Stoßlüften die eingestellte Standardreferenz bevorzugt vor.
 
-- Unter **Raum → Konfigurieren → Zuluft und Vergleichsquellen** änderst du nur diesen Raum. Eine weitere Quelle dient zunächst zum Vergleich. Der Wechsel der aktiven Quelle erfordert eine eigene Zuordnung unter **Zusatzfunktionen → Zuluft wechseln und Hysterese**.
+- Unter **Raum → Konfigurieren → Zuluft → Hauptzuluft und Vergleichsquellen** änderst du nur diesen Raum. Eine weitere Quelle dient zunächst zum Vergleich. Der Wechsel der aktiven Quelle erfordert eine eigene Zuordnung unter **Zuluft → Zuluft automatisch wechseln**.
 - Bei der manuellen Neueinrichtung kannst du Änderungen einer direkt zugeordneten Quelle ausdrücklich auf angezeigte Räume mit gleichen Sensoren und Namen übertragen.
 
 ### Entitäten für Automationen
@@ -240,10 +267,10 @@ Die sprachunabhängigen Zustände der Empfehlung lauten `air`, `short`, `optiona
 
 Die folgenden Einstellungen findest du unter **Einstellungen → Geräte & Dienste → Stoßlüften → Raumeintrag → Konfigurieren**.
 
-- **Zusatzfunktionen → Geräte suchen** schlägt weitere Zuordnungen vor. Prüfe die Vorschläge und übernimm die passenden Geräte.
-- Unter **Temperatur und Luftfeuchtigkeit** stellst du die Grenzen für diesen Raum ein. Mit **Erweitert → Allgemeine Vorgaben übernehmen** kannst du einzelne oder alle aufgeführten Einstellungen wieder den allgemeinen Vorgaben folgen lassen. Der Menüpunkt erscheint nur bei eigenen Werten. „Wie Vorgabe“ heißt nur, dass dein eigener Wert momentan mit der Vorgabe übereinstimmt. Erst wenn du ihn übernimmst, folgt er auch künftigen Änderungen. In der Vorschau siehst du die Auswirkung mit den aktuellen Messwerten. Unter **Erweitert** stehen die Sonderfälle für diesen Raum.
-- **Erweitert → Einstellungen eines Raums kopieren** übernimmt die Grenzen und erweiterten Werte eines Raums mit derselben Methode. Die Sensoren des Zielraums bleiben erhalten.
-- **Zusatzfunktionen** trennt die Fenster eines Raums von den Kontakten, die seine Zuluft umschalten. Lüfter, Automatik, Wartegrund, Entfeuchter, Sperre, Standort und Vorrang können im Detailfenster angezeigt werden. Stoßlüften schaltet keine Geräte.
+- **Raum und Sensoren → Sensoren und Geräte suchen** schlägt weitere Zuordnungen vor. Prüfe die Vorschläge und übernimm die passenden Geräte.
+- Unter **Temperatur und Luftfeuchtigkeit** stellst du die Grenzen für diesen Raum ein. Mit **Diagnose und Verwaltung → Allgemeine Vorgaben übernehmen** kannst du einzelne oder alle aufgeführten Einstellungen wieder den allgemeinen Vorgaben folgen lassen. Der Menüpunkt erscheint nur bei eigenen Werten. „Wie Vorgabe“ heißt nur, dass dein eigener Wert momentan mit der Vorgabe übereinstimmt. Erst wenn du ihn übernimmst, folgt er auch künftigen Änderungen. In der Vorschau siehst du die Auswirkung mit den aktuellen Messwerten. Unter **Diagnose und Verwaltung** stehen die Sonderfälle für diesen Raum.
+- **Diagnose und Verwaltung → Raumwerte kopieren** übernimmt die Grenzen und erweiterten Werte eines Raums mit derselben Methode. Die Sensoren des Zielraums bleiben erhalten.
+- **Raum und Sensoren** trennt die Fenster eines Raums von den Kontakten, die seine Zuluft umschalten. Lüfter, Automatik, Wartegrund, Entfeuchter, Sperre, Standort und Vorrang können im Detailfenster angezeigt werden. Stoßlüften schaltet keine Geräte.
 
 ### Messqualität
 
@@ -259,7 +286,7 @@ Stoßlüften prüft, wann die Entität sich zuletzt bei HA gemeldet hat (`last_r
 
 Ungültige, fehlende oder aus der Speicherung wiederhergestellte Pflichtmesswerte ohne neue Meldung schließt Stoßlüften sofort aus. Schlägt die Prüfung des Messpaars fehl, zeigt Stoßlüften plausible einzelne Raumwerte weiterhin mit Diagnose an. Ein angezeigter alter Wert ist schließlich keine neue Messung.
 
-**Bestehende Einstellungen prüfen** · Bereits gespeicherte lokale oder gemeinsame Grenzen wie 120 und 45 Minuten bleiben erhalten. Unter **Allgemeine Einstellungen → Konfigurieren → Sensorüberwachung** oder **Raum → Konfigurieren → Erweitert → Sensorüberwachung** Stunden und Minuten einstellen. Lass die Sekunden auf 0. Die bisherigen Werte bleiben minutengenau erhalten. Die zulässigen Abweichungen zwischen mehreren Messstellen findest du unter **Allgemeine Einstellungen → Konfigurieren → Erweitert → Mehrere Sensoren vergleichen**. Außenreferenzen haben eigene Grenzen. Bei kürzerem Höchstalter als der eingestellten deutlichen Warnung zieht Stoßlüften die Warnung auf zwei Drittel des Höchstalters vor und passt nötigenfalls auch den ersten Hinweis an.
+**Bestehende Einstellungen prüfen** · Bereits gespeicherte lokale oder gemeinsame Grenzen wie 120 und 45 Minuten bleiben erhalten. Unter **Allgemeine Einstellungen → Konfigurieren → Messwerte → Sensorüberwachung** oder **Raum → Konfigurieren → Diagnose und Verwaltung → Sensorüberwachung** Stunden und Minuten einstellen. Lass die Sekunden auf 0. Die bisherigen Werte bleiben minutengenau erhalten. Die zulässigen Abweichungen zwischen mehreren Messstellen findest du unter **Allgemeine Einstellungen → Konfigurieren → Diagnose und Verwaltung → Mehrere Sensoren vergleichen**. Außenreferenzen haben eigene Grenzen. Bei kürzerem Höchstalter als der eingestellten deutlichen Warnung zieht Stoßlüften die Warnung auf zwei Drittel des Höchstalters vor und passt nötigenfalls auch den ersten Hinweis an.
 
 **Lernfunktion** · Stoßlüften führt lokal je Entität eine Statistik darüber, wie oft welche Meldeabstände vorkommen, und berücksichtigt dabei bis zu 14 Tage. Nach mindestens 24 Intervallen an mindestens drei Tagen zeigt Stoßlüften den Abstand an, innerhalb dessen 95 % der erfassten Intervalle liegen. Die erste Hinweisschwelle kann bis zum Vierfachen dieses Abstands steigen, aber nie über die deutliche Warnung hinaus. Intervalle über sechs Stunden zählen nicht mit. Die Sperrgrenze und die erlaubten Zeitversätze verlängert die Lernfunktion nicht. Stoßlüften beobachtet hier lediglich die Meldungen, die in HA ankommen. Den Funkverkehr misst es nicht.
 
@@ -270,14 +297,14 @@ Wenn eine Steuerung zeitkritisch ist, prüfe, ob du strengere Vorgaben brauchst.
 - Die Feuchtespitzenerkennung reagiert ab einem Anstieg um 1 g/m³ in etwa zehn Minuten, wenn das Feuchtegefälle ausreicht. Mit 0 schaltest du sie ab. Nach einem Neustart braucht Stoßlüften dafür erst wieder Messwerte.
 - Ein optionaler CO₂-Sensor ergänzt die Empfehlung ab 1.200 ppm. Bei einem Konflikt mit der normalen Feuchtebewertung kann Stoßlüften kurzes Lüften vorschlagen. Ein aktives Kaminsignal hat Vorrang vor dieser Zusatzregel. Fällt CO₂ aus, bleibt die normale Klimabewertung möglich.
 - Die zusätzliche Kühlung ist ab Werk aus und unabhängig vom Monat. Vorgaben sind 24 °C Start, 21 °C Ziel, mindestens 2 °C kühlere Zuluft und maximal 65 % rechnerische Zuluftfeuchte bei Raumtemperatur. Die Priorität regelt den Umgang mit feuchterer Luft. Die bisherige Sommerregel der Speisekammer bleibt separat bestehen.
-- Unter **Lüftung erkennen und CO₂** ordnest du die tatsächlichen Fenster des Raums zu. Das erste Öffnen startet die Beobachtung, das letzte Schließen beendet sie. Ein unbekannter Kontakt gilt nicht als geschlossen. Stoßlüften kann zum Schließen raten, etwa an der Temperaturuntergrenze, nach 3 °C Abkühlung, nach 20 Minuten oder wenn die Luft seit fünf Minuten nicht mehr nennenswert trockener wird. Kühlung und CO₂ können feuchtebedingte Schließhinweise zurückstellen.
-- Unter **Fenster und Lüftungserfolg** kannst du die Hinweise und die Aufzeichnung anpassen. Stoßlüften zählt nur Vorgänge, die es vollständig beobachten konnte. Ist das Fenster beim Start bereits geöffnet oder fallen Messungen aus, zählt der Vorgang nicht als vollständig. Die Nachmessung erfolgt standardmäßig nach 30 Minuten, sofern niemand erneut öffnet und es keine Unterbrechung gibt. Für den Anteil günstiger Lüftungszeit zählt nur die Zeit, in der gültige Messwerte beobachtet wurden. Stoßlüften speichert lokal die Summen und den letzten Vorgang.
+- Unter **Raum und Sensoren → CO₂ und Fensterkontakte** ordnest du die tatsächlichen Fenster des Raums zu. Das erste Öffnen startet die Beobachtung, das letzte Schließen beendet sie. Ein unbekannter Kontakt gilt nicht als geschlossen. Stoßlüften kann zum Schließen raten, etwa an der Temperaturuntergrenze, nach 3 °C Abkühlung, nach 20 Minuten oder wenn die Luft seit fünf Minuten nicht mehr nennenswert trockener wird. Kühlung und CO₂ können feuchtebedingte Schließhinweise zurückstellen.
+- Unter **Lüftung → Fenster und Lüftungserfolg** kannst du die Hinweise und die Aufzeichnung anpassen. Stoßlüften zählt nur Vorgänge, die es vollständig beobachten konnte. Ist das Fenster beim Start bereits geöffnet oder fallen Messungen aus, zählt der Vorgang nicht als vollständig. Die Nachmessung erfolgt standardmäßig nach 30 Minuten, sofern niemand erneut öffnet und es keine Unterbrechung gibt. Für den Anteil günstiger Lüftungszeit zählt nur die Zeit, in der gültige Messwerte beobachtet wurden. Stoßlüften speichert lokal die Summen und den letzten Vorgang.
 
 ### Beispiel mit fiktiven Messstellen in Lagerraum und Vorraum
 
 1. Für den Lagerraum „Messwerte vergleichen“ wählen. Vorraum als Hauptzuluft und die Außenreferenz als getrennte Vergleichsquelle wählen.
-2. Falls tatsächlich umgeschaltet werden soll, unter **Zusatzfunktionen → Zuluft wechseln und Hysterese** die Außenluft als Alternative auswählen und bestätigen. Ein geöffneter zugeordneter Kontakt aktiviert den Wechsel. Als Signal kann beispielsweise ein extern entprellter Fensterkontakt dienen. Er muss Ausfälle zuverlässig anzeigen. Für die Fensterstatistik den tatsächlichen Kontakt im Vorraum zuordnen.
-3. **Lüftung mit Hysterese bewerten** einschalten. Unter **Zusatzfunktionen → Lüfter und Entfeuchter** den Bedarf `input_boolean.example_dehumidification_demand` und die Stoppschwelle `input_number.example_dehumidification_stop` zuordnen. Falls gewünscht, den Lüfter `switch.example_ventilation` zur Anzeige auswählen.
+2. Unter **Raum und Sensoren → Kontakte für den Zuluftwechsel** die Kontakte zuordnen. Danach unter **Zuluft → Zuluft automatisch wechseln** die Außenluft als Alternative auswählen und bestätigen. Ein geöffneter zugeordneter Kontakt aktiviert den Wechsel. Als Signal kann beispielsweise ein extern entprellter Fensterkontakt dienen. Er muss Ausfälle zuverlässig anzeigen. Für die Fensterstatistik den tatsächlichen Kontakt im Vorraum zuordnen.
+3. **Raumklima → Lüftung mit Hysterese bewerten** einschalten. Unter **Geräte und Automationen → Entfeuchtungsbedarf** den Bedarf `input_boolean.example_dehumidification_demand` und die Stoppschwelle `input_number.example_dehumidification_stop` zuordnen. Falls gewünscht, den Lüfter `switch.example_ventilation` zur Anzeige auswählen.
 4. Ab 55 / 60 / 65 % relativer Feuchte liegen die Startschwellen bei 1,0 / 0,5 / 0,3 g/m³. Fortsetzung nur oberhalb von 0,8 / 0,3 / 0,1 g/m³. Bei aktivem Bedarf oberhalb der Stoppschwelle greift mindestens die mittlere Stufe, sofern die Trockenheitsgrenze eingehalten ist. Beim Quellenwechsel beginnt Stoßlüften die Bewertung mit der Startschwelle der neuen Quelle und setzt die Bestätigungszeit zurück.
 5. Lass deine bestehende Steuerung für Türzeiten, Lüfter, Entfeuchter, Vorrang und Sperren weiterlaufen. Wenn dort bereits eine Wartezeit eingestellt ist, solltest du nicht versehentlich dieselbe Wartezeit ein zweites Mal in Stoßlüften oder in der Vorlage einstellen.
 
@@ -285,7 +312,7 @@ Wenn eine Steuerung zeitkritisch ist, prüfe, ob du strengere Vorgaben brauchst.
 
 Die zusätzlichen Automationsentitäten sind standardmäßig deaktiviert. Blende am HA-Gerät des Raums die deaktivierten Entitäten ein und aktiviere nur die, die du auch brauchst. Je nach Zuordnung gibt es unter anderem Taupunkte, Trends, aktive Quelle, Begründung, Schwellen, Öffnungsdauer und Zustände für CO₂, Feuchte, Temperatur und Sensorfehler.
 
-Unter **Allgemeine Einstellungen → Konfigurieren → Erweitert → Wartezeiten für Automationen** legst du fest, wie lange Stoßlüften eine Empfehlung beobachten soll. Die Karte und „Lüften empfohlen“ reagieren sofort. „Lüften bestätigt“ wird erst aktiv, wenn die positive Empfehlung entsprechend lange anhält. Ab Werk sind es 3 Minuten für Lüften, 2 für „Lüften nach Bedarf“ und 1 für „Lüften nicht mehr empfohlen“. Mit 0 reagiert die Bestätigung sofort. Wird die Empfehlung ungünstig, erlischt das positive Binärsignal sofort. Bei Messfehlern ist es unbekannt. Lass Benachrichtigungen deshalb nur auf `on` reagieren.
+Unter **Allgemeine Einstellungen → Konfigurieren → Lüftung → Wartezeiten für Automationen** legst du fest, wie lange Stoßlüften eine Empfehlung beobachten soll. Die Karte und „Lüften empfohlen“ reagieren sofort. „Lüften bestätigt“ wird erst aktiv, wenn die positive Empfehlung entsprechend lange anhält. Ab Werk sind es 3 Minuten für Lüften, 2 für „Lüften nach Bedarf“ und 1 für „Lüften nicht mehr empfohlen“. Mit 0 reagiert die Bestätigung sofort. Wird die Empfehlung ungünstig, erlischt das positive Binärsignal sofort. Bei Messfehlern ist es unbekannt. Lass Benachrichtigungen deshalb nur auf `on` reagieren.
 
 Nach Kopieren der optionalen Vorlagen unter **Einstellungen → Automationen & Szenen → Blaupausen** eine Automation aus der passenden Vorlage anlegen. Den gleichnamigen Binärsensor zum jeweiligen Zweck auswählen.
 
@@ -300,7 +327,7 @@ Jede Vorlage kann eine Meldung in Home Assistant anzeigen. Weitere Aktionen wie 
 
 ### Sichern und Wiederherstellen
 
-**Allgemeine Einstellungen → Konfigurieren → Sichern und Wiederherstellen → Alle Einstellungen als JSON sichern** schreibt eine Datei `LUEFTEN_*.json` nach `/config/lueften_backups/`. Darin stehen deine Außenreferenzen, Raumzuordnungen und gemeinsamen Stoßlüften-Vorgaben. Karten, HA-Automationen, Entitätsaktivierungen, laufende Zeitfenster und Statistiken sind nicht Teil dieser Sicherung.
+**Allgemeine Einstellungen → Konfigurieren → Verwaltung → Alle Einstellungen sichern** schreibt eine Datei `LUEFTEN_*.json` nach `/config/lueften_backups/`. Darin stehen deine Außenreferenzen, Raumzuordnungen und gemeinsamen Stoßlüften-Vorgaben. Karten, HA-Automationen, Entitätsaktivierungen, laufende Zeitfenster und Statistiken sind nicht Teil dieser Sicherung.
 
 Für die Wiederherstellung wähle den Import im selben Menü oder unter **Eintrag hinzufügen**. Willst du auf einer anderen HA-Installation importieren, kopiere die Datei zuvor in denselben Ordner. Prüfe in der Vorschau, welche Räume neu angelegt oder ersetzt werden und welche Entitäten fehlen. Der Import ersetzt die gemeinsamen Vorgaben. Das kann auch andere Räume betreffen, wenn sie den Vorgaben folgen. Stoßlüften sichert die vorhandenen Einstellungen vor der Übernahme. Weitere Räume bleiben bestehen. Änderungen seit der Vorschau erfordern eine erneute Bestätigung. Bei Fehlern versucht Stoßlüften, den vorherigen Zustand wiederherzustellen.
 
@@ -318,7 +345,7 @@ Die angezeigten Raumwerte stammen vom Zeitpunkt, an dem du den Schritt geöffnet
 
 „Vorhandenes Signal“ akzeptiert active/on als aktiv, idle/off/paused als inaktiv. Bei fehlendem Signal erscheint ein Fehler. Das eignet sich für den direkten Vergleich mit einem vorhandenen Timer.
 
-„Automatisch erkennen“ braucht nur den Temperaturfühler des Raums. Unter **Raum → Konfigurieren → Zusatzfunktionen → Kamin** die Erkennung auswählen. Die Zeiten und Grenzwerte lassen sich nach der Einrichtung über **Erweitert → Kaminerkennung** ändern.
+„Automatisch erkennen“ braucht nur den Temperaturfühler des Raums. Unter **Raum → Konfigurieren → Raumklima → Kamin** die Erkennung auswählen. Die Zeiten und Grenzwerte lassen sich nach der Einrichtung über **Raumklima → Kaminerkennung** ändern.
 
 | Einstellung | Vorgabe | Bedeutung |
 | --- | --- | --- |

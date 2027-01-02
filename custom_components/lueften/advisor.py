@@ -271,10 +271,11 @@ class Advice:
 
     def finish(self, c, d, now):
         ok = d["status"] != "error"
-        if self.active != d.get("active_idx") or (not ok and self.previous != "error"):
+        key = d.get("decision_channel", d.get("active_idx"))
+        if self.active != key or (not ok and self.previous != "error"):
             self.confirmed = self.candidate = self.previous = None
             self.cool = False
-        self.active = d.get("active_idx")
+        self.active = key
         self.prior = ok and d["status"] == "air"
         self.cool = bool(d.get("cooling_now"))
         if c.get("windows"):

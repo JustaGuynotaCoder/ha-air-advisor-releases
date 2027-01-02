@@ -15,6 +15,7 @@ from .display import reading as display_reading
 from .engine import DEFAULTS, FIRE, LIMITS
 from .learning import PROFILES
 from .menus import Restore, Settings, airing_data, airing_form
+from .navigation import Navigation, navigable
 from .onboarding import Onboarding
 from .settings import BASE, central, effective, inherited
 
@@ -107,23 +108,7 @@ class Forms(ReferenceForms):
                     ),
                 }[self.cfg["profile"]]
             )
-        if step == "contacts":
-            p = self.raw["profile"]
-            if p in PROFILES:
-                info["guide"] = self.tr(
-                    "Kontakte haben Vorrang. Nur mit Kontakt lässt sich die Dauer lernen. Aktiviere dafür „Lüftungserfolg erfassen“.",
-                    "Contacts take priority. Learning duration requires a contact and session recording.",
-                )
-            elif p in ("monitor", "vent"):
-                info["guide"] = self.tr(
-                    "Optional für die Anzeige im Raum.",
-                    "Optional for display in this room.",
-                )
-            else:
-                info["guide"] = self.tr(
-                    "Optionale Messwerte und Fensterkontakte. Für diese Methode wird keine Dauer geschätzt.",
-                    "Optional readings and window contacts. This method has no duration estimate.",
-                )
+
         if step in ("pick", "source", "use_ref"):
             info["role"] = (
                 self.tr("Hauptzuluft", "Main supply")
@@ -180,7 +165,7 @@ class Forms(ReferenceForms):
                             if k in LIMITS
                         }
                     )
-                    return self.finish()
+                    return await self.finish()
                 if setup and self.cfg["profile"] in PROFILES:
                     return await self.async_step_airing()
                 return await self.async_step_pick()
@@ -400,7 +385,12 @@ class Forms(ReferenceForms):
                 if self.index:
                     item["uid"] = (
                         self.previous.get("uid", str(self.index))
-                        if self.previous and self.previous["name"] == item["name"]
+                        if self.previous
+                        and (
+                            self.previous["name"] == item["name"]
+                            or self.previous.get("temperature")
+                            == item.get("temperature")
+                        )
                         else uuid4().hex
                     )
                 self.cfg["sources"].append(item)
@@ -494,8 +484,12 @@ class Forms(ReferenceForms):
                     None,
                 )
                 if idx is None or idx >= len(self.cfg["sources"]):
-                    return self.async_abort(reason="routing")
-                self.cfg["alternate"] = self.cfg["sources"][idx]["name"]
+                    if self.cfg.get("use_route", True):
+                        return self.async_abort(reason="routing")
+                    for key in ("alternate", "route", "use_route"):
+                        self.cfg.pop(key, None)
+                else:
+                    self.cfg["alternate"] = self.cfg["sources"][idx]["name"]
             result = self.preview(self.cfg)
             from .onboarding import markdown
 
@@ -505,6 +499,7 @@ class Forms(ReferenceForms):
                     if i == 0
                     else self.tr("Alternative Zuluft", "Alternate supply")
                     if self.cfg.get("route")
+                    and self.cfg.get("use_route", True)
                     and self.cfg.get("alternate") == src["name"]
                     else self.tr("Vergleich", "Comparison")
                 )
@@ -533,7 +528,7 @@ class Forms(ReferenceForms):
                 self.cfg.update(user_input)
                 if self.cfg.get("fire_mode") in ("auto", "external"):
                     return await self.async_step_fire()
-                return self.finish()
+                return await self.finish()
         schema = {
             field(key, o, default): box(1, 45, 0.1, "°C")
             if key.startswith("t_")
@@ -593,7 +588,7 @@ class Forms(ReferenceForms):
             and user_input["hard_time"] >= user_input["soft_time"]
         ):
             self.cfg.update(user_input)
-            return self.finish()
+            return await self.finish()
         return self.form(
             "cooling",
             self.fire_fields(6, None),
@@ -604,7 +599,7 @@ class Forms(ReferenceForms):
     async def async_step_external(self, user_input=None):
         if user_input is not None:
             self.cfg.update(user_input)
-            return self.finish()
+            return await self.finish()
         return self.form("external", {field("signal", self.old): SIGNAL})
 
     async def async_step_airing(self, user_input=None):
@@ -613,7 +608,7 @@ class Forms(ReferenceForms):
         self.cfg.update(airing_data(user_input))
         return await self.async_step_pick()
 
-    def finish(self):
+    async def finish(self):
         if self.hass.data.get("lueften.restoring") or self.hass.data.get(
             "lueften.saving_defaults"
         ):
@@ -641,7 +636,11 @@ class Forms(ReferenceForms):
                 for key in (*VENT, "vent_learn", "vent_default"):
                     self.cfg.pop(key, None)
             if self.cfg["profile"] in ("monitor", "vent"):
+                from .equipment import DEVICE_FIELDS
+
                 for k in (
+                    *DEVICE_FIELDS,
+                    "use_route",
                     "route",
                     "alternate",
                     "hysteresis",
@@ -689,6 +688,8 @@ class Forms(ReferenceForms):
                             ),
                         ),
                     )
+        if getattr(self, "managing", False):
+            return await self.create_room(self.cfg)
         return self.async_create_entry(title=self.cfg["room"], data=self.cfg)
 
 
@@ -711,13 +712,22 @@ class AirFlow(Restore, Onboarding, Forms, config_entries.ConfigFlow, domain=DOMA
         )
 
 
+@navigable
 class AdminOptions(
-    General, Diagnosis, Settings, Restore, Onboarding, Forms, config_entries.OptionsFlow
+    Navigation,
+    General,
+    Diagnosis,
+    Settings,
+    Restore,
+    Onboarding,
+    Forms,
+    config_entries.OptionsFlow,
 ):
     pass
 
 
-class Options(Diagnosis, Settings, Forms, config_entries.OptionsFlow):
+@navigable
+class Options(Navigation, Diagnosis, Settings, Forms, config_entries.OptionsFlow):
     editing = True
 
     async def async_step_room_edit(self, user_input=None):

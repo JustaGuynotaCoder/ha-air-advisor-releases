@@ -3,8 +3,8 @@
   "config": {
     "step": {
       "source": {
-        "title": "{role} einrichten",
-        "description": "{guide}\n\nAuch verwendet in · {rooms}",
+        "title": "Quelle einrichten",
+        "description": "**{role} einrichten**\n\n{guide}\n\nAuch verwendet in · {rooms}",
         "data": {
           "name": "Name der Quelle",
           "temperature": "Temperatur",
@@ -45,7 +45,7 @@
       },
       "fire": {
         "title": "Kamin automatisch erkennen",
-        "description": "**Aktuell · {actual}**\n\nAA erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann Stoßlüften die Aktivdauer bei jeder Prüfung neu starten.",
+        "description": "**Aktuell · {actual}**\n\nStoßlüften erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann Stoßlüften die Aktivdauer bei jeder Prüfung neu starten.",
         "data": {
           "duration": "Kamin nach Erkennung als aktiv behandeln für",
           "window": "Zeitfenster für den Temperaturanstieg",
@@ -56,8 +56,8 @@
         }
       },
       "pick": {
-        "title": "{role} auswählen",
-        "description": "{guide}",
+        "title": "Quelle auswählen",
+        "description": "**{role} auswählen**\n\n{guide}",
         "data": {
           "choice": "Quelle {position}"
         }
@@ -155,7 +155,7 @@
       },
       "restore_confirm": {
         "title": "Sicherung prüfen",
-        "description": "Neu · {added}\n\nErsetzen · {updated}\n\nFehlende Entitäten · {missing}\n\nAA sichert zuerst deine Einstellungen und ersetzt dann die allgemeinen Vorgaben. Das kann auch andere Räume betreffen.",
+        "description": "Neu · {added}\n\nErsetzen · {updated}\n\nFehlende Entitäten · {missing}\n\nStoßlüften sichert zuerst deine Einstellungen und ersetzt dann die allgemeinen Vorgaben. Das kann auch andere Räume betreffen.",
         "data": {
           "confirm": "Änderungen übernehmen"
         }
@@ -175,8 +175,8 @@
         }
       },
       "member": {
-        "title": "Messstelle {num}",
-        "description": "Wähle die Temperatur und höchstens einen Feuchtesensor vom selben Ort. Für Lüftungsempfehlungen braucht mindestens eine Messstelle beide Werte.\n\n**Erkannte Sensoren**  \n{suggestions}",
+        "title": "Messstelle",
+        "description": "**Messstelle {num}**\n\nWähle die Temperatur und höchstens einen Feuchtesensor vom selben Ort. Für Lüftungsempfehlungen braucht mindestens eine Messstelle beide Werte.\n\n**Erkannte Sensoren**  \n{suggestions}",
         "data": {
           "temperature": "Temperatur",
           "humidity": "Relative Luftfeuchtigkeit",
@@ -194,8 +194,8 @@
         }
       },
       "use_ref": {
-        "title": "{role} · Außenreferenz",
-        "description": "**{name}** wird zentral berechnet. Änderungen an dieser Referenz gelten für alle verknüpften Räume.",
+        "title": "Außenreferenz",
+        "description": "**{role} · Außenreferenz**\n\n**{name}** wird zentral berechnet. Änderungen an dieser Referenz gelten für alle verknüpften Räume.",
         "data": {
           "more": "Weiteren Raum oder Außenluft zum Vergleich hinzufügen"
         },
@@ -204,8 +204,8 @@
         }
       },
       "extra_pair": {
-        "title": "Zweites Messpaar · {name}",
-        "description": "Nur Sensoren am selben Messort auswählen. Für Außenluft als eigenen Vergleich wähle „Ohne zweites Messpaar fortfahren“ und aktiviere im vorherigen Schritt den Vergleich.",
+        "title": "Zweites Messpaar",
+        "description": "**Zweites Messpaar · {name}**\n\nNur Sensoren am selben Messort auswählen. Für Außenluft als eigenen Vergleich wähle „Ohne zweites Messpaar fortfahren“ und aktiviere im vorherigen Schritt den Vergleich.",
         "data": {
           "second_t": "Zusätzliche Temperatur",
           "second_h": "Zusätzliche relative Luftfeuchtigkeit",
@@ -241,7 +241,7 @@
       "repeat_pair": "Dieser Raum oder dieses Messpaar ist bereits ausgewählt oder eingerichtet.",
       "same_source": "Raum und Zuluft brauchen unterschiedliche Temperaturfühler.",
       "conflict": "Prüfe die gewählten Werte und ihre Reihenfolge.",
-      "route": "Lege unter „Zuluft und Vergleichsquellen“ eine zweite Quelle an.",
+      "route": "Lege unter „Zuluft“ eine zweite Quelle an.",
       "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder Stoßlüften-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
       "different_site": "Innen- und Außenwerte erkannt. Nur mitteln, wenn beide Messpaare am selben Ort messen."
     },
@@ -261,14 +261,14 @@
       "saved": "Gespeichert unter /config/lueften_backups/{file}",
       "write_error": "Sicherung konnte nicht geschrieben werden.",
       "no_copy": "Kein anderer Raum mit gleicher Bewertungsmethode.",
-      "routing": "Vor dem Entfernen oder Umbenennen der Wechselquelle die Umschaltung unter „Zusatzfunktionen“ lösen."
+      "routing": "Deaktiviere zuerst unter „Zuluft“ den automatischen Wechsel."
     }
   },
   "options": {
     "step": {
       "source": {
-        "title": "{role} einrichten",
-        "description": "{guide}\n\nAuch verwendet in · {rooms}",
+        "title": "Quelle einrichten",
+        "description": "**{entry_label} · {role} einrichten**\n\n{guide}\n\nAuch verwendet in · {rooms}",
         "data": {
           "name": "Name der Quelle",
           "temperature": "Temperatur",
@@ -276,7 +276,8 @@
           "absolute": "Absolute Feuchte (g/m³)",
           "more": "Weiteren Raum oder Außenluft zum Vergleich hinzufügen",
           "broadcast": "Änderungen auch in den genannten Räumen übernehmen",
-          "same_site": "Weitere Sensoren am selben Messort verwenden"
+          "same_site": "Weitere Sensoren am selben Messort verwenden",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "same_site": "Stoßlüften mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen.",
@@ -285,7 +286,7 @@
       },
       "limits": {
         "title": "Raumgrenzen",
-        "description": "**Aktuell · {actual}**\n\nLege für Temperatur und relative Feuchte jeweils Minimum, Ziel und Maximum fest.",
+        "description": "**{entry_label}**\n\n**Aktuell · {actual}**\n\nLege für Temperatur und relative Feuchte jeweils Minimum, Ziel und Maximum fest.",
         "data": {
           "t_min": "Mindesttemperatur (°C)",
           "t_target": "Zieltemperatur (°C)",
@@ -294,7 +295,8 @@
           "rh_target": "Zielfeuchte (%)",
           "rh_max": "Höchstfeuchte (%)",
           "protect": "Auskühlen und Überhitzen vermeiden",
-          "fire_mode": "Kamin berücksichtigen"
+          "fire_mode": "Kamin berücksichtigen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "protect": "Stoßlüften rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
@@ -302,78 +304,97 @@
       },
       "external": {
         "title": "Kaminsignal",
-        "description": "Wähle den Timer oder Schalter, der einen laufenden Kamin meldet.",
+        "description": "**{entry_label}**\n\nWähle den Timer oder Schalter, der einen laufenden Kamin meldet.",
         "data": {
-          "signal": "Timer oder Schalter"
+          "signal": "Timer oder Schalter",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "fire": {
         "title": "Kamin automatisch erkennen",
-        "description": "**Aktuell · {actual}**\n\nAA erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann Stoßlüften die Aktivdauer bei jeder Prüfung neu starten.",
+        "description": "**{entry_label}**\n\n**Aktuell · {actual}**\n\nStoßlüften erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann Stoßlüften die Aktivdauer bei jeder Prüfung neu starten.",
         "data": {
           "duration": "Kamin nach Erkennung als aktiv behandeln für",
           "window": "Zeitfenster für den Temperaturanstieg",
           "rise": "Start bei Anstieg über",
           "confirmation": "Anstieg bestätigen für",
           "extend": "Verlängern bei Anstieg über",
-          "interval": "Verlängerung prüfen alle"
+          "interval": "Verlängerung prüfen alle",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "pick": {
-        "title": "{role} auswählen",
-        "description": "{guide}",
+        "title": "Quelle auswählen",
+        "description": "**{entry_label} · {role} auswählen**\n\n{guide}",
         "data": {
-          "choice": "Quelle {position}"
+          "choice": "Quelle {position}",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "cooling": {
         "title": "Fehlerkennung nach dem Lüften vermeiden",
-        "description": "Nach dem Lüften steigt die Temperatur oft von selbst. Stoßlüften erhöht dann die Startschwelle von {rise} °C/h oder pausiert die Erkennung. Gib die Abkühlung als negative Zahl ein.",
+        "description": "**{entry_label}**\n\nNach dem Lüften steigt die Temperatur oft von selbst. Stoßlüften erhöht dann die Startschwelle von {rise} °C/h oder pausiert die Erkennung. Gib die Abkühlung als negative Zahl ein.",
         "data": {
           "cool": "Normale Abkühlung unter",
           "freeze": "Starke Abkühlung unter",
           "cool_confirmation": "Abkühlung bestätigen für",
           "soft_time": "Erhöhte Startschwelle für",
           "hard_time": "Vollständige Sperre für",
-          "override": "Erhöhte Startschwelle"
+          "override": "Erhöhte Startschwelle",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "room_edit": {
-        "title": "Raum und Sensoren",
-        "description": "Wähle die Sensoren dieses Raums. Für einen selbst geregelten Lüfter wähle „Automatische Lüftung überwachen“. Beide Anzeigemethoden ohne Empfehlung entfernen bisherige Zuluftquellen aus diesem Raum.",
+        "title": "Name, Methode und Messpaar",
+        "description": "**{entry_label}**\n\nWähle die Sensoren dieses Raums. Für einen selbst geregelten Lüfter wähle „Automatische Lüftung überwachen“. Beide Anzeigemethoden ohne Empfehlung entfernen bisherige Zuluftquellen aus diesem Raum.",
         "data": {
           "room": "Raumname",
           "profile": "Bewertungsmethode",
           "temperature": "Temperatur",
-          "humidity": "Relative Feuchte"
+          "humidity": "Relative Feuchte",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "init": {
         "title": "Einstellungen",
         "menu_options": {
-          "default_source": "Standard-Außenreferenz",
-          "methods": "Bewertungsmethoden",
-          "quality": "Sensorüberwachung",
-          "closing": "Fenster und Lüftungserfolg",
-          "search": "Räume und Sensoren suchen",
-          "diagnostics": "Diagnose",
-          "backup_menu": "Sichern und Wiederherstellen",
-          "room_edit": "Raum, Methode und Sensoren",
-          "supply_edit": "Zuluft und Vergleichsquellen",
-          "comfort": "Temperatur und Luftfeuchtigkeit",
-          "connect": "Zusatzfunktionen",
-          "local": "Erweitert",
+          "search": "Räume",
+          "outside_menu": "Außenluft",
+          "methods": "Raumklima",
+          "common_air": "Lüftung",
+          "readings_menu": "Messwerte",
+          "backup_menu": "Verwaltung",
+          "sensors_menu": "Raum und Sensoren",
+          "supply_menu": "Zuluft",
+          "climate_menu": "Raumklima",
+          "air_menu": "Lüftung",
+          "devices": "Geräte und Automationen",
+          "local": "Diagnose und Verwaltung",
+          "ventilation": "Automatische Lüftung überwachen",
+          "station_names": "Messstellen benennen",
           "reference": "Messstellen und Berechnung",
-          "contacts": "CO₂-Sensor",
-          "advanced": "Erweitert",
-          "defaults": "Allgemeine Vorgaben übernehmen",
+          "quality": "Sensorüberwachung",
           "spread": "Mehrere Sensoren vergleichen",
-          "ventilation": "Lüftungsüberwachung",
-          "station_names": "Messstellen benennen"
-        }
+          "diagnostics": "Diagnose",
+          "defaults": "Allgemeine Vorgaben übernehmen"
+        },
+        "description": "**{entry_label}**"
       },
       "local": {
-        "title": "Erweitert",
+        "title": "Diagnose und Verwaltung",
+        "menu_options": {
+          "quality": "Sensorüberwachung",
+          "spread": "Mehrere Sensoren vergleichen",
+          "defaults": "Allgemeine Vorgaben übernehmen",
+          "copy_room": "Raumwerte kopieren",
+          "diagnostics": "Diagnose",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "shared": {
+        "title": "Gemeinsame Vorgaben",
+        "description": "**{entry_label}**\n\nGilt für alle Räume dieser Methode ({profile}). Individuelle Werte bleiben erhalten.",
         "menu_options": {
           "comfort": "Temperatur und Luftfeuchtigkeit",
           "summer": "Kühlung, CO₂ und Feuchtespitzen",
@@ -382,30 +403,12 @@
           "closing": "Fenster und Lüftungserfolg",
           "bands": "Hysterese im Vergleichsmodus",
           "hearth": "Kaminerkennung",
-          "external_value": "Externe absolute Feuchte",
-          "copy_room": "Einstellungen eines Raums kopieren",
-          "defaults": "Allgemeine Vorgaben übernehmen",
-          "spread": "Mehrere Sensoren vergleichen",
-          "diagnostics": "Diagnose",
-          "reset_airing": "Lerndaten zur Fensterlüftung löschen"
-        }
-      },
-      "shared": {
-        "title": "Gemeinsame Vorgaben",
-        "description": "Gilt für alle Räume dieser Methode ({profile}). Individuelle Werte bleiben erhalten.",
-        "menu_options": {
-          "comfort": "Temperatur und Luftfeuchtigkeit",
-          "summer": "Kühlung, CO₂ und Feuchtespitzen",
-          "delay": "Wartezeiten für Automationen",
-          "quality": "Sensorüberwachung",
-          "closing": "Fenster und Lüftungserfolg",
-          "bands": "Hysterese im Vergleichsmodus",
-          "hearth": "Kaminerkennung"
+          "back": "← Zurück"
         }
       },
       "comfort": {
         "title": "Temperatur und Luftfeuchtigkeit",
-        "description": "**{scope}**\n\nGeänderte Raumwerte bleiben bei Änderungen der allgemeinen Vorgaben erhalten.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nGeänderte Raumwerte bleiben bei Änderungen der allgemeinen Vorgaben erhalten.",
         "data": {
           "t_min": "Mindesttemperatur (°C) · Allgemein",
           "t_target": "Zieltemperatur (°C) · Allgemein",
@@ -421,7 +424,8 @@
           "own_rh_target": "Zielfeuchte (%) · Eigener Wert",
           "own_rh_max": "Höchstfeuchte (%) · Eigener Wert",
           "own_protect": "Auskühlen und Überhitzen vermeiden · Eigener Wert",
-          "reset_fields": "Allgemeine Werte wieder übernehmen"
+          "reset_fields": "Allgemeine Werte wieder übernehmen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "protect": "Stoßlüften rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein.",
@@ -431,7 +435,7 @@
       },
       "summer": {
         "title": "Kühlung, CO₂ und Feuchtespitzen",
-        "description": "**{scope}**\n\nKühlung ist ganzjährig möglich. Für Hinweise zur Luftqualität braucht Stoßlüften einen CO₂-Sensor.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nKühlung ist ganzjährig möglich. Für Hinweise zur Luftqualität braucht Stoßlüften einen CO₂-Sensor.",
         "data": {
           "cooling": "Sommerkühlung aktivieren",
           "priority": "Vorrang",
@@ -440,16 +444,18 @@
           "cool_delta": "Zuluft mindestens so viel kühler (°C)",
           "cool_cap": "Maximale Zuluftfeuchte bei Raumtemperatur (%)",
           "ppm": "Lüftungshinweis ab CO₂-Wert (ppm)",
-          "spike": "Feuchtezunahme in 10 min (g/m³, 0 aus)"
+          "spike": "Feuchtezunahme in 10 min (g/m³, 0 aus)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "delay": {
         "title": "Wartezeiten für Automationen",
-        "description": "**{scope}**\n\nSo lange muss eine Empfehlung bestehen, bis Stoßlüften sie für Automationen bestätigt. Das Dashboard reagiert sofort. 0 Minuten bedeutet keine Wartezeit.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nSo lange muss eine Empfehlung bestehen, bis Stoßlüften sie für Automationen bestätigt. Das Dashboard reagiert sofort. 0 Minuten bedeutet keine Wartezeit.",
         "data": {
           "positive": "Lüften empfohlen (min)",
           "neutral": "Lüften nach Bedarf (min)",
-          "negative": "Lüften nicht mehr empfohlen (min)"
+          "negative": "Lüften nicht mehr empfohlen (min)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "negative": "Die Wartezeit gilt für „Bestätigte Empfehlung“. „Lüften bestätigt“ schaltet sofort ab, wenn Stoßlüften nicht mehr zum Lüften rät."
@@ -457,7 +463,7 @@
       },
       "quality": {
         "title": "Sensorüberwachung",
-        "description": "**{scope}**\n\nEs zählt die letzte Sensormeldung, auch bei unverändertem Messwert. Gib die Zeiten in Stunden und Minuten an.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nEs zählt die letzte Sensormeldung, auch bei unverändertem Messwert. Gib die Zeiten in Stunden und Minuten an.",
         "data": {
           "warn": "Erster Hinweis nach",
           "strong": "Keine Lüftung mehr bestätigen nach",
@@ -465,7 +471,8 @@
           "learn": "Meldeabstände der Sensoren lernen",
           "skew": "Max. Abstand zwischen Temperatur und Feuchte",
           "cross_skew": "Max. Abstand zwischen Raum und Zuluft",
-          "strict": "Bei zu großem Abstand Berechnung aussetzen"
+          "strict": "Bei zu großem Abstand Berechnung aussetzen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "strong": "Stoßlüften warnt und setzt die Freigabe für Automationen aus. Die Empfehlung bleibt sichtbar.",
@@ -475,14 +482,15 @@
       },
       "closing": {
         "title": "Fenster und Lüftungserfolg",
-        "description": "**{scope}**\n\nAA erkennt Lüftungsvorgänge über Fensterkontakte. Mit 0 deaktivierst du die jeweilige Grenze oder Nachmessung.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nStoßlüften erkennt Lüftungsvorgänge über Fensterkontakte. Mit 0 deaktivierst du die jeweilige Grenze oder Nachmessung.",
         "data": {
           "advise_close": "Schließen empfehlen",
           "record": "Lüftungserfolg erfassen",
           "drop": "Maximaler Temperaturverlust (°C)",
           "duration_max": "Maximale Dauer (min)",
           "flat": "Wartezeit ohne weitere Trocknung (min)",
-          "after": "Nachmessung nach (min)"
+          "after": "Nachmessung nach (min)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "record": "Erfasst Fensteröffnungen und lernt aus geeigneten Messungen. Ohne Kontakt sind nur Hinweise möglich."
@@ -490,7 +498,7 @@
       },
       "bands": {
         "title": "Hysterese im Vergleichsmodus",
-        "description": "**{scope}**\n\nLege je Feuchtebereich fest, wie viel trockener die Zuluft zum Starten und zum Weiterlüften sein muss. Der Stoppwert muss kleiner sein.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nLege je Feuchtebereich fest, wie viel trockener die Zuluft zum Starten und zum Weiterlüften sein muss. Der Stoppwert muss kleiner sein.",
         "data": {
           "dry": "Trocken unter %",
           "normal": "Normal ab %",
@@ -502,12 +510,13 @@
           "stop2": "Feucht · Stopp",
           "start3": "Sehr feucht · Start",
           "stop3": "Sehr feucht · Stopp",
-          "need_stop": "Stopp bei Bedarf (%)"
+          "need_stop": "Stopp bei Bedarf (%)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "hearth": {
         "title": "Kaminerkennung",
-        "description": "**{scope}**\n\nDie Aktivdauer beginnt bei jeder Erkennung oder Verlängerung von vorn.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nDie Aktivdauer beginnt bei jeder Erkennung oder Verlängerung von vorn.",
         "data": {
           "duration": "Kamin nach Erkennung als aktiv behandeln für (min)",
           "window": "Zeitfenster für den Temperaturanstieg (min)",
@@ -520,90 +529,75 @@
           "cool_confirmation": "Abkühlung bestätigen für (min)",
           "soft_time": "Erhöhte Startschwelle für (min)",
           "hard_time": "Vollständige Sperre für (min)",
-          "override": "Erhöhte Startschwelle (°C/h)"
-        }
-      },
-      "connect": {
-        "title": "Zusatzfunktionen",
-        "menu_options": {
-          "contacts": "Lüftung erkennen und CO₂",
-          "devices": "Lüfter und Entfeuchter",
-          "routing": "Zuluft wechseln und Hysterese",
-          "fire_mode": "Kamin",
-          "summer": "Kühlung, CO₂ und Feuchtespitzen",
-          "inspect": "Geräte suchen"
+          "override": "Erhöhte Startschwelle (°C/h)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "inspect": {
         "title": "Installation prüfen",
-        "description": "Weitere Räume · {rooms}\n\nFehlende Sensoren · {missing}\n\nAA ergänzt Fensterkontakte. Bei anderen Geräten ersetzt deine Auswahl die bisherige Zuordnung.",
+        "description": "**{entry_label}**\n\nWeitere Räume · {rooms}\n\nFehlende Sensoren · {missing}\n\nNeue Fensterkontakte werden ergänzt. Bei anderen Geräten ersetzt deine Auswahl die bisherige Zuordnung.",
         "data": {
           "adopt": "Ausgewählte Sensoren übernehmen",
           "ignore": "Übrige Vorschläge künftig ignorieren",
           "forget": "Hier ausgeblendete Räume und Sensoren zurücksetzen",
-          "hide_rooms": "Bei der nächsten Suche ausblenden"
+          "hide_rooms": "Bei der nächsten Suche ausblenden",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "copy_room": {
         "title": "Raumwerte kopieren",
-        "description": "Übernimm die Einstellungen des ausgewählten Raums. Die Sensoren dieses Raums bleiben erhalten.",
+        "description": "**{entry_label}**\n\nÜbernimm die Einstellungen des ausgewählten Raums. Die Sensoren dieses Raums bleiben erhalten.",
         "data": {
-          "copy": "Von Raum"
+          "copy": "Von Raum",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "confirm": {
         "title": "Vorschau mit aktuellen Messwerten",
-        "description": "**Bisher → nach der Änderung**\n\n{summary}",
+        "description": "**{entry_label}**\n\n**Bisher → nach der Änderung**\n\n{summary}",
         "data": {
-          "confirm": "Änderungen übernehmen"
+          "confirm": "Änderungen übernehmen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "contacts": {
-        "title": "Lüftung erkennen und CO₂",
-        "description": "{guide}",
+        "title": "CO₂ und Fensterkontakte",
+        "description": "**{entry_label}**\n\nWähle die vorhandenen Sensoren dieses Raums.",
         "data": {
-          "windows": "Fensterkontakte",
-          "infer": "Ohne Kontakte Lüftung aus Messwerten vermuten",
-          "appliances": "Welche Geräte beeinflussen das Raumklima?",
-          "influences": "Betriebszustände der Geräte",
-          "co2": "CO₂-Sensor (ppm)"
-        },
-        "data_description": {
-          "influences": "Für jedes Gerät einen Status wählen. Nur wenn alle aus sind, wertet SL den Verlauf aus. Bei fehlendem Status bleibt die Auswertung gesperrt."
+          "co2": "CO₂-Sensor (ppm)",
+          "windows": "Fensterkontakte dieses Raums",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "routing": {
-        "title": "Zuluft wechseln und Hysterese",
+        "title": "Zuluft automatisch wechseln",
+        "description": "**{entry_label}**\n\nIst mindestens ein Kontakt offen, gilt die alternative Quelle. Ordne die Kontakte unter „Raum und Sensoren“ zu.",
         "data": {
-          "route": "Kontakte für Quellenumschaltung",
           "alternate": "Alternative Zuluft",
-          "hysteresis": "Lüftung mit Hysterese bewerten"
-        },
-        "description": "Ist einer der gewählten Kontakte offen, verwendet Stoßlüften die alternative Zuluft. Lege sie vorher unter „Zuluft und Vergleichsquellen“ an."
+          "use_route": "Bei offenem Kontakt wechseln",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
       },
       "devices": {
-        "title": "Externe Geräte und Automationen",
-        "data": {
-          "fan": "Lüfter",
-          "automation": "Automatik",
-          "wait_reason": "Wartegrund",
-          "dryer": "Entfeuchter",
-          "need": "Entfeuchtungsbedarf",
-          "locked": "Sperre",
-          "priority_until": "Lüftungsvorrang bis",
-          "location": "Standort",
-          "stop_sensor": "Externe Stoppschwelle (%)"
+        "title": "Geräte und Automationen",
+        "menu_options": {
+          "fan_setup": "Lüfter",
+          "dryer_setup": "Luftentfeuchter",
+          "demand_menu": "Entfeuchtungsbedarf",
+          "automation_setup": "Externe Automationen",
+          "back": "← Zurück"
         },
-        "description": "Stoßlüften zeigt den Gerätestatus und schaltet keine Geräte. Entfeuchtungsbedarf und Stoppschwelle können die Empfehlung beeinflussen."
+        "description": "**{entry_label}**"
       },
       "reference": {
         "title": "Außenreferenz einrichten",
-        "description": "Stoßlüften berechnet die relative Feuchte aus Temperatur und absoluter Feuchte.\n\n**Automatisch** mittelt die eindeutige Mehrheit innerhalb der Toleranz. Bei zwei widersprüchlichen Werten entfällt das Ergebnis.  \n**Mittelwert** zählt alle gültigen Werte gleich.  \n**Median** nimmt den mittleren Wert oder den Schnitt der beiden mittleren.  \n**Gewichtet** zählt Gewicht 2 doppelt gegenüber 1.  \n**Hauptsensor** nimmt den ersten gültigen Wert.",
+        "description": "**{entry_label}**\n\nStoßlüften berechnet die relative Feuchte aus Temperatur und absoluter Feuchte.\n\n**Automatisch** mittelt die eindeutige Mehrheit innerhalb der Toleranz. Bei zwei widersprüchlichen Werten entfällt das Ergebnis.  \n**Mittelwert** zählt alle gültigen Werte gleich.  \n**Median** nimmt den mittleren Wert oder den Schnitt der beiden mittleren.  \n**Gewichtet** zählt Gewicht 2 doppelt gegenüber 1.  \n**Hauptsensor** nimmt den ersten gültigen Wert.",
         "data": {
           "room": "Name der Referenz",
           "method": "Berechnung der Temperatur",
           "adopt": "Erkannte Messstellen übernehmen · Auswahl prüfen",
-          "humidity_method": "Berechnung der absoluten Feuchte"
+          "humidity_method": "Berechnung der absoluten Feuchte",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "method": "Beim Mittel mit Ersatz zählt ein reiner Temperaturfühler erst, wenn alle Temperaturfühler mit Feuchtesensor ausfallen. Dann gilt der erste verfügbare Ersatz.",
@@ -611,29 +605,32 @@
         }
       },
       "member": {
-        "title": "Messstelle {num}",
-        "description": "Wähle die Temperatur und höchstens einen Feuchtesensor vom selben Ort. Für Lüftungsempfehlungen braucht mindestens eine Messstelle beide Werte.\n\n**Erkannte Sensoren**  \n{suggestions}",
+        "title": "Messstelle",
+        "description": "**{entry_label} · Messstelle {num}**\n\nWähle die Temperatur und höchstens einen Feuchtesensor vom selben Ort. Für Lüftungsempfehlungen braucht mindestens eine Messstelle beide Werte.\n\n**Erkannte Sensoren**  \n{suggestions}",
         "data": {
           "temperature": "Temperatur",
           "humidity": "Relative Luftfeuchtigkeit",
           "absolute": "Absolute Luftfeuchtigkeit",
           "weight": "Gewicht",
           "remove": "Diese Messstelle entfernen",
-          "tag": "Name in der Karte (optional, bis zu 32 Zeichen)"
+          "tag": "Name in der Karte (optional, bis zu 32 Zeichen)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "ref_review": {
         "title": "Referenz prüfen",
-        "description": "**{values}**\n\n{summary}",
+        "description": "**{entry_label}**\n\n**{values}**\n\n{summary}",
         "data": {
-          "action": "Weiter"
+          "action": "Weiter",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "use_ref": {
-        "title": "{role} · Außenreferenz",
-        "description": "**{name}** wird zentral berechnet. Änderungen an dieser Referenz gelten für alle verknüpften Räume.",
+        "title": "Außenreferenz",
+        "description": "**{entry_label} · {role} · Außenreferenz**\n\n**{name}** wird zentral berechnet. Änderungen an dieser Referenz gelten für alle verknüpften Räume.",
         "data": {
-          "more": "Weiteren Raum oder Außenluft zum Vergleich hinzufügen"
+          "more": "Weiteren Raum oder Außenluft zum Vergleich hinzufügen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "more": "Jede Quelle wird getrennt bewertet. Bei bestehenden Quellen aktiviert lassen, um die nächste zu behalten."
@@ -641,34 +638,38 @@
       },
       "restore": {
         "title": "Import",
-        "description": "Wähle eine Sicherung aus /config/lueften_backups. Du kannst die Änderungen vor dem Speichern prüfen.",
+        "description": "**{entry_label}**\n\nWähle eine Sicherung aus /config/lueften_backups. Du kannst die Änderungen vor dem Speichern prüfen.",
         "data": {
-          "file": "Datei"
+          "file": "Datei",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "restore_confirm": {
         "title": "Sicherung prüfen",
-        "description": "Neu · {added}\n\nErsetzen · {updated}\n\nFehlende Entitäten · {missing}\n\nAA sichert zuerst deine Einstellungen und ersetzt dann die allgemeinen Vorgaben. Das kann auch andere Räume betreffen.",
+        "description": "**{entry_label}**\n\nNeu · {added}\n\nErsetzen · {updated}\n\nFehlende Entitäten · {missing}\n\nStoßlüften sichert zuerst deine Einstellungen und ersetzt dann die allgemeinen Vorgaben. Das kann auch andere Räume betreffen.",
         "data": {
-          "confirm": "Änderungen übernehmen"
+          "confirm": "Änderungen übernehmen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "supply": {
         "title": "Gemeinsame Zuluft für die Auswahl",
-        "description": "Wähle die Zuluft für die {count} ausgewählten Räume. Ausnahmen kannst du im nächsten Schritt festlegen.",
+        "description": "**{entry_label}**\n\nWähle die Zuluft für die {count} ausgewählten Räume. Ausnahmen kannst du im nächsten Schritt festlegen.",
         "data": {
-          "source": "Zuluftquelle"
+          "source": "Zuluftquelle",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "supply_new": {
         "title": "Zuluft einmal für alle auswählen",
-        "description": "Wähle Temperatur und Luftfeuchtigkeit der Hauptzuluft. Weitere Orte kannst du später je Raum vergleichen.",
+        "description": "**{entry_label}**\n\nWähle Temperatur und Luftfeuchtigkeit der Hauptzuluft. Weitere Orte kannst du später je Raum vergleichen.",
         "data": {
           "name": "Name der Quelle",
           "temperature": "Temperatur",
           "humidity": "Relative Feuchte (%)",
           "absolute": "Absolute Feuchte (g/m³)",
-          "same_site": "Weitere Sensoren am selben Messort verwenden"
+          "same_site": "Weitere Sensoren am selben Messort verwenden",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "same_site": "Stoßlüften mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen."
@@ -676,67 +677,79 @@
       },
       "adjust": {
         "title": "Raum prüfen",
-        "description": "**{room}**\n\n{hint} Bei Abluft den Raum wählen, aus dem die Luft nachströmt.",
+        "description": "**{entry_label}**\n\n**{room}**\n\n{hint} Bei Abluft den Raum wählen, aus dem die Luft nachströmt.",
         "data": {
           "temperature": "Raumtemperatur",
           "humidity": "Relative Raumfeuchte",
           "profile": "Bewertungsmethode",
           "use": "Zuluft aus",
           "fire": "Kamin automatisch erkennen",
-          "skip": "Diesen Raum vorerst auslassen"
+          "skip": "Diesen Raum vorerst auslassen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "review": {
         "title": "Auswahl bestätigen",
-        "description": "**Gemeinsame Zuluft**  \n{source}\n\n**Räume ({count})**\n\n{summary}\n\nÜber das Auswahlfeld kannst du einzelne Räume ändern oder einen Kamin hinzufügen. Die Grenzwerte lassen sich später pro Raum anpassen.",
+        "description": "**{entry_label}**\n\n**Gemeinsame Zuluft**  \n{source}\n\n**Räume ({count})**\n\n{summary}\n\nÜber das Auswahlfeld kannst du einzelne Räume ändern oder einen Kamin hinzufügen. Die Grenzwerte lassen sich später pro Raum anpassen.",
         "data": {
           "action": "Wie möchtest du fortfahren?",
-          "adopt": "Optional übernehmen · Fenster und je Raum ein CO₂-Sensor"
+          "adopt": "Optional übernehmen · Fenster und je Raum ein CO₂-Sensor",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "search": {
-        "title": "Räume und Sensoren suchen",
+        "title": "Räume",
         "menu_options": {
           "discover": "Neue Räume einrichten",
-          "suggest": "Fehlende Sensoren und Geräte ergänzen"
-        }
+          "manual": "Raum manuell hinzufügen",
+          "suggest": "Fehlende Sensoren und Geräte ergänzen",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
       },
       "backup_menu": {
-        "title": "Sichern und Wiederherstellen",
+        "title": "Verwaltung",
         "menu_options": {
-          "export": "Alle Einstellungen als JSON sichern",
-          "restore": "Sicherung wiederherstellen"
-        }
+          "diagnostics": "Diagnose",
+          "export": "Alle Einstellungen sichern",
+          "restore": "Import",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
       },
       "external_value": {
         "title": "Externe absolute Feuchte",
-        "description": "Leer lassen, damit Stoßlüften aus Temperatur und relativer Feuchte rechnet. Hier kann ein direkter Messwert in g/m³ hinterlegt werden.",
+        "description": "**{entry_label}**\n\nLeer lassen, damit Stoßlüften aus Temperatur und relativer Feuchte rechnet. Hier kann ein direkter Messwert in g/m³ hinterlegt werden.",
         "data": {
-          "absolute": "Absolute Feuchte (optional)"
+          "absolute": "Absolute Feuchte (optional)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "fire_mode": {
         "title": "Kamin",
-        "description": "Bei automatischer Erkennung berechnet Stoßlüften den Temperaturanstieg selbst.",
+        "description": "**{entry_label}**\n\nBei automatischer Erkennung berechnet Stoßlüften den Temperaturanstieg selbst.",
         "data": {
-          "fire_mode": "Kaminerkennung"
+          "fire_mode": "Kaminerkennung",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "methods": {
         "title": "Bewertungsmethoden",
-        "description": "Für welche Methode möchtest du die gemeinsamen Werte ändern?",
+        "description": "**{entry_label}**\n\nFür welche Methode möchtest du die gemeinsamen Werte ändern?",
         "data": {
-          "profile": "Bewertungsmethode"
+          "profile": "Bewertungsmethode",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "default_source": {
         "title": "Standard-Außenreferenz",
-        "description": "Wähle die Vorgabe für neue Räume. Bestehende Quellen änderst du nur über die Auswahl unten. Prüfe vor dem Speichern die betroffenen Räume.",
+        "description": "**{entry_label}**\n\nWähle die Vorgabe für neue Räume. Bestehende Quellen änderst du nur über die Auswahl unten. Prüfe vor dem Speichern die betroffenen Räume.",
         "data": {
           "ref": "Außenreferenz",
           "standard": "Für neue Räume vorauswählen",
           "all_outdoor": "Alle direkt zugeordneten Außenquellen ersetzen",
-          "slots": "Einzelne Quellen ersetzen"
+          "slots": "Einzelne Quellen ersetzen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         },
         "data_description": {
           "all_outdoor": "Stoßlüften erkennt direkte Außenquellen am Namen. Bereits verknüpfte Referenzen bleiben erhalten.",
@@ -745,75 +758,77 @@
       },
       "apply_all": {
         "title": "Änderungen prüfen",
-        "description": "**Betroffene Einträge · {count}**\n\n{summary}",
+        "description": "**{entry_label}**\n\n**Betroffene Einträge · {count}**\n\n{summary}",
         "data": {
-          "confirm": "Änderungen übernehmen"
+          "confirm": "Änderungen übernehmen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "suggest": {
         "title": "Fehlende Sensoren und Geräte ergänzen",
-        "description": "Prüfe die Zuordnung vor dem Übernehmen.",
+        "description": "**{entry_label}**\n\nPrüfe die Zuordnung vor dem Übernehmen.",
         "data": {
-          "adopt": "Vorschläge übernehmen"
+          "adopt": "Vorschläge übernehmen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "discover": {
         "title": "Neue Räume einrichten",
-        "description": "Wähle die gewünschten HA-Bereiche aus.",
+        "description": "**{entry_label}**\n\nWähle die gewünschten HA-Bereiche aus.",
         "data": {
-          "rooms": "Räume"
+          "rooms": "Räume",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "diagnostics": {
         "title": "Diagnose",
-        "description": "Räume · {rooms}  \nAußenreferenzen · {refs}  \nVerwendete Sensoren · {total}  \nSensoren in der Lernphase · {learn}  \nEinträge mit eigenen Werten · {overrides}\n\n{summary}"
-      },
-      "advanced": {
-        "title": "Erweitert",
-        "menu_options": {
-          "delay": "Wartezeiten für Automationen",
-          "spread": "Mehrere Sensoren vergleichen",
-          "trends": "Trendpfeile"
+        "description": "**{entry_label}**\n\nRäume · {rooms}  \nAußenreferenzen · {refs}  \nVerwendete Sensoren · {total}  \nSensoren in der Lernphase · {learn}  \nEinträge mit eigenen Werten · {overrides}\n\n{summary}",
+        "data": {
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "defaults": {
         "title": "Allgemeine Vorgaben übernehmen",
-        "description": "**{room}**\n\nAusgewählte Werte folgen künftig den allgemeinen Vorgaben. Auch wenn beide Werte heute gleich sind, übernimmt dieser Raum spätere Änderungen automatisch.",
+        "description": "**{entry_label}**\n\n**{room}**\n\nAusgewählte Werte folgen künftig den allgemeinen Vorgaben. Auch wenn beide Werte heute gleich sind, übernimmt dieser Raum spätere Änderungen automatisch.",
         "data": {
           "all": "Alle aufgeführten Vorgaben übernehmen",
-          "values": "Einzeln auswählen · bisher → Vorgabe"
+          "values": "Einzeln auswählen · bisher → Vorgabe",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "spread": {
         "title": "Mehrere Sensoren vergleichen",
-        "description": "**{scope}**\n\nSo weit dürfen die Messwerte mehrerer Sensoren am selben Ort voneinander abweichen.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nSo weit dürfen die Messwerte mehrerer Sensoren am selben Ort voneinander abweichen.",
         "data": {
           "spread_t": "Temperaturunterschied (°C)",
-          "spread_a": "Unterschied der absoluten Feuchte (g/m³)"
+          "spread_a": "Unterschied der absoluten Feuchte (g/m³)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "trends": {
         "title": "Trendpfeile",
-        "description": "**{scope}**\n\nAb dieser Änderung zeigt der Pfeil nach oben oder unten. Stoßlüften rechnet den Trend der letzten zehn Minuten auf eine Stunde hoch.",
+        "description": "**{entry_label}**\n\n**{scope}**\n\nAb dieser Änderung zeigt der Pfeil nach oben oder unten. Stoßlüften rechnet den Trend der letzten zehn Minuten auf eine Stunde hoch.",
         "data": {
           "trend_t": "Temperatur (°C/h)",
           "trend_r": "Relative Feuchte (Prozentpunkte/h)",
-          "trend_a": "Absolute Feuchte (g/m³ pro Stunde)"
+          "trend_a": "Absolute Feuchte (g/m³ pro Stunde)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "extra_pair": {
-        "title": "Zweites Messpaar · {name}",
-        "description": "Nur Sensoren am selben Messort auswählen. Für Außenluft als eigenen Vergleich wähle „Ohne zweites Messpaar fortfahren“ und aktiviere im vorherigen Schritt den Vergleich.",
+        "title": "Zweites Messpaar",
+        "description": "**{entry_label} · Zweites Messpaar · {name}**\n\nNur Sensoren am selben Messort auswählen. Für Außenluft als eigenen Vergleich wähle „Ohne zweites Messpaar fortfahren“ und aktiviere im vorherigen Schritt den Vergleich.",
         "data": {
           "second_t": "Zusätzliche Temperatur",
           "second_h": "Zusätzliche relative Luftfeuchtigkeit",
           "remove": "Ohne zweites Messpaar fortfahren",
-          "confirm_site": "Beide Messpaare messen am selben Ort"
+          "confirm_site": "Beide Messpaare messen am selben Ort",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "ventilation": {
         "title": "Automatische Lüftung überwachen",
-        "description": "Stoßlüften beobachtet, wie schnell die Feuchte nach einem Anstieg sinkt. Alle Sensoren hier sind optional. Zuluft ist die Luft, die in den Raum nachströmt. Außenwerte helfen beim Vergleich ähnlicher Tage. Stoßlüften schaltet keine Geräte.",
+        "description": "**{entry_label}**\n\nStoßlüften beobachtet, wie schnell die Feuchte nach einem Anstieg sinkt. Alle Sensoren hier sind optional. Zuluft ist die Luft, die in den Raum nachströmt. Außenwerte helfen beim Vergleich ähnlicher Tage. Stoßlüften schaltet keine Geräte.",
         "data": {
           "vent_learn": "Ähnliche Verläufe vergleichen",
           "vent_fan": "Lüfterbetrieb",
@@ -823,28 +838,236 @@
           "vent_h": "Zuluft · relative Feuchte",
           "out_t": "Außen · Temperatur",
           "out_h": "Außen · relative Feuchte",
-          "vent_default": "Standard-Außenreferenz nutzen, wenn unten keine Außenwerte gewählt sind"
+          "vent_default": "Standard-Außenreferenz nutzen, wenn unten keine Außenwerte gewählt sind",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "station_names": {
         "title": "Messstellen benennen",
         "data": {
-          "station": "Messstelle auswählen"
-        }
+          "station": "Messstelle auswählen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        },
+        "description": "**{entry_label}**"
       },
       "rename_station": {
         "title": "Name in der Karte",
-        "description": "**{station}**\n\nBis zu 32 Zeichen. Leer lassen für die automatische Nummerierung.",
+        "description": "**{entry_label}**\n\n**{station}**\n\nBis zu 32 Zeichen. Leer lassen für die automatische Nummerierung.",
         "data": {
-          "tag": "Anzeigename"
+          "tag": "Anzeigename",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
       },
       "reset_airing": {
         "title": "Lerndaten zur Fensterlüftung löschen",
-        "description": "Löscht nur die Lerndaten und vermuteten Lüftungen dieses Raums. Bestätigte Lüftungsstatistik, HA-Verlauf und Einstellungen bleiben erhalten.",
+        "description": "**{entry_label}**\n\nLöscht nur die Lerndaten und vermuteten Lüftungen dieses Raums. Bestätigte Lüftungsstatistik, HA-Verlauf und Einstellungen bleiben erhalten.",
         "data": {
-          "confirm": "Lerndaten löschen"
+          "confirm": "Lerndaten löschen",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
         }
+      },
+      "manual": {
+        "title": "Raum einrichten",
+        "description": "**{entry_label}**\n\nWähle Temperatur und Luftfeuchtigkeit desselben Raums. Für Räume wie beispielsweise eine Garage genügt „Nur Raumklima anzeigen“.",
+        "data": {
+          "room": "Raumname",
+          "profile": "Bewertungsmethode",
+          "temperature": "Temperatur",
+          "humidity": "Relative Feuchte",
+          "setup_airing": "Fenster oder Messwerterkennung einrichten (Wohnklima, Trocknung, Sommerkühlung)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "airing": {
+        "title": "Lüftung erkennen und CO₂",
+        "description": "**{entry_label}**\n\nFensterkontakte haben Vorrang. Ohne Kontakt kann ein Feuchteabfall auf Lüften hinweisen. Nur Kontakte liefern eine Dauer. Für Räume mit Lüftungsempfehlung muss „Lüftungserfolg erfassen“ aktiv sein.",
+        "data": {
+          "windows": "Fensterkontakte",
+          "infer": "Ohne Kontakte Lüftung aus Messwerten vermuten",
+          "appliances": "Welche Geräte beeinflussen das Raumklima?",
+          "influences": "Betriebszustände der Geräte",
+          "co2": "CO₂-Sensor (ppm)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        },
+        "data_description": {
+          "influences": "Für jedes Gerät einen Status wählen. Nur wenn alle aus sind, wertet SL den Verlauf aus. Bei fehlendem Status bleibt die Auswertung gesperrt."
+        }
+      },
+      "outside_menu": {
+        "title": "Außenluft",
+        "menu_options": {
+          "reference": "Außenreferenz einrichten",
+          "default_source": "Standard-Außenreferenz",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "common_air": {
+        "title": "Lüftung",
+        "menu_options": {
+          "delay": "Wartezeiten für Automationen",
+          "closing": "Fenster und Lüftungserfolg",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "readings_menu": {
+        "title": "Messwerte",
+        "menu_options": {
+          "quality": "Sensorüberwachung",
+          "spread": "Mehrere Sensoren vergleichen",
+          "trends": "Trendpfeile",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "sensors_menu": {
+        "title": "Raum und Sensoren",
+        "menu_options": {
+          "room_edit": "Name, Methode und Messpaar",
+          "contacts": "CO₂ und Fensterkontakte",
+          "route_contacts": "Kontakte für den Zuluftwechsel",
+          "external_value": "Externe absolute Feuchte",
+          "inspect": "Sensoren und Geräte suchen",
+          "back": "← Zurück",
+          "co2_only": "CO₂-Sensor"
+        },
+        "description": "**{entry_label}**"
+      },
+      "supply_menu": {
+        "title": "Zuluft",
+        "menu_options": {
+          "supply_edit": "Hauptzuluft und Vergleichsquellen",
+          "routing": "Zuluft automatisch wechseln",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "climate_menu": {
+        "title": "Raumklima",
+        "menu_options": {
+          "comfort": "Temperatur und Luftfeuchtigkeit",
+          "summer": "Kühlung, CO₂ und Feuchtespitzen",
+          "fire_mode": "Kamin",
+          "hearth": "Kaminerkennung",
+          "band_mode": "Lüftung mit Hysterese bewerten",
+          "bands": "Hysterese im Vergleichsmodus",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "air_menu": {
+        "title": "Lüftung",
+        "menu_options": {
+          "detection": "Lüftung erkennen",
+          "delay": "Wartezeiten für Automationen",
+          "closing": "Fenster und Lüftungserfolg",
+          "reset_airing": "Lerndaten zur Fensterlüftung löschen",
+          "back": "← Zurück"
+        },
+        "description": "**{entry_label}**"
+      },
+      "detection": {
+        "title": "Lüftung erkennen",
+        "description": "**{entry_label}**\n\nEin Fensterkontakt hat Vorrang. Nur mit Kontakt lässt sich die Dauer lernen. Bereits zugeordnete Lüfter und Entfeuchter werden automatisch berücksichtigt.",
+        "data": {
+          "infer": "Ohne Kontakte Lüftung aus Messwerten vermuten",
+          "appliances": "Welche Geräte gibt es im Raum?",
+          "influences": "Weitere Geräte im Betrieb (Ein/Aus)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        },
+        "data_description": {
+          "influences": "Nur für Geräte ohne eigene Zuordnung. Fehlt ein Betriebszustand, pausiert die Auswertung."
+        }
+      },
+      "route_contacts": {
+        "title": "Kontakte für den Zuluftwechsel",
+        "description": "**{entry_label}**\n\nOrdne Kontakte hier zu. Aktiviere den Wechsel anschließend unter „Zuluft“.",
+        "data": {
+          "route": "Fenster- oder Türkontakte",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "band_mode": {
+        "title": "Lüftung mit Hysterese bewerten",
+        "description": "**{entry_label}**\n\nFür den Start ist ein größerer Feuchteunterschied nötig als zum Weiterlüften.",
+        "data": {
+          "hysteresis": "Hysterese verwenden",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "automation_setup": {
+        "title": "Externe Automationen",
+        "description": "**{entry_label}**\n\nNur Anzeige. Die Automatik zeigt, ob die Regelung aktiviert ist. Wähle als Wartegrund die Erklärung deiner Steuerung.",
+        "data": {
+          "automation": "Automatik aktiviert",
+          "wait_reason": "Wartegrund der Steuerung",
+          "locked": "Sperre aktiv",
+          "priority_until": "Lüftungsvorrang (Timer oder Endzeit)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "fan_setup": {
+        "title": "Lüfter",
+        "description": "**{entry_label}**\n\nStoßlüften schaltet nichts. Ein Betriebssensor hat Vorrang vor dem Schaltzustand.",
+        "data": {
+          "fan": "Gerätestatus (Ein/Aus)",
+          "fan_activity": "Optionaler Betriebssensor (Ein/Aus oder W)",
+          "fan_watts": "Nur bei Leistungsmessung · Aktiv ab (W)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "dryer_setup": {
+        "title": "Luftentfeuchter",
+        "description": "**{entry_label}**\n\nStoßlüften schaltet nichts. Ein Betriebssensor hat Vorrang vor dem Schaltzustand.",
+        "data": {
+          "dryer": "Gerätestatus (Ein/Aus)",
+          "dryer_activity": "Optionaler Betriebssensor (Ein/Aus oder W)",
+          "dryer_watts": "Nur bei Leistungsmessung · Aktiv ab (W)",
+          "location": "Nur bei mobilem Gerät · Standort",
+          "location_value": "Standortwert für diesen Raum",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        },
+        "data_description": {
+          "location_value": "Gib den genauen Wert für diesen Raum an. Leer lassen, wenn der Standort nur angezeigt werden soll."
+        }
+      },
+      "demand_menu": {
+        "title": "Entfeuchtungsbedarf",
+        "description": "**{entry_label}**\n\nDer Bedarf ist ein Signal für Automationen. Nur im Vergleich mit Hysterese beeinflusst er die Lüftungsempfehlung.",
+        "data": {
+          "mode": "Bedarf ermitteln",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "demand_external": {
+        "title": "Externer Bedarf",
+        "description": "**{entry_label}**\n\nWähle den vorhandenen Bedarf. Die optionale Schwelle gilt für den Vergleich mit Hysterese.",
+        "data": {
+          "need": "Entfeuchtungsbedarf (Ein/Aus)",
+          "stop_sensor": "Externe Stoppschwelle (%)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "demand_native": {
+        "title": "Bedarf berechnen",
+        "description": "**{entry_label}**\n\nZwischen Start und Stopp bleibt der bisherige Bedarf erhalten. Optionale externe Schwellen gelten nur als gültiges Paar in %. Sonst gelten beide Werte oben.",
+        "data": {
+          "demand_start": "Bedarf ab (%)",
+          "demand_stop": "Bedarf endet bei (%)",
+          "need": "Bisherigen Bedarf einmalig übernehmen",
+          "start_sensor": "Optional · Externe Startschwelle (%)",
+          "stop_sensor": "Optional · Externe Stoppschwelle (%)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        }
+      },
+      "co2_only": {
+        "title": "CO₂-Sensor",
+        "data": {
+          "co2": "CO₂-Sensor (ppm)",
+          "go_back": "Zurück zum Menü, ohne zu speichern"
+        },
+        "description": "**{entry_label}**"
       }
     },
     "error": {
@@ -855,18 +1078,22 @@
       "fire": "Prüfintervall kürzer als Aktivdauer wählen. Verlängerungsschwelle darf die Startschwelle nicht überschreiten.",
       "cooling": "Starke Abkühlung muss negativer sein, die vollständige Sperre mindestens so lang und die erhöhte Startschwelle größer als die normale.",
       "select": "Wähle mindestens einen Raum oder nur die manuelle Einrichtung.",
-      "pair": "Prüfe Sensoren, Einheiten und Verfügbarkeit. Temperatur und Feuchte müssen von verschiedenen Entitäten stammen.",
+      "pair": "Stopp muss unter Start liegen (40 bis 70 %). Externe Schwellen paarweise wählen.",
       "comfort": "Wähle für den Kamin „Angenehmes Raumklima erhalten“.",
       "repeat_pair": "Dieser Raum oder dieses Messpaar ist bereits ausgewählt oder eingerichtet.",
       "same_source": "Raum und Zuluft brauchen unterschiedliche Temperaturfühler.",
       "conflict": "Prüfe die gewählten Werte und ihre Reihenfolge.",
-      "route": "Lege unter „Zuluft und Vergleichsquellen“ eine zweite Quelle an.",
+      "route": "Ordne zuerst unter „Raum und Sensoren“ die Kontakte für den Zuluftwechsel zu.",
       "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder Stoßlüften-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
       "duration": "Wähle zwischen einer Minute und 24 Stunden. Lass die Sekunden auf 0.",
       "timing": "Der erste Hinweis muss vor der Warnung liegen.",
       "different_site": "Innen- und Außenwerte erkannt. Nur mitteln, wenn beide Messpaare am selben Ort messen.",
       "vent_pair": "Für jeden Messort Temperatur und relative Feuchte zusammen wählen.",
-      "bad_label": "Einen eindeutigen Namen mit höchstens 32 Zeichen wählen."
+      "bad_label": "Einen eindeutigen Namen mit höchstens 32 Zeichen wählen.",
+      "device_input": "Wähle eine passende externe Entität.",
+      "position": "Prüfe Standort und Raumwert.",
+      "seed_missing": "Der bisherige Bedarf muss Ein oder Aus melden.",
+      "required_fields": "Fülle die fehlenden Angaben aus oder wähle „Zurück zum Menü“."
     },
     "abort": {
       "already_added": "Raum oder Messpaar bereits vorhanden. Starte die Suche erneut.",
@@ -884,13 +1111,14 @@
       "saved": "Gespeichert unter /config/lueften_backups/{file}",
       "write_error": "Sicherung konnte nicht geschrieben werden.",
       "no_copy": "Kein anderer Raum mit gleicher Bewertungsmethode.",
-      "routing": "Vor Änderung der Wechselquelle die Umschaltung unter „Zusatzfunktionen“ lösen.",
+      "routing": "Deaktiviere zuerst unter „Zuluft“ den automatischen Wechsel.",
       "no_refs": "Lege zuerst über „Eintrag hinzufügen“ eine Außenreferenz an.",
       "none_found": "Keine neuen Vorschläge gefunden.",
       "double": "Eine Referenz kann je Raum nur einmal vorkommen. Wähle je Raum nur eine zu ersetzende Quelle.",
       "done": "Diagnose beendet.",
       "conflict": "Die Änderung würde ungültige Einstellungen erzeugen. Prüfe die Raumvorgaben.",
-      "airing_reset": "Lerndaten zur Fensterlüftung gelöscht."
+      "airing_reset": "Lerndaten zur Fensterlüftung gelöscht.",
+      "seed_missing": "Der bisherige Bedarf muss Ein oder Aus melden."
     }
   },
   "selector": {
@@ -1141,7 +1369,23 @@
       },
       "co2_high": {
         "name": "CO₂ erhöht"
+      },
+      "dehumidification_demand": {
+        "name": "Entfeuchtungsbedarf"
       }
+    },
+    "number": {
+      "demand_start": {
+        "name": "Entfeuchtungsbedarf ab"
+      },
+      "demand_stop": {
+        "name": "Entfeuchtungsbedarf bis"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_pair": {
+      "message": "Stopp muss unter Start liegen (40 bis 70 %). Externe Schwellen paarweise wählen."
     }
   }
 }

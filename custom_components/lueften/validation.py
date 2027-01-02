@@ -28,7 +28,12 @@ ALIASES = {
     "vent_t": "temperature",
     "vent_h": "humidity",
 }
+from .equipment import DEVICE_FIELDS, validate_device
+
 DOMAINS = {
+    "start_sensor": ["sensor", "number", "input_number"],
+    "dryer_activity": ["sensor", "binary_sensor"],
+    "fan_activity": ["sensor", "binary_sensor"],
     "signal": ["timer", "binary_sensor", "switch", "input_boolean", "sensor"],
     "vent_fan": ["fan", "switch", "binary_sensor"],
     "vent_door": ["binary_sensor"],
@@ -47,7 +52,7 @@ DOMAINS = {
     "need": ["input_boolean", "binary_sensor"],
     "locked": ["input_boolean", "binary_sensor"],
     "automation": ["automation", "input_boolean", "switch"],
-    "stop_sensor": ["sensor", "input_number"],
+    "stop_sensor": ["sensor", "number", "input_number"],
     "wait_reason": ["sensor", "input_text", "input_select", "text", "select"],
     "location": [
         "sensor",
@@ -67,9 +72,11 @@ COMMON = {"room", "profile", "sources", "inherit"} | BASE.keys()
 SENSORS = CLIMATE | EXT.keys() | {"signal", "slope"}
 ROOM = (
     COMMON
+    | set(DEVICE_FIELDS)
     | SENSORS
     | set(LISTS)
     | {
+        "use_route",
         "infer",
         "appliances",
         "area_id",
@@ -181,8 +188,13 @@ def check(hass, obj):
             for t, h in (("vent_t", "vent_h"), ("out_t", "out_h")):
                 require((t in c) == (h in c) and (t not in c or c[t] != c[h]))
         require(c.keys() <= keys)
+        validate_device(c)
+        if "demand_id" in c:
+            token(c["demand_id"])
+        if "location_value" in c:
+            label(c["location_value"])
         require(set(array(c.get("appliances", []), 3)) <= {"dryer", "fan", "ac"})
-        for k in ("infer", "vent_learn", "vent_default", "hysteresis"):
+        for k in ("use_route", "infer", "vent_learn", "vent_default", "hysteresis"):
             if k in c:
                 require(type(c[k]) is bool)
         if c["profile"] in ("monitor", "vent"):

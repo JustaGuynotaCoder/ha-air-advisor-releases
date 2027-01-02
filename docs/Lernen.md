@@ -6,12 +6,12 @@
 
 ## Einrichtung
 
-Bei Wohnklima, Trocknung und Sommerkühlung findest du die Auswahl unter **Zusatzfunktionen → Lüftung erkennen und CO₂**. Auch bei der manuellen Einrichtung kannst du sie aufrufen. Unter **Erweitert → Fenster und Lüftungserfolg** muss **Lüftungserfolg erfassen** aktiv sein. Vorhandene Fensterkontakte genügen.
+Bei Wohnklima, Trocknung und Sommerkühlung findest du die Auswahl unter **Lüftung → Lüftung erkennen**. Auch bei der manuellen Einrichtung kannst du sie aufrufen. Unter **Lüftung → Fenster und Lüftungserfolg** muss **Lüftungserfolg erfassen** aktiv sein. Vorhandene Fensterkontakte genügen.
 
-- **Mit Kontakten** wählst du die Fenster des Raums. Öffnest du währenddessen ein weiteres Fenster, bleibt die normale Statistik erhalten. Der wechselnde Luftaustausch eignet sich aber nicht zum Lernen. Sind mehrere Fensterkombinationen plausibel, entfällt die Zeitangabe.
+- **Mit Kontakten** wählst du die Fenster unter **Raum und Sensoren → CO₂ und Fensterkontakte**. Öffnest du währenddessen ein weiteres Fenster, bleibt die normale Statistik erhalten. Der wechselnde Luftaustausch eignet sich aber nicht zum Lernen. Sind mehrere Fensterkombinationen plausibel, entfällt die Zeitangabe.
 - **Ohne Kontakte** kannst du vermutete Lüftungen anzeigen lassen. Sie erscheinen mit Anzahl und Uhrzeit in der Statistik. Daraus entstehen weder eine Öffnungsdauer noch ein Schließhinweis oder Lerndaten. Ohne Kontakte und ohne Haken ist die Erkennung aus.
 - **Bei Entfeuchter, mechanischer Lüftung oder Klimaanlage** wählst du die Gerätearten und je Gerät einen eigenen Betriebszustand. Bereits zugeordnete Lüfter und Entfeuchter berücksichtigt SL ebenfalls. Aktiv, unbekannt oder zu wenige Statussignale unterbrechen die Auswertung. Ein Betriebssensor ist meist aussagekräftiger als ein dauerhaft aktiver Automatikmodus. Für ein Bad mit selbst geregelter Abluft bleibt die separate Überwachung sinnvoll.
-- **Nach einem Umbau** kannst du unter **Erweitert → Lerndaten zur Fensterlüftung löschen** die Erfahrungswerte und vermuteten Lüftungen des Raums zurücksetzen. Bestehende Fensterstatistik, Einstellungen und HA-Verlauf bleiben bestehen. Das Abschalten der Erfassung pausiert das Lernen. Sichere für den vollständigen Datenbestand HA.
+- **Nach einem Umbau** kannst du unter **Lüftung → Lerndaten zur Fensterlüftung löschen** die Erfahrungswerte und vermuteten Lüftungen des Raums zurücksetzen. Bestehende Fensterstatistik, Einstellungen und HA-Verlauf bleiben bestehen. Das Abschalten der Erfassung pausiert das Lernen. Sichere für den vollständigen Datenbestand HA.
 
 ## Warum diese Empfehlung?
 

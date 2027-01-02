@@ -2,7 +2,7 @@
 
 [Deutsch](Entities-and-use-cases.de.md) · [Setup guide](Getting-started.md) · [Overview](../README.md)
 
-Version 0.8.0. New entity IDs use `lueften_` after the domain. Check the actual IDs in Home Assistant.
+Version 0.8.1. New entity IDs use `lueften_` after the domain. Check the actual IDs in Home Assistant.
 
 Most rooms need only a handful of these entities. The rest are there because sometimes a simple recommendation isn't enough. You might be running a fan through a Home Assistant automation, for example, or the air coming into a room might come from different places.
 
@@ -11,6 +11,24 @@ If all you want to know is whether opening a window makes sense, use the card. I
 Stoßlüften gives advice; it doesn't switch anything. The fan's maximum runtime, minimum pause and behaviour on failure belong in your own device control.
 
 The tables use the English HA display names. The keys in brackets come from the code; HA assigns actual entity IDs for your rooms. What appears depends on the selected method and configured sensors. An unknown value is not zero or permission to switch something on.
+
+## Dehumidification demand and supply air
+
+Under **Devices and automations → Dehumidification demand**, select an existing input or enable calculation. The calculated binary sensor ends in `_dehumidification_demand`. At or above start it is on. At or below stop it is off. Between thresholds it remembers the previous state across restarts. A missing humidity reading gives unknown. Optionally import the old demand state once when enabling calculation. Without a previous state the middle range stays unknown until a threshold is reached.
+
+Use 40% ≤ stop < start ≤ 70%. Both external thresholds must be valid readings in %. Otherwise both local values apply. For local thresholds, enable the optional `demand_start` and `demand_stop` number entities on the room device. Only comparison with hysteresis uses demand and stop for advice. There is no actuation.
+
+The room status sensor exposes these attributes when assessing supply air.
+
+| Attribute | Meaning |
+| --- | --- |
+| `active_source_id` | Matches `sources[].source_id`. Stable across renames. Null when switching is unknown. |
+| `decision_valid` | The active assessment is usable. A separate comparison failure can still trigger `fault`. |
+| `status`, `confirmed`, `stable` | Current advice, last confirmed state and positive confirmation. Brief airing and extraction also count as positive. |
+| `air_confirmed` | True for continuously confirmed `air` with valid inputs. Timing restarts on a supply change. |
+| `difference` | Room minus active supply absolute humidity in g/m³. Positive means drier supply air. |
+
+For an eight-minute confirmation set the room’s positive delay to 8 minutes. Check `air_confirmed` without adding another delay. Check raw contacts, interlocks and the expected source as needed. Confirmation alone is insufficient to start a device. For a separate closing reminder, an automation can watch for a difference at or below 0.3 g/m³ for five continuous minutes with an open window. Reset on closing, invalid data, a source change or a return of the drying advantage.
 
 ## Room readings
 

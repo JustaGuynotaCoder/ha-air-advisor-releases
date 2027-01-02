@@ -6,12 +6,12 @@
 
 ## Set up one room
 
-For comfort, drying and summer heat protection, select **Additional features → Airing detection and CO₂**. The manual setup offers the same option. Under **Advanced → Windows and ventilation results**, leave **Record sessions** enabled. Existing contacts work without reconfiguration.
+For comfort, drying and summer heat protection, select **Ventilation → Detect airing**. The manual setup offers the same option. Under **Ventilation → Windows and ventilation results**, leave **Record sessions** enabled. Existing contacts work without reconfiguration.
 
-- **With contacts**, select the actual windows in that room. Opening one window and opening two can give different results. A change during an observation disqualifies it for learning. If several comparable combinations exist, no single duration is shown before opening.
+- **With contacts**, select the actual windows under **Room and sensors → CO₂ and window contacts**. Opening one window and opening two can give different results. A change during an observation disqualifies it for learning. If several comparable combinations exist, no single duration is shown before opening.
 - **Without contacts**, opt into possible airings. The statistics show their count and last occurrence separately. No window state, closing instruction, training sample or duration follows from an inference. Leaving both inputs empty disables detection.
 - **With appliances**, select the relevant types and a distinct operating signal for each, e.g. a binary sensor that is on during operation. Configured fan and dryer signals are checked too. Activity, an unavailable signal or too few signals suspend analysis. A climate entity in auto mode can stay enabled while idle. Prefer a binary activity signal. For a self-controlled bathroom fan use the separate ventilation monitoring method.
-- **To start over**, select **Advanced → Reset window learning**. This clears learned samples and inferred events for this room. It keeps HA history, regular contact statistics and settings. Disabling recording pauses collection. An SL configuration export is not a full HA data backup.
+- **To start over**, select **Ventilation → Reset window learning**. This clears learned samples and inferred events for this room. It keeps HA history, regular contact statistics and settings. Disabling recording pauses collection. An SL configuration export is not a full HA data backup.
 
 ## Read the result
 
@@ -25,7 +25,7 @@ For example, the default comfort settings use a 55% target. At 60% RH the normal
 - At 21 °C and 55% RH the dew point is 11.6 °C and the 80% threshold is 15.0 °C. This assumes the same vapour pressure near the surface. Actual wall temperature is unknown. A prolonged humid surface can support growth even before condensation. 80% is a comparison value. No safety guarantee, risk score or change in advice follows. The optional sensor is disabled by default. Invalid inputs and results outside the model range are omitted.
 - Humidity and temperature are fitted separately to x(t) = source + (start − source) exp(−t/τ). Moisture values are compared at the same starting temperature using the ratio of absolute temperatures in kelvin. The observed fraction f gives τ = −minutes / ln(1 − f). For the required fraction g the duration is −τ ln(1 − g). Cooling follows the temperature fit. The range uses retained extremes rounded outwards to whole minutes. It is not a confidence interval. Wind, opening width, heating, moisture buffering and sensor location limit accuracy. This is not a measured air change rate.
 
-## Implementation choices in 0.8.0
+## Implementation choices in 0.8.1
 
 These values are provisional engineering choices, not standards.
 

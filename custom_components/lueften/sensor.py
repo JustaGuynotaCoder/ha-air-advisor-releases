@@ -28,6 +28,14 @@ from homeassistant.util import dt as dt_util
 from . import DOMAIN
 from .advisor import Advice, dew, surface80
 from .engine import Fire, air, combine, fire_options, number
+from .equipment import (
+    demand,
+    device_context,
+    live,
+    priority,
+    signal,
+    source_key,
+)
 from .learning import PROFILES, Observer
 from .settings import EXT, effective, ids
 
@@ -71,6 +79,7 @@ class Room(DataUpdateCoordinator):
         if (
             state is None
             or not isinstance(state.state, str)
+            or state.attributes.get("restored")
             or state.state in ("unknown", "unavailable")
         ):
             raise ValueError(entity)
@@ -207,17 +216,58 @@ class Room(DataUpdateCoordinator):
 
     def contacts(self, ids):
         values = [self.hass.states.get(i) for i in ids]
-        if any(not x or x.state not in ("on", "off") for x in values):
+        if any(
+            not x or x.attributes.get("restored") or x.state not in ("on", "off")
+            for x in values
+        ):
             return None
         return any(x.state == "on" for x in values)
 
     def inputs(self, d, ts):
         c = self.cfg
         d["external"] = {}
+        if c.get("demand_id"):
+            d["external"]["need"] = (
+                "unknown" if d["demand"] is None else "on" if d["demand"] else "off"
+            )
+            if (
+                d["demand"] is None
+                and c.get("hysteresis")
+                and c["profile"] == "compare"
+            ):
+                raise ValueError("missing")
+        _, local = device_context(self.hass, c)
+        for k, state in local.items():
+            if state is None:
+                d["issues"].append(c.get(k + "_activity") or c[k])
+            d["external"][k] = (
+                "away"
+                if state == "away"
+                else "unknown"
+                if state is None
+                else "on"
+                if state
+                else "off"
+            )
         for k in EXT:
+            if k in (
+                "fan",
+                "dryer",
+                "fan_activity",
+                "dryer_activity",
+                "start_sensor",
+            ) or (c.get("demand_id") and k in ("need", "stop_sensor")):
+                continue
             if not c.get(k):
                 continue
             try:
+                st = live(self.hass, c[k])
+                if st is None:
+                    raise ValueError(k)
+                if k == "priority_until":
+                    label, value = priority(st)
+                    d["external"][label] = value
+                    continue
                 value = self.read(c[k])
                 if k == "co2":
                     self.check_time([c[k]], ts)
@@ -228,12 +278,14 @@ class Room(DataUpdateCoordinator):
                     co2 = number(value, 1, 100000)
                     d.update(co2=co2, co2_high=co2 >= c["ppm"])
                 elif k == "stop_sensor":
+                    if st.attributes.get("unit_of_measurement") not in (None, "%"):
+                        raise ValueError(k)
                     d["need_stop"] = number(value, 1, 99)
                 else:
-                    if k in ("fan", "dryer", "locked", "need", "automation"):
+                    if k in ("locked", "need", "automation"):
                         if value not in ("on", "off"):
                             raise ValueError(k)
-                    elif k in ("wait_reason", "location", "priority_until"):
+                    elif k in ("wait_reason", "location"):
                         value = " ".join(
                             "".join(
                                 ch if ch.isprintable() else " " for ch in value[:256]
@@ -246,13 +298,17 @@ class Room(DataUpdateCoordinator):
                         d["demand"] = value == "on"
             except (ValueError, TypeError):
                 d["issues"].append(c[k])
-                if k in ("need", "stop_sensor") and c.get("hysteresis"):
+                if (
+                    k in ("need", "stop_sensor")
+                    and c.get("hysteresis")
+                    and c["profile"] == "compare"
+                ):
                     raise ValueError("missing")
         if c.get("windows"):
             d["opened"] = self.contacts(c["windows"])
             if d["opened"] is None:
                 d["issues"].append("contact")
-        if c.get("route"):
+        if c.get("route") and c.get("use_route", True):
             switched = self.contacts(c["route"])
             if switched is None:
                 raise ValueError("contact")
@@ -472,6 +528,8 @@ class Room(DataUpdateCoordinator):
                     self.check_time([eid], ts)
                 except ValueError:
                     pass
+        if c.get("demand_id"):
+            demand(self.hass, c, d, self.advice.stats)
         try:
             self.check_time([c["temperature"]], ts)
             t = self.temperature(c["temperature"])
@@ -551,6 +609,7 @@ class Room(DataUpdateCoordinator):
                 return self.finalize(d, ts)
             index = self.inputs(d, ts)
             d["active_idx"] = index
+            d["active_source_id"] = source_key(c["sources"][index], index)
             for i, spec in enumerate(c["sources"]):
                 pairs = []
                 pair_ids = []
@@ -621,6 +680,7 @@ class Room(DataUpdateCoordinator):
                     except (ValueError, TypeError) as err:
                         bad.append(issue(err))
                 source = {
+                    "source_id": source_key(spec, i),
                     "name": ref.cfg["room"]
                     if spec.get("ref") and ref and not spec.get("keep_name")
                     else spec["name"],
@@ -689,6 +749,11 @@ class Room(DataUpdateCoordinator):
                     d["issues"].append(spec["name"] + " · spread")
                 if pairs:
                     sample = combine(pairs)
+                    channel = (source["source_id"], tuple(sorted(pair_ids)))
+                    if index == i:
+                        d["decision_channel"] = channel
+                        if self.advice.active != channel:
+                            self.advice.cool = False
                     source.update(
                         self.advice.evaluate(
                             c,
@@ -696,7 +761,7 @@ class Room(DataUpdateCoordinator):
                             inside,
                             sample,
                             now.month,
-                            self.advice.prior and self.advice.active == i,
+                            self.advice.prior and self.advice.active == channel,
                         )
                     )
                 else:
@@ -772,18 +837,40 @@ class Room(DataUpdateCoordinator):
             active = d["active_idx"]
             relevant = ids({**c, "sources": [c["sources"][active]]})
             inactive = ids(c) - relevant
-        if any(
-            x.get("issue") == "old"
-            for x in [
-                *(row for eid, row in self.details.items() if eid not in inactive),
-                *(d["reference_details"][eid] for eid in d.get("reference_used", [])),
-            ]
+        d.setdefault("active_source_id", None)
+        if (
+            (c.get("windows") and d.get("opened") is None)
+            or (c.get("co2") and c["co2"] in d["issues"] and c["profile"] in PROFILES)
+            or any(
+                x.get("issue") == "old"
+                for x in [
+                    *(row for eid, row in self.details.items() if eid not in inactive),
+                    *(
+                        d["reference_details"][eid]
+                        for eid in d.get("reference_used", [])
+                    ),
+                ]
+            )
         ):
             d["confirmation_blocked"] = True
             self.advice.confirmed = self.advice.candidate = None
+            self.advice.prior = False
             d["stable"] = False if d["status"] != "error" else None
             if d.get("confirmed") in ("air", "short", "extract"):
                 d["confirmed"] = None
+        d.pop("decision_channel", None)
+        d["decision_valid"] = bool(
+            d["active_source_id"]
+            and d["status"] != "error"
+            and not d.get("confirmation_blocked")
+        )
+        d["air_confirmed"] = bool(
+            d["decision_valid"]
+            and d.get("stable")
+            and d.get("confirmed") == d["status"] == "air"
+            and self.advice.candidate == "air"
+            and ts - self.advice.pending >= c["positive"] * 60
+        )
         self.observe_airing(d, ts)
         if d.get("close"):
             d["short_only"] = False
@@ -824,6 +911,24 @@ class Room(DataUpdateCoordinator):
             c.get("fan"),
             c.get("dryer"),
         ]
+        place, device_states = device_context(self.hass, c)
+        if c.get("location_value") or c.get("fan_activity") or c.get("dryer_activity"):
+            binding.extend(
+                [
+                    place,
+                    *(
+                        c.get(k)
+                        for k in (
+                            "location",
+                            "location_value",
+                            "fan_activity",
+                            "dryer_activity",
+                            "fan_watts",
+                            "dryer_watts",
+                        )
+                    ),
+                ]
+            )
         stamps = [meta.get(k, {}).get("reported", 0) for k in room]
         windows = sorted(
             k
@@ -856,22 +961,15 @@ class Room(DataUpdateCoordinator):
         else:
             devices = set(c.get("influences", []))
             unresolved = set(c.get("appliances", []))
-            for key in ("fan", "dryer"):
-                if c.get(key):
-                    devices.add(c[key])
-                    unresolved.discard(key)
-            if len(unresolved) > len(
-                set(c.get("influences", [])) - {c.get("fan"), c.get("dryer")}
-            ):
-                block = "untracked"
-            for key in devices:
-                state = self.hass.states.get(key)
-                if (
-                    state is None
-                    or state.state != "off"
-                    or state.attributes.get("restored")
-                ):
+            for key, state in device_states.items():
+                devices.difference_update((c.get(key), c.get(key + "_activity")))
+                unresolved.discard(key)
+                if state not in (False, "away"):
                     block = "device"
+            if len(unresolved) > len(devices):
+                block = "untracked"
+            if any(signal(self.hass, key) is not False for key in devices):
+                block = "device"
         store = self.advice.stats.setdefault("airing", {})
         d["learning"] = self.observer.update(
             store, c, d, ts, binding, windows, stamps, block
@@ -891,11 +989,13 @@ class Room(DataUpdateCoordinator):
     @callback
     def refresh_room(self, *_):
         now = dt_util.now()
+        latch_before = self.advice.stats.get("humidity_demand")
         prev = self.advice.stats.get("count")
         d = self.calculate(now)
         self.async_set_updated_data(d)
         if (
             (self.cfg["profile"] == "vent" and now.timestamp() - self.saved >= 60)
+            or latch_before != self.advice.stats.get("humidity_demand")
             or self.observer.dirty
             or prev != self.advice.stats.get("count")
             or now.timestamp() - self.saved >= 900
@@ -965,7 +1065,7 @@ class BaseReading(CoordinatorEntity):
         if index is not None and room.cfg["profile"] != "compare" and not index:
             self._attr_entity_registry_enabled_default = False
 
-    def value(self):
+    def reading_value(self):
         data = self.coordinator.data
         if self.index is not None and self.index != 0:
             if len(data["sources"]) <= self.index:
@@ -1010,7 +1110,7 @@ class Reading(BaseReading, SensorEntity):
             ):
                 return "outdated"
             return "limited" if d["fault"] else "ok"
-        return self.value()
+        return self.reading_value()
 
     @property
     def extra_state_attributes(self):
@@ -1136,7 +1236,7 @@ class Extra(Reading):
 
     @property
     def native_value(self):
-        value = self.value()
+        value = self.reading_value()
         if value is not None and EXTRAS[self.key] == "timestamp":
             return dt_util.utc_from_timestamp(value)
         return value
@@ -1155,7 +1255,7 @@ class ReferenceSensor(Extra):
 
     @property
     def native_value(self):
-        return self.value()
+        return self.reading_value()
 
     @property
     def extra_state_attributes(self):

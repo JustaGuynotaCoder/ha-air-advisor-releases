@@ -272,6 +272,8 @@ class ReferenceForms:
                     self.hass.config_entries.async_update_entry(
                         self.config_entry, title=c["room"]
                     )
+                if getattr(self, "managing", False):
+                    return await self.create_room(c)
                 return self.async_create_entry(title=c["room"], data=c)
             if act.startswith("first"):
                 c["members"].insert(0, c["members"].pop(int(act[5:])))

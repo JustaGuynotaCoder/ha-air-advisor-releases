@@ -2,6 +2,14 @@
 
 [English](../CHANGELOG.md)
 
+## [0.8.1](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.8.1) (02.01.2027) · Vorabversion
+
+- Raumbezogene Menüs mit Rückweg. Geräte und externe Automationen haben getrennte Eingabemasken.
+- Mobile Entfeuchter werden am jeweiligen Standort berücksichtigt. Betrieb kann über ein Binärsignal oder die Leistungsaufnahme erkannt werden.
+- Optionaler, gespeicherter Entfeuchtungsbedarf pro Raum. Zwei deaktivierte Zahlenentitäten erlauben die Anpassung lokaler Schwellen.
+- [Aktive Zuluft und Bestätigung für Automationen](Entities-and-use-cases.de.md). Unbekannte oder wiederhergestellte Kontakte gelten nicht als geschlossen.
+- Alte Bezeichnungen und Dialogüberschriften korrigiert. Der gewählte Raum steht in der Beschreibung. Geräte werden weiterhin ausschließlich in Home Assistant gesteuert.
+
 ## [0.8.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.8.0) (02.01.2027) · Vorabversion
 
 - Zeitspanne und Abkühlung aus vergleichbaren Fensteröffnungen. Fortschritt und ausgeschlossene Beobachtungen in den Details.

@@ -82,6 +82,9 @@ RANGES = {
     },
 }
 EXT = {
+    "start_sensor": None,
+    "dryer_activity": None,
+    "fan_activity": None,
     "fan": "switch",
     "automation": "automation",
     "wait_reason": "sensor",

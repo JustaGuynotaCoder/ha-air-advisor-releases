@@ -1,4 +1,4 @@
-/* Stoßlüften 0.8.0 • no external scripts or services */
+/* Stoßlüften 0.8.1 • no external scripts or services */
 const tag = "lueften-card";
 const passive = (a) => ["monitor", "vent"].includes(a.profile);
 const ventText = {
@@ -2438,20 +2438,64 @@ class Advisor extends HTMLElement {
       fan: "Lüfter|Fan",
       automation: "Automatik|Automation",
       dryer: "Entfeuchter|Dehumidifier",
-      wait_reason: "Wartegrund|Waiting for",
+      wait_reason: "Wartegrund der Steuerung|Controller wait reason",
       locked: "Sperre|Lock",
       location: "Standort|Location",
-      need: "Bedarf|Demand",
-      priority_until: "Vorrang bis|Priority until",
+      need: "Entfeuchtungsbedarf|Dehumidification demand",
+      priority_until: "Lüftungsvorrang bis|Ventilation priority until",
+      priority_timer: "Lüftungsvorrang|Ventilation priority",
+      priority_paused: "Pausiert · Restzeit|Paused · remaining",
     };
     if (Object.keys(a.external || {}).length) {
-      const ext = section("ext", "Gerätestatus|Devices");
-      for (const [k, v] of Object.entries(a.external))
+      const ext = section(
+        "ext",
+        "Geräte und Automationen|Devices and automations",
+      );
+      const states = {
+        away: "In anderem Raum|In another room",
+        unknown: "Unbekannt|Unknown",
+        on: "An|On",
+        off: "Aus|Off",
+        active: "Aktiv|Active",
+        idle: "Inaktiv|Inactive",
+        paused: "Pausiert|Paused",
+      };
+      for (const [k, v] of Object.entries(a.external)) {
+        let value = String(v);
+        if (k === "automation" && ["on", "off"].includes(v))
+          value = t(v === "on" ? "Aktiviert|Enabled" : "Deaktiviert|Disabled");
+        else if (
+          ![
+            "wait_reason",
+            "location",
+            "priority_until",
+            "priority_paused",
+          ].includes(k) &&
+          Object.hasOwn(states, v)
+        )
+          value = t(states[v]);
+        pair(ext, Object.hasOwn(external, k) ? external[k] : k, value);
+      }
+      if (
+        a.dehumidification_demand !== undefined &&
+        Number.isFinite(a.need_start) &&
+        Number.isFinite(a.need_stop)
+      ) {
         pair(
           ext,
-          external[k] || k,
-          v === "on" ? t("An|On") : v === "off" ? t("Aus|Off") : v,
+          "Start / Stopp|Start / stop",
+          n(a.need_start) + " / " + n(a.need_stop) + " %",
         );
+        if (a.demand_fallback)
+          ext.append(
+            el(
+              "small",
+              t(
+                "Externe Schwellen prüfen. Beide Raumwerte gelten.|Check external thresholds. Both room values apply.",
+              ),
+            ),
+          );
+      }
     }
     const reports = { ...a.details, ...a.reference_details };
     let facts;
