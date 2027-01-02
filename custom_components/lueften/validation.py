@@ -32,6 +32,14 @@ DOMAINS = {
     "signal": ["timer", "binary_sensor", "switch", "input_boolean", "sensor"],
     "vent_fan": ["fan", "switch", "binary_sensor"],
     "vent_door": ["binary_sensor"],
+    "influences": [
+        "switch",
+        "binary_sensor",
+        "humidifier",
+        "fan",
+        "input_boolean",
+        "climate",
+    ],
     "windows": ["binary_sensor"],
     "route": ["binary_sensor", "input_boolean", "switch"],
     "fan": ["switch", "fan", "binary_sensor"],
@@ -61,7 +69,16 @@ ROOM = (
     COMMON
     | SENSORS
     | set(LISTS)
-    | {"area_id", "alternate", "fire_mode", "ignore", "hidden_rooms", "hysteresis"}
+    | {
+        "infer",
+        "appliances",
+        "area_id",
+        "alternate",
+        "fire_mode",
+        "ignore",
+        "hidden_rooms",
+        "hysteresis",
+    }
 )
 REFERENCE = COMMON | {"rid", "method", "humidity_method", "members"}
 
@@ -164,7 +181,8 @@ def check(hass, obj):
             for t, h in (("vent_t", "vent_h"), ("out_t", "out_h")):
                 require((t in c) == (h in c) and (t not in c or c[t] != c[h]))
         require(c.keys() <= keys)
-        for k in ("vent_learn", "vent_default", "hysteresis"):
+        require(set(array(c.get("appliances", []), 3)) <= {"dryer", "fan", "ac"})
+        for k in ("infer", "vent_learn", "vent_default", "hysteresis"):
             if k in c:
                 require(type(c[k]) is bool)
         if c["profile"] in ("monitor", "vent"):

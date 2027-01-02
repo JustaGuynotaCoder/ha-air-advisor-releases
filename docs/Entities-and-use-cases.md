@@ -2,7 +2,7 @@
 
 [Deutsch](Entities-and-use-cases.de.md) · [Setup guide](Getting-started.md) · [Overview](../README.md)
 
-Version 0.7.0. New entity IDs use `lueften_` after the domain. Check the actual IDs in Home Assistant.
+Version 0.8.0. New entity IDs use `lueften_` after the domain. Check the actual IDs in Home Assistant.
 
 Most rooms need only a handful of these entities. The rest are there because sometimes a simple recommendation isn't enough. You might be running a fan through a Home Assistant automation, for example, or the air coming into a room might come from different places.
 
@@ -186,3 +186,7 @@ If the bathroom fan has its own controller, you probably don't want to build ano
 Knowing when to open a window isn't much good if you forget to close it. Use **Window open** and **Close window** for a reminder when the room has cooled too far, airing has lasted too long or drying has stalled. The observed opening time/duration help here. After a restart Stoßlüften might not know when the window was actually opened. Don't treat an unknown contact as a closed one, or create a second reminder for the same event.
 
 These are examples, not mandatory settings for your home. See the [setup guide](Getting-started.md) and [detailed German guide](Anleitung-und-Entwicklung.md) for the available settings. Make sure the readings and behaviour match your own installation before replacing existing controls.
+
+## Critical surface temperature (80% RH)
+
+Optional temperature sensor per room. The card still displays the result when the entity is disabled. [Interpretation](Learning.md)

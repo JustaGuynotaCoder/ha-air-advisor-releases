@@ -9,7 +9,7 @@ from homeassistant.helpers import config_validation as cv
 
 DOMAIN = "lueften"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-CARD = "/lueften/lueften.js?v=0.7.0"
+CARD = "/lueften/lueften.js?v=0.8.0"
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 

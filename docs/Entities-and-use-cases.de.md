@@ -2,7 +2,7 @@
 
 [English](Entities-and-use-cases.md) · [Anleitung](Anleitung-und-Entwicklung.md) · [Übersicht](README.de.md)
 
-Stand 0.7.0. Neue Entitäts-IDs beginnen nach dem Punkt mit `lueften_`. Prüfe die tatsächlichen IDs in Home Assistant.
+Stand 0.8.0. Neue Entitäts-IDs beginnen nach dem Punkt mit `lueften_`. Prüfe die tatsächlichen IDs in Home Assistant.
 
 Für die meisten Räume braucht man nur einen Bruchteil der Entitäten. Die übrigen sind für Fälle da, in denen eine reine Lüftungsempfehlung nicht ausreicht. Etwa wenn ein Lüfter über eine Automation angesteuert werden soll oder sich ändert, von wo die Zuluft kommt.
 
@@ -186,3 +186,7 @@ Wenn der Badlüfter bereits eine eigene Regelung hat, will man nicht unbedingt e
 Eine Einschaltmeldung bei günstigem Feuchtegefälle hilft wenig, wenn danach vergessen wird, das Fenster zu schließen. Mit **Fenster offen** und **Fenster schließen** lässt sich eine Erinnerung bauen, etwa wenn es zu kalt wird, die Öffnung zu lange dauert oder das Lüften nichts mehr bringt. Die beobachtete Öffnungszeit bzw. -dauer hilft dabei. Nach Neustart kennt Stoßlüften nicht zwingend den tatsächlichen Öffnungszeitpunkt; unbekannte Kontaktzustände niemals als sicher geschlossen auswerten. Vorhandene Meldungen nicht doppelt einrichten.
 
 Alle genannten Werte und Räume sind Beispiele, keine Vorschriften für deine Anlage. Welche Schwellen einstellbar sind und wie die Einrichtung läuft, steht in der [ausführlichen Anleitung](Anleitung-und-Entwicklung.md). Prüfe die Messwerte und das Verhalten deiner Automationen, bevor du vorhandene Steuerungen ersetzt.
+
+## Kritische Oberflächentemperatur (80 % rF)
+
+Optionaler Temperatursensor pro Raum. Die Karte berechnet den Wert auch bei deaktivierter Entität. [Bedeutung](Lernen.md)

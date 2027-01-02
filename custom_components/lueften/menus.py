@@ -59,6 +59,29 @@ def knob(k):
     )
 
 
+def airing_form(flow, c, step):
+    schema = entity("windows", c)
+    schema[vol.Optional("infer", default=c.get("infer", False))] = bool
+    schema[vol.Optional("appliances", default=list(c.get("appliances", [])))] = options(
+        [
+            ("fan", flow.tr("Mechanische Lüftung", "Mechanical ventilation")),
+            ("dryer", flow.tr("Luftentfeuchter", "Dehumidifier")),
+            ("ac", flow.tr("Klimaanlage", "Air conditioning")),
+        ],
+        True,
+    )
+    schema.update(entity("influences", c))
+    schema.update(entity("co2", c))
+    return flow.form(step, schema)
+
+
+def airing_data(values):
+    data = dict(values)
+    if data.get("windows"):
+        data.pop("infer", None)
+    return {k: v for k, v in data.items() if v}
+
+
 class Restore:
     async def async_step_restore(self, user_input=None):
         if self.hass.data.get("lueften.restoring") or self.hass.data.get(
@@ -286,13 +309,17 @@ class Settings:
     async def async_step_local(self, user_input=None):
         self.global_mode = False
         opts = ["quality", "external_value"]
+        from .learning import PROFILES
+
+        if self.raw["profile"] in PROFILES:
+            opts.append("reset_airing")
         if self.overrides():
             opts.insert(0, "defaults")
         if self.raw["profile"] not in ("monitor", "vent"):
             opts += ["delay"]
             if any(src.get("second_t") for src in self.raw["sources"]):
                 opts.append("spread")
-            if self.raw.get("windows"):
+            if self.raw.get("windows") or self.raw.get("infer"):
                 opts += ["closing"]
             if self.raw.get("hysteresis") and self.raw["profile"] == "compare":
                 opts += ["bands"]
@@ -353,7 +380,7 @@ class Settings:
             groups.append("spread")
         if profile not in ("monitor", "vent", "reference"):
             groups += ["comfort", "delay"]
-            if self.raw.get("windows"):
+            if self.raw.get("windows") or self.raw.get("infer"):
                 groups.append("closing")
             if self.raw.get("fire_mode") == "auto":
                 groups.append("hearth")
@@ -551,7 +578,41 @@ class Settings:
             opts.insert(1, "summer")
         return self.async_show_menu(step_id="connect", menu_options=opts)
 
+    async def async_step_reset_airing(self, user_input=None):
+        if user_input is None:
+            return self.form(
+                "reset_airing", {vol.Required("confirm", default=False): bool}
+            )
+        if not user_input["confirm"]:
+            return self.async_abort(reason="cancel")
+        entry = self.config_entry
+        if (
+            entry.state.value != "loaded"
+            or self.raw != dict(entry.options or entry.data)
+            or self.hass.data.get("lueften.restoring")
+        ):
+            return self.async_abort(reason="areas_changed")
+        from .learning import Observer
+
+        room = entry.runtime_data
+        room.advice.stats.pop("airing", None)
+        room.observer = Observer()
+        room.refresh_room()
+        await room.statistics.async_save(room.advice.stats)
+        return self.async_abort(reason="airing_reset")
+
     async def async_step_contacts(self, user_input=None):
+        from .learning import PROFILES
+
+        if self.raw["profile"] in PROFILES:
+            if user_input is None:
+                return airing_form(self, self.raw, "contacts")
+            data = {
+                k: v
+                for k, v in self.raw.items()
+                if k not in ("windows", "infer", "appliances", "influences", "co2")
+            }
+            return self.preview(data | airing_data(user_input))
         return self.connect_form(
             "contacts",
             ("co2",)

@@ -1,4 +1,8 @@
-# Stoßlüften · 0.7.0
+# Stoßlüften · 0.8.0
+
+[Lüftungsdauer, Lernstatus und kritische Oberflächentemperatur](Lernen.md)
+
+**Update von 0.7.0** · HA sichern, nur den Ordner lueften ersetzen, neu starten und das Dashboard neu laden. Räume und Kontakte bleiben erhalten. Für dieses Update ist kein Umzug nötig.
 
 ![Stoßlüften icon](../custom_components/lueften/brand/icon.png)
 
@@ -151,7 +155,7 @@ Prüfe die Messqualität und Zuluftquellen in jedem Raum. Individuelle Grenzwert
 2. Home Assistant neu starten. Einstellungen → Geräte & Dienste → Integration hinzufügen → Stoßlüften.
 3. Die gewünschten Räume markieren. Stoßlüften legt nach der Bestätigung pro Raum einen eigenen Eintrag an. Weitere Räume später über „Eintrag hinzufügen“ ergänzen.
 4. Lade Browser bzw. App vollständig neu, sobald der erste Raum eingerichtet ist. Im Dashboard: Karte hinzufügen → Stoßlüften. Standardmäßig erscheinen alle Räume, im Karteneditor kannst du auch einen einzelnen Raum auswählen. Tippen öffnet die Details. Schließen kannst du sie mit ×, Escape oder einem Tipp außerhalb. Die gewählte Sortierung im Menü gilt bis zum Neuladen.
-5. Stoßlüften lädt die Karte selbst. Du brauchst dafür weder HACS noch Browser Mod, Mushroom, Thermal Comfort oder einen externen Dienst. Fehlt die Karte nach dem Neuladen, prüfe zuerst im angemeldeten Browser /lueften/lueften.js?v=0.7.0. Lege keine zweite Ressource an.
+5. Stoßlüften lädt die Karte selbst. Du brauchst dafür weder HACS noch Browser Mod, Mushroom, Thermal Comfort oder einen externen Dienst. Fehlt die Karte nach dem Neuladen, prüfe zuerst im angemeldeten Browser /lueften/lueften.js?v=0.8.0. Lege keine zweite Ressource an.
 
 ## Außenreferenz
 
@@ -266,7 +270,7 @@ Wenn eine Steuerung zeitkritisch ist, prüfe, ob du strengere Vorgaben brauchst.
 - Die Feuchtespitzenerkennung reagiert ab einem Anstieg um 1 g/m³ in etwa zehn Minuten, wenn das Feuchtegefälle ausreicht. Mit 0 schaltest du sie ab. Nach einem Neustart braucht Stoßlüften dafür erst wieder Messwerte.
 - Ein optionaler CO₂-Sensor ergänzt die Empfehlung ab 1.200 ppm. Bei einem Konflikt mit der normalen Feuchtebewertung kann Stoßlüften kurzes Lüften vorschlagen. Ein aktives Kaminsignal hat Vorrang vor dieser Zusatzregel. Fällt CO₂ aus, bleibt die normale Klimabewertung möglich.
 - Die zusätzliche Kühlung ist ab Werk aus und unabhängig vom Monat. Vorgaben sind 24 °C Start, 21 °C Ziel, mindestens 2 °C kühlere Zuluft und maximal 65 % rechnerische Zuluftfeuchte bei Raumtemperatur. Die Priorität regelt den Umgang mit feuchterer Luft. Die bisherige Sommerregel der Speisekammer bleibt separat bestehen.
-- Unter **Fenster und CO₂** ordnest du die tatsächlichen Fenster des Raums zu. Das erste Öffnen startet die Beobachtung, das letzte Schließen beendet sie. Ein unbekannter Kontakt gilt nicht als geschlossen. Stoßlüften kann zum Schließen raten, etwa an der Temperaturuntergrenze, nach 3 °C Abkühlung, nach 20 Minuten oder wenn die Luft seit fünf Minuten nicht mehr nennenswert trockener wird. Kühlung und CO₂ können feuchtebedingte Schließhinweise zurückstellen.
+- Unter **Lüftung erkennen und CO₂** ordnest du die tatsächlichen Fenster des Raums zu. Das erste Öffnen startet die Beobachtung, das letzte Schließen beendet sie. Ein unbekannter Kontakt gilt nicht als geschlossen. Stoßlüften kann zum Schließen raten, etwa an der Temperaturuntergrenze, nach 3 °C Abkühlung, nach 20 Minuten oder wenn die Luft seit fünf Minuten nicht mehr nennenswert trockener wird. Kühlung und CO₂ können feuchtebedingte Schließhinweise zurückstellen.
 - Unter **Fenster und Lüftungserfolg** kannst du die Hinweise und die Aufzeichnung anpassen. Stoßlüften zählt nur Vorgänge, die es vollständig beobachten konnte. Ist das Fenster beim Start bereits geöffnet oder fallen Messungen aus, zählt der Vorgang nicht als vollständig. Die Nachmessung erfolgt standardmäßig nach 30 Minuten, sofern niemand erneut öffnet und es keine Unterbrechung gibt. Für den Anteil günstiger Lüftungszeit zählt nur die Zeit, in der gültige Messwerte beobachtet wurden. Stoßlüften speichert lokal die Summen und den letzten Vorgang.
 
 ### Beispiel mit fiktiven Messstellen in Lagerraum und Vorraum

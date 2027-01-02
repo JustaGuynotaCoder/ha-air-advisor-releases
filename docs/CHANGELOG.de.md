@@ -2,6 +2,13 @@
 
 [English](../CHANGELOG.md)
 
+## [0.8.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.8.0) (02.01.2027) · Vorabversion
+
+- Zeitspanne und Abkühlung aus vergleichbaren Fensteröffnungen. Fortschritt und ausgeschlossene Beobachtungen in den Details.
+- Optionale Hinweise ohne Kontakt, mit Ausschluss aktiver Geräte. Keine Änderung der Automationsfreigaben.
+- Kritische Oberflächentemperatur bei 80 % relativer Feuchte, mit optionaler Entität.
+- [Einrichtung, Hintergründe und Grenzen](Lernen.md). Aktualisierte Integrationsmetadaten.
+
 ## [0.7.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.7.0) (02.01.2027) · Vorabversion
 
 Bisher Air Advisor. Die neue Integration verwendet die Domain `lueften`. Für eine vorhandene Air-Advisor-Installation ist ein separater Umzug nötig. Das Umzugswerkzeug ist nicht enthalten. Home Assistant vollständig sichern und die bisherige Installation bis zur erfolgreichen Migration behalten. Messlogik und Empfehlungen bleiben gleich.

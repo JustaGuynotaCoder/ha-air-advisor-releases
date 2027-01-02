@@ -81,7 +81,8 @@
           "room": "Room name",
           "profile": "Assessment",
           "temperature": "Temperature",
-          "humidity": "Relative humidity"
+          "humidity": "Relative humidity",
+          "setup_airing": "Set up window or reading detection (comfort, drying, summer cooling)"
         }
       },
       "user": {
@@ -210,6 +211,20 @@
           "second_h": "Additional relative humidity",
           "remove": "Continue without a second pair",
           "confirm_site": "Both pairs measure the same location"
+        }
+      },
+      "airing": {
+        "title": "Airing detection and CO₂",
+        "description": "Contacts take priority. Without a contact, falling humidity may suggest airing. Only contacts give a duration. For rooms with airing advice, enable session recording.",
+        "data": {
+          "windows": "Window contacts",
+          "infer": "Estimate airing from readings without contacts",
+          "appliances": "Which devices affect room climate?",
+          "influences": "Device activity",
+          "co2": "CO₂ sensor (ppm)"
+        },
+        "data_description": {
+          "influences": "Select one activity signal per device. Analysis requires all signals to be off. Missing signals suspend analysis."
         }
       }
     },
@@ -371,7 +386,8 @@
           "copy_room": "Copy another room’s settings",
           "defaults": "Use shared defaults",
           "spread": "Compare multiple sensors",
-          "diagnostics": "Diagnostics"
+          "diagnostics": "Diagnostics",
+          "reset_airing": "Reset window learning"
         }
       },
       "shared": {
@@ -467,6 +483,9 @@
           "duration_max": "Duration (min)",
           "flat": "No further drying (min)",
           "after": "Follow-up (min)"
+        },
+        "data_description": {
+          "record": "Records openings and learns from suitable readings. Without contacts only indications are possible."
         }
       },
       "bands": {
@@ -507,7 +526,7 @@
       "connect": {
         "title": "Additional features",
         "menu_options": {
-          "contacts": "Windows and CO₂",
+          "contacts": "Airing detection and CO₂",
           "devices": "Fans and dehumidifiers",
           "routing": "Source switching and hysteresis",
           "fire_mode": "Fireplace",
@@ -540,12 +559,18 @@
         }
       },
       "contacts": {
-        "title": "Windows and CO₂",
+        "title": "Airing detection and CO₂",
+        "description": "{guide}",
         "data": {
-          "windows": "Room windows",
+          "windows": "Window contacts",
+          "infer": "Estimate airing from readings without contacts",
+          "appliances": "Which devices affect room climate?",
+          "influences": "Device activity",
           "co2": "CO₂ sensor (ppm)"
         },
-        "description": "First open to last closed. CO₂ in ppm. Optional."
+        "data_description": {
+          "influences": "Select one activity signal per device. Analysis requires all signals to be off. Missing signals suspend analysis."
+        }
       },
       "routing": {
         "title": "Source switching and hysteresis",
@@ -813,6 +838,13 @@
         "data": {
           "tag": "Display name"
         }
+      },
+      "reset_airing": {
+        "title": "Reset window learning",
+        "description": "Clear only window learning and suspected airings for this room. Recorded window statistics, HA history and settings are kept.",
+        "data": {
+          "confirm": "Clear learning data"
+        }
       }
     },
     "error": {
@@ -857,7 +889,8 @@
       "none_found": "No new suggestions found.",
       "double": "A reference can only occur once per room. Choose one source per room.",
       "done": "Diagnostics complete.",
-      "conflict": "This change would make settings invalid. Check room settings."
+      "conflict": "This change would make settings invalid. Check room settings.",
+      "airing_reset": "Window learning cleared."
     }
   },
   "selector": {
@@ -1049,6 +1082,9 @@
       },
       "station_absolute": {
         "name": "Absolute humidity {tag}"
+      },
+      "surface80": {
+        "name": "Critical surface temperature (80% RH)"
       }
     },
     "binary_sensor": {

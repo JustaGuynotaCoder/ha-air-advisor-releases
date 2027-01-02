@@ -1,4 +1,4 @@
-/* Stoßlüften 0.7.0 • no external scripts or services */
+/* Stoßlüften 0.8.0 • no external scripts or services */
 const tag = "lueften-card";
 const passive = (a) => ["monitor", "vent"].includes(a.profile);
 const ventText = {
@@ -11,6 +11,35 @@ const ventText = {
   slow: "Trocknung wiederholt langsamer|Repeatedly slower drying",
   high: "Anhaltend hohe Feuchtigkeit|Persistently high humidity",
   uncertain: "Messwerte prüfen|Check readings",
+};
+const learningText = {
+  suspended: "Diese Öffnung wird nicht gewertet|This opening is excluded",
+  inferred: "Nur Hinweise · kein Fensterkontakt|Estimates only · no contact",
+  observing: "Fenster geöffnet|Window open",
+  tail: "Warte auf Nachmessung|Waiting for follow-up",
+  combination:
+    "Unterschiedliche Fenster geöffnet|Different window combinations",
+  collect: "Sammle vergleichbare Lüftungen|Collecting comparable openings",
+  ready: "Feuchteverlauf gelernt|Humidity response learned",
+  cooling: "Abkühlung noch unklar|Cooling not yet reliable",
+  other: "Kein reines Trocknungsziel|Advice is not for drying alone",
+  goal: "Kein verlässliches Feuchteziel|No reliable drying target",
+  limit:
+    "Außerhalb der Zeit- oder Temperaturgrenzen|Outside time or temperature limits",
+  vary: "Zu unterschiedliche Verläufe|Responses vary too much",
+  quality: "Messungen fehlen oder sind zu alt|Readings missing or too old",
+  contact: "Fensterzustand unbekannt|Window state unknown",
+  device: "Gerät aktiv oder Status unbekannt|Device active or unavailable",
+  untracked: "Betriebszustand fehlt|Device activity not configured",
+  disturbed: "Wärme- oder Feuchteeinfluss|Heat or moisture disturbance",
+  changed: "Fensterstellung gewechselt|Window combination changed",
+  source: "Zuluft hat sich verändert|Supply changed",
+  partial: "Beginn nicht erfasst|Opening time unknown",
+  length: "Dauer außerhalb von 3–60 min|Duration outside 3–60 min",
+  reports:
+    "Keine frischen Messwerte beim Schließen|No fresh readings around closing",
+  weak: "Änderung nicht eindeutig|Inconclusive change",
+  used: "Berücksichtigt|Used",
 };
 const labels = {
   monitor: "Raumklima|Climate",
@@ -191,7 +220,7 @@ p{font-size:14px;margin:8px 0}
 .summary .dot{margin-left:5px;width:18px;height:18px}
 .summary small{margin-top:3px}
 .note{line-height:1.45;margin:12px 0 0}
-.pair{font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:4px 10px}
+.pair span{min-width:0;overflow-wrap:anywhere}.pair{font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:4px 10px}
 @container(max-width:570px){.panels{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}}
 @media(max-width:470px){dialog{padding:0 12px 12px}.row{padding:12px}}
 
@@ -495,8 +524,7 @@ class Advisor extends HTMLElement {
       .filter((id) => !c.exclude?.includes(id))
       .map((id) => {
         const s = h.states[id];
-        return s?.attributes.lueften &&
-          labels[s.attributes.status || s.state]
+        return s?.attributes.lueften && labels[s.attributes.status || s.state]
           ? {
               ...safeReadings(s.attributes),
               id,
@@ -716,7 +744,7 @@ class Advisor extends HTMLElement {
                 ? t(a.reason)
                 : a.status === "optional" && a.profile === "extract"
                   ? t("Abluft nach Bedarf|Optional extraction")
-                  : t(a.status),
+                  : t(a.status) + this.timing(a),
           ),
         );
       const show = (key) => showReading(c, a, key);
@@ -1696,7 +1724,24 @@ class Advisor extends HTMLElement {
         .querySelector(step > 0 ? ".next" : ".prev")
         ?.focus({ preventScroll: true });
   }
-  since(ts) {
+  timing(a) {
+    const span = a.learning?.range;
+    if (
+      !Array.isArray(span) ||
+      span.length !== 2 ||
+      !span.every(Number.isFinite) ||
+      a.opened ||
+      a.close ||
+      !["short", "air"].includes(a.status)
+    )
+      return "";
+    return (
+      this.txt(" · ca. | · approx. ") +
+      (span[0] === span[1] ? span[0] : span.join("–")) +
+      " min"
+    );
+  }
+  since(ts, prefix = true) {
     if (!ts) return "";
     const now = new Date(),
       date = new Date(ts * 1000),
@@ -1710,7 +1755,7 @@ class Advisor extends HTMLElement {
           ? this.txt("gestern, |yesterday, ")
           : date.toLocaleDateString(lang) + ", ";
     return (
-      this.txt("seit |since ") +
+      (prefix ? this.txt("seit |since ") : "") +
       day +
       date.toLocaleTimeString(lang, {
         hour: "2-digit",
@@ -1775,7 +1820,11 @@ class Advisor extends HTMLElement {
       for (const [id, v] of Object.entries(this.h.states)) {
         const x = v.attributes;
         if (x.lueften_reference === src.ref_id) links.temperature = id;
-        else if (x.lueften_group_id === src.ref_id && !x.lueften_station && x.lueften_metric)
+        else if (
+          x.lueften_group_id === src.ref_id &&
+          !x.lueften_station &&
+          x.lueften_metric
+        )
           links[x.lueften_metric] = id;
       }
     return links;
@@ -1877,6 +1926,7 @@ class Advisor extends HTMLElement {
       ),
       el("small", t(a.close_reason || a.reason)),
     );
+    text.firstChild.append(this.timing(a));
     if (a.display_since && a.status !== "error")
       text.firstChild.append(
         el("small", " · " + this.since(a.display_since), "since"),
@@ -2069,6 +2119,18 @@ class Advisor extends HTMLElement {
       pair(room, "Taupunkt|Dew point", n(a.dew) + " °C");
       this.bind(room.lastChild.lastChild, a.measures?.dew);
     }
+    if (Number.isFinite(a.surface80)) {
+      pair(
+        room,
+        "Kritische Oberflächentemperatur (80 % rF)|Critical surface temperature (80% RH)",
+        n(a.surface80) + " °C",
+      );
+      this.help(
+        room.lastChild.firstChild,
+        "Bei dieser Temperatur läge die Oberflächenfeuchte bei 80 %. Anhaltende Feuchte kann Schimmel begünstigen. Die Wandtemperatur ist unbekannt.|At this temperature surface humidity would reach 80%. Persistent moisture can favour mould. Actual surface temperature is unknown.",
+      );
+      this.bind(room.lastChild.lastChild, a.measures?.surface80);
+    }
     if (a.fire != null) {
       const time = (v) =>
         new Date(v * 1000).toLocaleTimeString(
@@ -2248,7 +2310,58 @@ class Advisor extends HTMLElement {
     if (!passive(a)) {
       const why = section("why", "Warum diese Empfehlung?|Why this advice?");
       pair(why, "Aktuell|Current", t(a.status));
-      pair(why, "Grund|Reason", t(a.reason));
+      const reasons = {
+        small:
+          "Die Zuluft trocknet den Raum zu wenig.|Supply air would remove too little moisture.",
+        cold: "Der Raum könnte zu stark auskühlen.|The room could cool too much.",
+        warm: "Die Zuluft würde den Raum erwärmen.|Supply air would warm the room.",
+        skew: "Die Messungen liegen zeitlich zu weit auseinander.|Readings were taken too far apart.",
+        fire: "Der Kamin heizt den Raum.|The fireplace is heating the room.",
+        hold: "Die Stoppschwelle ist noch nicht erreicht.|The stop threshold has not been reached.",
+        cold_air:
+          "Die Zuluft ist sehr kalt. Kurz lüften begrenzt die Abkühlung.|Brief airing limits cooling in very cold supply air.",
+        strong:
+          "Die Zuluft wäre bei Raumtemperatur sehr trocken.|Supply air would be very dry at room temperature.",
+      };
+      pair(
+        why,
+        "Grund|Reason",
+        t(Object.hasOwn(reasons, a.reason) ? reasons[a.reason] : a.reason),
+      );
+      if (this.timing(a)) {
+        pair(
+          why,
+          "Feuchteziel bei Ausgangstemperatur|Humidity target at starting temperature",
+          n(a.target_humidity) + " %",
+        );
+        const loss = a.learning.loss;
+        if (
+          Array.isArray(loss) &&
+          loss.length === 2 &&
+          loss.every(Number.isFinite)
+        )
+          pair(
+            why,
+            "Erwartete Abkühlung|Expected cooling",
+            [...new Set(loss.map((v) => n(v)))].join("–") + " °C",
+          );
+        if (Array.isArray(a.learning.pattern))
+          pair(
+            why,
+            "Für diese Fenster|For these windows",
+            a.learning.pattern
+              .map((id) => this.h.states[id]?.attributes?.friendly_name || id)
+              .join(", "),
+          );
+        why.append(
+          el(
+            "small",
+            t(
+              "Schließhinweise haben Vorrang. Wind und Öffnungsweite können die Dauer verändern.|Follow close advice first. Wind and opening width affect timing.",
+            ),
+          ),
+        );
+      }
       if (a.difference != null)
         pair(
           why,
@@ -2508,6 +2621,60 @@ class Advisor extends HTMLElement {
               " min",
           ),
         );
+    }
+    if (a.learning?.state) {
+      const x = a.learning,
+        st = group("Lüftung erkennen|Airing detection");
+      const msg = (k) =>
+        t(Object.hasOwn(learningText, k) ? learningText[k] : "—");
+      pair(st, "Status|Status", msg(x.state));
+      if (x.suspected_count != null) {
+        pair(
+          st,
+          "Vermutete Lüftungen|Possible airings",
+          String(x.suspected_count),
+        );
+        if (x.suspected)
+          pair(
+            st,
+            "Zuletzt vermutet|Last suspected",
+            this.since(x.suspected, false),
+          );
+      } else {
+        if (x.total != null)
+          pair(st, "Nutzbare Lüftungen|Usable openings", String(x.total));
+        if (x.h != null) {
+          pair(
+            st,
+            "Feuchte · vergleichbar|Humidity · comparable",
+            x.h < 5 ? x.h + t(" von 5| of 5") : String(x.h),
+          );
+          pair(
+            st,
+            "Abkühlung · vergleichbar|Cooling · comparable",
+            x.t < 5 ? x.t + t(" von 5| of 5") : String(x.t),
+          );
+        }
+        if (x.last?.at) {
+          pair(
+            st,
+            "Zuletzt ausgewertet|Last evaluated",
+            this.since(x.last.at, false),
+          );
+          pair(
+            st,
+            "Ergebnis|Result",
+            x.last.reason === "used"
+              ? [
+                  x.last.h ? t("Feuchte|Humidity") : "",
+                  x.last.t ? t("Abkühlung|Cooling") : "",
+                ]
+                  .filter(Boolean)
+                  .join(" + ")
+              : msg(x.last.reason),
+          );
+        }
+      }
     }
     if (a.stats?.count || a.share != null) {
       const st = group("Lüftungsstatistik|Ventilation statistics");

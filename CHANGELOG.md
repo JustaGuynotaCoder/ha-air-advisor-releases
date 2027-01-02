@@ -2,6 +2,13 @@
 
 [Deutsch](docs/CHANGELOG.de.md)
 
+## [0.8.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.8.0) (2027-01-02) · Preview
+
+- Estimated duration and cooling from comparable window openings. Details show learning progress and exclusions.
+- Optional indications without contacts and filters for active appliances. Existing automation permissions are unchanged.
+- Calculated surface temperature at 80% RH, with an optional sensor.
+- [Setup, assumptions and limits](docs/Learning.md). Updated integration metadata.
+
 ## [0.7.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.7.0) (2027-01-02) · Preview
 
 Formerly Air Advisor. The new integration uses the `lueften` domain. Existing Air Advisor installations require a separate migration; this is not an in-place update. The migration tool is not included. Back up Home Assistant and keep the old installation until migration is verified. Measurements and advice follow the same rules.

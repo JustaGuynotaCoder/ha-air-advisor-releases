@@ -1,14 +1,18 @@
 # Stoßlüften: setup and usage
 
+[How timing, learning and the 80% surface temperature work](Learning.md)
+
+**Updating from 0.7.0** · Back up HA and replace only the lueften directory. Restart and reload the dashboard. Existing rooms and contacts are kept. No migration tool is needed for this update.
+
 [Detailed German guide](Anleitung-und-Entwicklung.md) · [Project overview](../README.md) · [Entities and use cases](Entities-and-use-cases.md)
 
-## Installing 0.7.0
+## Installing 0.8.0
 
 This is a test release, licensed under GPL-3.0-only. It was tested in isolated Home Assistant Core 2026.2.3 instances. Back up your HA setup first.
 
 Upgrading from Air Advisor 0.6.x requires a separate migration because the domain and entity IDs change. The migration tool is not included in this release. Do not update an existing HACS installation in place; keep the old integration until you have a verified migration plan. For a fresh install, use the ZIP directly.
 
-- **HACS / Marketplace:** For a fresh install, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom integration repository. Choose version 0.7.0 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
+- **HACS / Marketplace:** For a fresh install, add `https://github.com/JustaGuynotaCoder/ha-lueften-releases` as a custom integration repository. Choose version 0.8.0 (enable pre-releases in the version picker if necessary), install it and restart HA. Check that the right version is installed. It isn't in the official catalog.
 - **Manually:** Download the installation ZIP from the release page, extract it and copy the entire `custom_components/lueften` directory to `/config/custom_components/`. Restart HA.
 
 ## Setting up rooms

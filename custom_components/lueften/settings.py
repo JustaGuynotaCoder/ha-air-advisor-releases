@@ -94,7 +94,7 @@ EXT = {
     "co2": "sensor",
 }
 VENT = ("vent_fan", "vent_power", "vent_door", "vent_t", "vent_h", "out_t", "out_h")
-LISTS = ("windows", "route")
+LISTS = ("windows", "route", "influences")
 
 
 def inherited(c):

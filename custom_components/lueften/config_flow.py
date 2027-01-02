@@ -13,7 +13,8 @@ from .admin import Diagnosis, General
 from .discovery import outdoor
 from .display import reading as display_reading
 from .engine import DEFAULTS, FIRE, LIMITS
-from .menus import Restore, Settings
+from .learning import PROFILES
+from .menus import Restore, Settings, airing_data, airing_form
 from .onboarding import Onboarding
 from .settings import BASE, central, effective, inherited
 
@@ -106,6 +107,23 @@ class Forms(ReferenceForms):
                     ),
                 }[self.cfg["profile"]]
             )
+        if step == "contacts":
+            p = self.raw["profile"]
+            if p in PROFILES:
+                info["guide"] = self.tr(
+                    "Kontakte haben Vorrang. Nur mit Kontakt lässt sich die Dauer lernen. Aktiviere dafür „Lüftungserfolg erfassen“.",
+                    "Contacts take priority. Learning duration requires a contact and session recording.",
+                )
+            elif p in ("monitor", "vent"):
+                info["guide"] = self.tr(
+                    "Optional für die Anzeige im Raum.",
+                    "Optional for display in this room.",
+                )
+            else:
+                info["guide"] = self.tr(
+                    "Optionale Messwerte und Fensterkontakte. Für diese Methode wird keine Dauer geschätzt.",
+                    "Optional readings and window contacts. This method has no duration estimate.",
+                )
         if step in ("pick", "source", "use_ref"):
             info["role"] = (
                 self.tr("Hauptzuluft", "Main supply")
@@ -148,6 +166,7 @@ class Forms(ReferenceForms):
                     data["absolute"] = self.old["absolute"]
                 if self.editing and self.old["profile"] == data["profile"]:
                     return self.preview({**self.raw, **data})
+                setup = data.pop("setup_airing", False)
                 self.cfg = dict(data, sources=[])
                 if self.old.get("area_id"):
                     self.cfg["area_id"] = self.old["area_id"]
@@ -162,6 +181,8 @@ class Forms(ReferenceForms):
                         }
                     )
                     return self.finish()
+                if setup and self.cfg["profile"] in PROFILES:
+                    return await self.async_step_airing()
                 return await self.async_step_pick()
         o = self.old
         return self.form(
@@ -171,6 +192,11 @@ class Forms(ReferenceForms):
                 field("profile", o, "living"): choice(DEFAULTS, "profile"),
                 field("temperature", o): SENSOR,
                 field("humidity", o): SENSOR,
+                **(
+                    {vol.Optional("setup_airing", default=False): bool}
+                    if not self.editing
+                    else {}
+                ),
             },
             error,
         )
@@ -581,6 +607,12 @@ class Forms(ReferenceForms):
             return self.finish()
         return self.form("external", {field("signal", self.old): SIGNAL})
 
+    async def async_step_airing(self, user_input=None):
+        if user_input is None:
+            return airing_form(self, {}, "airing")
+        self.cfg.update(airing_data(user_input))
+        return await self.async_step_pick()
+
     def finish(self):
         if self.hass.data.get("lueften.restoring") or self.hass.data.get(
             "lueften.saving_defaults"
@@ -600,6 +632,9 @@ class Forms(ReferenceForms):
                     else:
                         inherit.discard(key)
             self.cfg["inherit"] = sorted(inherit)
+            if self.cfg["profile"] not in PROFILES:
+                for k in ("appliances", "influences", "infer"):
+                    self.cfg.pop(k, None)
             if self.cfg["profile"] != "vent":
                 from .settings import VENT
 

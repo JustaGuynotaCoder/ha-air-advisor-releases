@@ -8,6 +8,15 @@ from .engine import decide
 POS = ("air", "short", "extract")
 
 
+def surface80(t, r):
+    """Temperature at 80% surface RH under constant vapour pressure."""
+    if not (-40 <= t <= 60 and 0 < r <= 100):
+        return None
+    g = log(r / 80) + 17.62 * t / (243.12 + t)
+    result = 243.12 * g / (17.62 - g)
+    return result if -45 <= result <= 60 else None
+
+
 def dew(t, r):
     g = log(r / 100) + 17.62 * t / (243.12 + t)
     return round(243.12 * g / (17.62 - g), 2)

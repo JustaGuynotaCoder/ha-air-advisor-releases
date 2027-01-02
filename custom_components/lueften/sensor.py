@@ -26,8 +26,9 @@ from homeassistant.helpers.update_coordinator import (
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
-from .advisor import Advice, dew
+from .advisor import Advice, dew, surface80
 from .engine import Fire, air, combine, fire_options, number
+from .learning import PROFILES, Observer
 from .settings import EXT, effective, ids
 
 _LOGGER = logging.getLogger(__name__)
@@ -63,6 +64,7 @@ class Room(DataUpdateCoordinator):
         self.statistics = Store(hass, 1, f"{DOMAIN}.stats.{entry.entry_id}")
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.fire = Fire()
+        self.observer = Observer()
 
     def read(self, entity):
         state = self.hass.states.get(entity)
@@ -419,6 +421,7 @@ class Room(DataUpdateCoordinator):
             "relative": c["humidity"],
             "absolute": c.get("absolute") or reading("absolute"),
             "dew": reading("dew"),
+            "surface80": reading("surface80"),
             "co2": c.get("co2"),
         }
         rooms = ar.async_get(self.hass)
@@ -510,6 +513,7 @@ class Room(DataUpdateCoordinator):
                 relative=round(r, 2),
                 absolute=round(a, 3),
                 dew=dew(t, r),
+                surface80=surface80(t, r),
                 high=r >= c["rh_max"],
                 low=r < c["rh_min"],
                 hot=t >= c["t_max"],
@@ -780,9 +784,98 @@ class Room(DataUpdateCoordinator):
             d["stable"] = False if d["status"] != "error" else None
             if d.get("confirmed") in ("air", "short", "extract"):
                 d["confirmed"] = None
+        self.observe_airing(d, ts)
         if d.get("close"):
             d["short_only"] = False
         return d
+
+    def observe_airing(self, d, ts):
+        c = self.cfg
+        if (
+            self.testing
+            or c["profile"] not in PROFILES
+            or not c["record"]
+            or not (c.get("windows") or c.get("infer"))
+        ):
+            return
+        if not c.get("sources"):
+            return
+        spec = c["sources"][d.get("active_idx", 0)]
+        room = [c["temperature"], c["humidity"]]
+        if c.get("absolute"):
+            room.append(c["absolute"])
+        sources = [
+            spec[k]
+            for k in ("temperature", "humidity", "absolute", "second_t", "second_h")
+            if spec.get(k)
+        ]
+        sources.extend(d.get("reference_used", []))
+        meta = {**self.details, **d.get("reference_details", {})}
+        binding = [
+            *room,
+            c["profile"],
+            d.get("active_idx", 0),
+            spec.get("ref"),
+            spec.get("uid"),
+            *sorted(sources),
+            sorted(c.get("windows", [])),
+            sorted(c.get("influences", [])),
+            sorted(c.get("appliances", [])),
+            c.get("fan"),
+            c.get("dryer"),
+        ]
+        stamps = [meta.get(k, {}).get("reported", 0) for k in room]
+        windows = sorted(
+            k
+            for k in c.get("windows", [])
+            if (st := self.hass.states.get(k)) and st.state == "on"
+        )
+        block = None
+        if (
+            d.get("status") == "error"
+            or not sources
+            or d.get("reference_gap")
+            or d.get("partial")
+            or d.get("reference_quality", "ok") != "ok"
+            or d.get("confirmation_blocked")
+            or any(
+                meta.get(k, {}).get("issue")
+                or meta.get(k, {}).get("skew")
+                or ts - meta.get(k, {}).get("reported", 0) > 1800
+                for k in room + sources
+            )
+        ):
+            block = "quality"
+        elif any(
+            st is None or st.attributes.get("restored")
+            for st in (self.hass.states.get(k) for k in c.get("windows", []))
+        ):
+            block = "contact"
+        elif d.get("fire") or d.get("spike_now"):
+            block = "disturbed"
+        else:
+            devices = set(c.get("influences", []))
+            unresolved = set(c.get("appliances", []))
+            for key in ("fan", "dryer"):
+                if c.get(key):
+                    devices.add(c[key])
+                    unresolved.discard(key)
+            if len(unresolved) > len(
+                set(c.get("influences", [])) - {c.get("fan"), c.get("dryer")}
+            ):
+                block = "untracked"
+            for key in devices:
+                state = self.hass.states.get(key)
+                if (
+                    state is None
+                    or state.state != "off"
+                    or state.attributes.get("restored")
+                ):
+                    block = "device"
+        store = self.advice.stats.setdefault("airing", {})
+        d["learning"] = self.observer.update(
+            store, c, d, ts, binding, windows, stamps, block
+        )
 
     def preview(self, c):
         from copy import copy, deepcopy
@@ -803,9 +896,11 @@ class Room(DataUpdateCoordinator):
         self.async_set_updated_data(d)
         if (
             (self.cfg["profile"] == "vent" and now.timestamp() - self.saved >= 60)
+            or self.observer.dirty
             or prev != self.advice.stats.get("count")
             or now.timestamp() - self.saved >= 900
         ):
+            self.observer.dirty = False
             self.saved = now.timestamp()
             self.statistics.async_delay_save(lambda: self.advice.stats, 2)
 
@@ -971,7 +1066,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             + [status, Reading(room, entry, "absolute", "g/m³")]
             + [
                 Extra(room, entry, k, EXTRAS[k])
-                for k in ("dew", "temp_rate", "rh_rate", "ah_rate")
+                for k in ("dew", "surface80", "temp_rate", "rh_rate", "ah_rate")
             ]
         )
         return
@@ -1007,6 +1102,7 @@ EXTRAS = {
     "name": None,
     "best": None,
     "dew": "°C",
+    "surface80": "°C",
     "source_dew": "°C",
     "temp_rate": "°C/h",
     "rh_rate": "%/h",
@@ -1025,6 +1121,8 @@ class Extra(Reading):
     def __init__(self, room, entry, key, unit):
         super().__init__(room, entry, key, unit)
         self._attr_entity_registry_enabled_default = False
+        if key == "surface80":
+            self._attr_device_class = SensorDeviceClass.TEMPERATURE
         if not unit or unit == "timestamp":
             self._attr_native_unit_of_measurement = None
             self._attr_state_class = None

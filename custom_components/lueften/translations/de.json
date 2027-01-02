@@ -81,7 +81,8 @@
           "room": "Raumname",
           "profile": "Bewertungsmethode",
           "temperature": "Temperatur",
-          "humidity": "Relative Feuchte"
+          "humidity": "Relative Feuchte",
+          "setup_airing": "Fenster oder Messwerterkennung einrichten (Wohnklima, Trocknung, Sommerkühlung)"
         }
       },
       "user": {
@@ -210,6 +211,20 @@
           "second_h": "Zusätzliche relative Luftfeuchtigkeit",
           "remove": "Ohne zweites Messpaar fortfahren",
           "confirm_site": "Beide Messpaare messen am selben Ort"
+        }
+      },
+      "airing": {
+        "title": "Lüftung erkennen und CO₂",
+        "description": "Fensterkontakte haben Vorrang. Ohne Kontakt kann ein Feuchteabfall auf Lüften hinweisen. Nur Kontakte liefern eine Dauer. Für Räume mit Lüftungsempfehlung muss „Lüftungserfolg erfassen“ aktiv sein.",
+        "data": {
+          "windows": "Fensterkontakte",
+          "infer": "Ohne Kontakte Lüftung aus Messwerten vermuten",
+          "appliances": "Welche Geräte beeinflussen das Raumklima?",
+          "influences": "Betriebszustände der Geräte",
+          "co2": "CO₂-Sensor (ppm)"
+        },
+        "data_description": {
+          "influences": "Für jedes Gerät einen Status wählen. Nur wenn alle aus sind, wertet SL den Verlauf aus. Bei fehlendem Status bleibt die Auswertung gesperrt."
         }
       }
     },
@@ -371,7 +386,8 @@
           "copy_room": "Einstellungen eines Raums kopieren",
           "defaults": "Allgemeine Vorgaben übernehmen",
           "spread": "Mehrere Sensoren vergleichen",
-          "diagnostics": "Diagnose"
+          "diagnostics": "Diagnose",
+          "reset_airing": "Lerndaten zur Fensterlüftung löschen"
         }
       },
       "shared": {
@@ -467,6 +483,9 @@
           "duration_max": "Maximale Dauer (min)",
           "flat": "Wartezeit ohne weitere Trocknung (min)",
           "after": "Nachmessung nach (min)"
+        },
+        "data_description": {
+          "record": "Erfasst Fensteröffnungen und lernt aus geeigneten Messungen. Ohne Kontakt sind nur Hinweise möglich."
         }
       },
       "bands": {
@@ -507,7 +526,7 @@
       "connect": {
         "title": "Zusatzfunktionen",
         "menu_options": {
-          "contacts": "Fenster und CO₂",
+          "contacts": "Lüftung erkennen und CO₂",
           "devices": "Lüfter und Entfeuchter",
           "routing": "Zuluft wechseln und Hysterese",
           "fire_mode": "Kamin",
@@ -540,12 +559,18 @@
         }
       },
       "contacts": {
-        "title": "Fenster und CO₂",
+        "title": "Lüftung erkennen und CO₂",
+        "description": "{guide}",
         "data": {
-          "windows": "Fenster dieses Raums",
+          "windows": "Fensterkontakte",
+          "infer": "Ohne Kontakte Lüftung aus Messwerten vermuten",
+          "appliances": "Welche Geräte beeinflussen das Raumklima?",
+          "influences": "Betriebszustände der Geräte",
           "co2": "CO₂-Sensor (ppm)"
         },
-        "description": "Stoßlüften zählt die Zeit vom Öffnen des ersten bis zum Schließen des letzten Fensters. Ein CO₂-Sensor ist optional."
+        "data_description": {
+          "influences": "Für jedes Gerät einen Status wählen. Nur wenn alle aus sind, wertet SL den Verlauf aus. Bei fehlendem Status bleibt die Auswertung gesperrt."
+        }
       },
       "routing": {
         "title": "Zuluft wechseln und Hysterese",
@@ -813,6 +838,13 @@
         "data": {
           "tag": "Anzeigename"
         }
+      },
+      "reset_airing": {
+        "title": "Lerndaten zur Fensterlüftung löschen",
+        "description": "Löscht nur die Lerndaten und vermuteten Lüftungen dieses Raums. Bestätigte Lüftungsstatistik, HA-Verlauf und Einstellungen bleiben erhalten.",
+        "data": {
+          "confirm": "Lerndaten löschen"
+        }
       }
     },
     "error": {
@@ -857,7 +889,8 @@
       "none_found": "Keine neuen Vorschläge gefunden.",
       "double": "Eine Referenz kann je Raum nur einmal vorkommen. Wähle je Raum nur eine zu ersetzende Quelle.",
       "done": "Diagnose beendet.",
-      "conflict": "Die Änderung würde ungültige Einstellungen erzeugen. Prüfe die Raumvorgaben."
+      "conflict": "Die Änderung würde ungültige Einstellungen erzeugen. Prüfe die Raumvorgaben.",
+      "airing_reset": "Lerndaten zur Fensterlüftung gelöscht."
     }
   },
   "selector": {
@@ -1049,6 +1082,9 @@
       },
       "station_absolute": {
         "name": "Absolute Luftfeuchtigkeit {tag}"
+      },
+      "surface80": {
+        "name": "Kritische Oberflächentemperatur (80 % rF)"
       }
     },
     "binary_sensor": {
