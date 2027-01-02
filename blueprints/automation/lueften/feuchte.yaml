@@ -1,5 +1,5 @@
 blueprint:
-  name: Air Advisor · Hohe Luftfeuchtigkeit
+  name: Stoßlüften · Hohe Luftfeuchtigkeit
   description: >-
     Aktiviere am gewünschten Raum zuerst den Binärsensor „Feuchte hoch“.
     Die Meldung erscheint in Home Assistant. Weitere Benachrichtigungen sind optional.
@@ -11,7 +11,7 @@ blueprint:
         entity:
           filter:
             - domain: binary_sensor
-              integration: air_advisor
+              integration: lueften
     room:
       name: Raumname
       selector:
@@ -35,9 +35,9 @@ blueprint:
       selector:
         action: {}
 variables:
-  aa_room: !input room
-  aa_local: !input local
-  aa_message: "Die obere Feuchtegrenze ist erreicht."
+  lueften_room: !input room
+  lueften_local: !input local
+  lueften_message: "Die obere Feuchtegrenze ist erreicht."
 triggers:
   - trigger: state
     entity_id: !input indicator
@@ -47,12 +47,12 @@ triggers:
 actions:
   - if:
       - condition: template
-        value_template: "{{ aa_local }}"
+        value_template: "{{ lueften_local }}"
     then:
       - action: persistent_notification.create
         data:
-          title: "Air Advisor · {{ aa_room }}"
-          message: "{{ aa_message }}"
-          notification_id: "aa_{{ trigger.entity_id }}"
+          title: "Stoßlüften · {{ lueften_room }}"
+          message: "{{ lueften_message }}"
+          notification_id: "lueften_{{ trigger.entity_id }}"
   - sequence: !input extra
 mode: single

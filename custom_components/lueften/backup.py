@@ -15,7 +15,7 @@ from .settings import BASE, central, effective, valid
 
 
 def folder(hass):
-    return Path(hass.config.path("air_advisor_backups"))
+    return Path(hass.config.path("lueften_backups"))
 
 
 LIMIT = 5_000_000
@@ -39,7 +39,7 @@ def save(path, data):
         raise ValueError
     with directory(path, True) as fd:
         token = uuid4().hex
-        name = datetime.now().strftime("AA_%Y%m%d_%H%M%S_%f_") + token + ".json"
+        name = datetime.now().strftime("LUEFTEN_%Y%m%d_%H%M%S_%f_") + token + ".json"
         tmp = "." + token
         handle = os.open(
             tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd
@@ -59,7 +59,7 @@ def save(path, data):
 
 def allowed(name):
     return isinstance(name, str) and re.fullmatch(
-        r"AA_[a-zA-Z0-9_-]{1,240}\.json", name
+        r"LUEFTEN_[a-zA-Z0-9_-]{1,240}\.json", name
     )
 
 
@@ -102,7 +102,7 @@ def read(path, name):
 
 def export(hass):
     return {
-        "format": "air_advisor/1",
+        "format": "lueften/1",
         "defaults": hass.data[DOMAIN]["defaults"],
         "rooms": [dict(e.options or e.data) for e in entries(hass)],
     }
@@ -196,18 +196,18 @@ def _validate(hass, obj):
 
 
 async def set_defaults(hass, d, skip=None):
-    hass.data["air_advisor.saving_defaults"] = True
+    hass.data["lueften.saving_defaults"] = True
     try:
         await _set_defaults(hass, d, skip)
     finally:
-        hass.data.pop("air_advisor.saving_defaults", None)
+        hass.data.pop("lueften.saving_defaults", None)
 
 
 async def _set_defaults(hass, d, skip=None):
     if DOMAIN not in hass.data:
         from homeassistant.helpers.storage import Store
 
-        store = Store(hass, 1, "air_advisor.defaults")
+        store = Store(hass, 1, "lueften.defaults")
         hass.data[DOMAIN] = {"store": store, "defaults": await store.async_load() or {}}
     sub = hass.data[DOMAIN]
     await sub["store"].async_save(d)

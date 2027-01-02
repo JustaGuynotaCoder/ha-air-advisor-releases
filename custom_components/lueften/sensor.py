@@ -385,7 +385,7 @@ class Room(DataUpdateCoordinator):
         c = self.cfg
         ts = now.timestamp()
         d = {
-            "air_advisor": True,
+            "lueften": True,
             "room": c["room"],
             "profile": c["profile"],
             "area_id": c.get("area_id"),
@@ -443,7 +443,7 @@ class Room(DataUpdateCoordinator):
                 if loc and (assigned := rooms.async_get_area(loc)):
                     labels.update(assigned.labels)
         catalog = lr.async_get(self.hass)
-        d["aa_labels"] = {
+        d["lueften_labels"] = {
             k: lab.name for k in sorted(labels) if (lab := catalog.async_get_label(k))
         }
         self.clock = ts
@@ -845,6 +845,14 @@ class BaseReading(CoordinatorEntity):
 
     def __init__(self, room, entry, key, index=None):
         super().__init__(room)
+        from homeassistant.components.binary_sensor import BinarySensorEntity
+        from homeassistant.util import slugify
+
+        domain = "binary_sensor" if isinstance(self, BinarySensorEntity) else "sensor"
+        suffix = f"_{index}" if index else ""
+        self.entity_id = (
+            f"{domain}.lueften_{slugify(room.cfg['room'])[:140]}_{key}{suffix}"
+        )
         self.key = key
         self.index = index
         self._attr_unique_id = f"{entry.entry_id}_{key}"
@@ -852,7 +860,7 @@ class BaseReading(CoordinatorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=room.cfg["room"],
-            manufacturer="Air Advisor",
+            manufacturer="Stoßlüften",
         )
         if index:
             spec = room.cfg["sources"][index]
@@ -1055,11 +1063,11 @@ class ReferenceSensor(Extra):
     def extra_state_attributes(self):
         if self.key != "temperature":
             return (
-                {"aa_group_id": self.coordinator.rid, "aa_metric": self.key}
+                {"lueften_group_id": self.coordinator.rid, "lueften_metric": self.key}
                 if self.key in ("relative", "absolute", "dew")
                 else None
             )
-        return {**self.coordinator.data, "aa_reference": self.coordinator.rid}
+        return {**self.coordinator.data, "lueften_reference": self.coordinator.rid}
 
 
 class StationHumidity(Reading):
@@ -1067,6 +1075,7 @@ class StationHumidity(Reading):
         from .reference import tag
 
         super().__init__(room, entry, "station_absolute", "g/m³")
+        self.entity_id += f"_{i + 1}"
         self.slot = i
         self._attr_translation_placeholders = {"tag": tag(room.cfg["members"], i)}
         self._attr_unique_id += "_" + m["temperature"]
@@ -1078,6 +1087,8 @@ class StationHumidity(Reading):
     @property
     def extra_state_attributes(self):
         return {
-            "aa_group_id": self.coordinator.rid,
-            "aa_station": self.coordinator.cfg["members"][self.slot]["temperature"],
+            "lueften_group_id": self.coordinator.rid,
+            "lueften_station": self.coordinator.cfg["members"][self.slot][
+                "temperature"
+            ],
         }

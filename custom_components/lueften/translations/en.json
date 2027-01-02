@@ -1,5 +1,5 @@
 {
-  "title": "Air Advisor",
+  "title": "Stoßlüften",
   "config": {
     "step": {
       "source": {
@@ -15,7 +15,7 @@
           "same_site": "Use additional sensors at the same location"
         },
         "data_description": {
-          "same_site": "AA averages two pairs. Leave off for a separate comparison.",
+          "same_site": "Stoßlüften averages two pairs. Leave off for a separate comparison.",
           "more": "Each source is evaluated separately. Leave on to keep the next existing source."
         }
       },
@@ -122,7 +122,7 @@
           "same_site": "Use additional sensors at the same location"
         },
         "data_description": {
-          "same_site": "AA averages two pairs. Leave off for a separate comparison."
+          "same_site": "Stoßlüften averages two pairs. Leave off for a separate comparison."
         }
       },
       "adjust": {
@@ -147,7 +147,7 @@
       },
       "restore": {
         "title": "Restore",
-        "description": "Select a file from /config/air_advisor_backups. Review before importing.",
+        "description": "Select a file from /config/lueften_backups. Review before importing.",
         "data": {
           "file": "File"
         }
@@ -161,7 +161,7 @@
       },
       "reference": {
         "title": "Set up outdoor reference",
-        "description": "AA derives relative humidity from reference temperature and absolute humidity. Temperature-only sensors affect temperature only.\n\n**Automatic** requires a unique majority within tolerance. Two conflicting readings yield no value.  \n**Mean** uses all valid readings equally.  \n**Median** takes the middle value or the mean of the middle two.  \n**Weighted** counts weight 2 twice as much as 1.  \n**Primary** takes the first valid reading in list order.",
+        "description": "Stoßlüften derives relative humidity from reference temperature and absolute humidity. Temperature-only sensors affect temperature only.\n\n**Automatic** requires a unique majority within tolerance. Two conflicting readings yield no value.  \n**Mean** uses all valid readings equally.  \n**Median** takes the middle value or the mean of the middle two.  \n**Weighted** counts weight 2 twice as much as 1.  \n**Primary** takes the first valid reading in list order.",
         "data": {
           "room": "Reference name",
           "method": "Temperature calculation",
@@ -227,7 +227,7 @@
       "same_source": "Use different temperature sensors for room and supply.",
       "conflict": "Check order, whole minutes and conflicts with existing settings. Select one device per function except windows.",
       "route": "Add a second source under room settings first.",
-      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities. Labels are limited to 32 characters.",
+      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and Stoßlüften entities. Labels are limited to 32 characters.",
       "different_site": "Indoor and outdoor readings detected. Only average if both pairs measure the same location."
     },
     "abort": {
@@ -235,7 +235,7 @@
       "areas_changed": "Entries changed. Please reopen.",
       "partial": "Some rooms could not be added. Check existing entries and scan again.",
       "already_configured": "Area already configured.",
-      "no_backup": "No AA_*.json in /config/air_advisor_backups.",
+      "no_backup": "No LUEFTEN_*.json in /config/lueften_backups.",
       "restore_failed": "Import stopped. Previous settings restored.",
       "rollback_failed": "Restore incomplete. Check your entries and the latest backup.",
       "limit_reached": "Too many rooms, sources or stations.",
@@ -243,7 +243,7 @@
       "cancel": "Nothing changed.",
       "applied": "Shared settings saved.",
       "restored": "Backup restored.",
-      "saved": "Saved to /config/air_advisor_backups/{file}",
+      "saved": "Saved to /config/lueften_backups/{file}",
       "write_error": "Could not save backup.",
       "no_copy": "No other room with the same assessment method.",
       "routing": "Disconnect routing before renaming or deleting the alternative source."
@@ -264,7 +264,7 @@
           "same_site": "Use additional sensors at the same location"
         },
         "data_description": {
-          "same_site": "AA averages two pairs. Leave off for a separate comparison.",
+          "same_site": "Stoßlüften averages two pairs. Leave off for a separate comparison.",
           "more": "Each source is evaluated separately. Leave on to keep the next existing source."
         }
       },
@@ -429,7 +429,7 @@
       },
       "delay": {
         "title": "Automation delays",
-        "description": "**{scope}**\n\nAdvice must remain unchanged for this long before AA confirms it for automations. The dashboard updates immediately. Set 0 for no delay.",
+        "description": "**{scope}**\n\nAdvice must remain unchanged for this long before Stoßlüften confirms it for automations. The dashboard updates immediately. Set 0 for no delay.",
         "data": {
           "positive": "Ventilation recommended (min)",
           "neutral": "Optional ventilation (min)",
@@ -452,9 +452,9 @@
           "strict": "Skip calculation if the gap is too large"
         },
         "data_description": {
-          "strong": "AA warns and withholds automation approval. Advice remains visible.",
+          "strong": "Stoßlüften warns and withholds automation approval. Advice remains visible.",
           "learn": "Delay the first notice for sensors that report less frequently.",
-          "strict": "When disabled, AA only shows a notice."
+          "strict": "When disabled, Stoßlüften only shows a notice."
         }
       },
       "closing": {
@@ -573,7 +573,7 @@
       },
       "reference": {
         "title": "Set up outdoor reference",
-        "description": "AA derives relative humidity from reference temperature and absolute humidity. Temperature-only sensors affect temperature only.\n\n**Automatic** requires a unique majority within tolerance. Two conflicting readings yield no value.  \n**Mean** uses all valid readings equally.  \n**Median** takes the middle value or the mean of the middle two.  \n**Weighted** counts weight 2 twice as much as 1.  \n**Primary** takes the first valid reading in list order.",
+        "description": "Stoßlüften derives relative humidity from reference temperature and absolute humidity. Temperature-only sensors affect temperature only.\n\n**Automatic** requires a unique majority within tolerance. Two conflicting readings yield no value.  \n**Mean** uses all valid readings equally.  \n**Median** takes the middle value or the mean of the middle two.  \n**Weighted** counts weight 2 twice as much as 1.  \n**Primary** takes the first valid reading in list order.",
         "data": {
           "room": "Reference name",
           "method": "Temperature calculation",
@@ -616,7 +616,7 @@
       },
       "restore": {
         "title": "Restore",
-        "description": "Select a file from /config/air_advisor_backups. Review before importing.",
+        "description": "Select a file from /config/lueften_backups. Review before importing.",
         "data": {
           "file": "File"
         }
@@ -646,7 +646,7 @@
           "same_site": "Use additional sensors at the same location"
         },
         "data_description": {
-          "same_site": "AA averages two pairs. Leave off for a separate comparison."
+          "same_site": "Stoßlüften averages two pairs. Leave off for a separate comparison."
         }
       },
       "adjust": {
@@ -714,7 +714,7 @@
           "slots": "Replace selected sources"
         },
         "data_description": {
-          "all_outdoor": "Air Advisor identifies direct outdoor sources by name. Already linked references are retained.",
+          "all_outdoor": "Stoßlüften identifies direct outdoor sources by name. Already linked references are retained.",
           "slots": "Select at most one source per room. Source order is preserved."
         }
       },
@@ -769,7 +769,7 @@
       },
       "trends": {
         "title": "Trend arrows",
-        "description": "**{scope}**\n\nArrows turn up or down at these thresholds. AA converts the last ten minutes to hourly rates.",
+        "description": "**{scope}**\n\nArrows turn up or down at these thresholds. Stoßlüften converts the last ten minutes to hourly rates.",
         "data": {
           "trend_t": "Temperature (°C/h)",
           "trend_r": "Relative humidity (percentage points/h)",
@@ -788,7 +788,7 @@
       },
       "ventilation": {
         "title": "Monitor automatic ventilation",
-        "description": "AA tracks how fast humidity drops after a rise. All sensors here are optional. Supply air enters the room. Outdoor readings help match similar days. AA never switches devices.",
+        "description": "Stoßlüften tracks how fast humidity drops after a rise. All sensors here are optional. Supply air enters the room. Outdoor readings help match similar days. Stoßlüften never switches devices.",
         "data": {
           "vent_learn": "Compare similar events",
           "vent_fan": "Fan state",
@@ -829,7 +829,7 @@
       "same_source": "Use different temperature sensors for room and supply.",
       "conflict": "Check order, whole minutes and conflicts with existing settings. Select one device per function except windows.",
       "route": "Add a second source under room settings first.",
-      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and AA entities. Labels are limited to 32 characters.",
+      "bad_member": "Use at least one temperature and only one humidity per station. Avoid duplicates and Stoßlüften entities. Labels are limited to 32 characters.",
       "duration": "Choose between one minute and 24 hours. Leave seconds at zero.",
       "timing": "The first notice must precede the warning.",
       "different_site": "Indoor and outdoor readings detected. Only average if both pairs measure the same location.",
@@ -841,7 +841,7 @@
       "areas_changed": "Entries changed. Please reopen.",
       "partial": "Some rooms could not be added. Check existing entries and scan again.",
       "already_configured": "Area already configured.",
-      "no_backup": "No AA_*.json in /config/air_advisor_backups.",
+      "no_backup": "No LUEFTEN_*.json in /config/lueften_backups.",
       "restore_failed": "Import stopped. Previous settings restored.",
       "rollback_failed": "Restore incomplete. Check your entries and the latest backup.",
       "limit_reached": "Too many rooms, sources or stations.",
@@ -849,7 +849,7 @@
       "cancel": "Nothing changed.",
       "applied": "Shared settings saved.",
       "restored": "Backup restored.",
-      "saved": "Saved to /config/air_advisor_backups/{file}",
+      "saved": "Saved to /config/lueften_backups/{file}",
       "write_error": "Could not save backup.",
       "no_copy": "No other room with the same assessment method.",
       "routing": "Disconnect routing before modifying the alternate source.",

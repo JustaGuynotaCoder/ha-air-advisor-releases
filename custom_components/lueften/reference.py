@@ -20,7 +20,7 @@ from .quality import inspect, notes
 from .settings import effective, ids
 
 METHODS = ["auto", "mean", "median", "weighted", "primary"]
-SIGNAL = "air_advisor_reference_"
+SIGNAL = "lueften_reference_"
 
 
 def catalog(hass):
@@ -238,7 +238,9 @@ def calculate(hass, c, now, record=True):
         "group_gap": round(span, 1) if span > c["skew"] else None,
         "group_blocked": conflict,
         "group": c["room"],
-        "aa_preferred": hass.data.get(DOMAIN, {}).get("defaults", {}).get("_preferred")
+        "lueften_preferred": hass.data.get(DOMAIN, {})
+        .get("defaults", {})
+        .get("_preferred")
         == c["rid"],
         "temperature": round(t, 3) if t is not None else None,
         "absolute": round(a, 4) if a is not None else None,

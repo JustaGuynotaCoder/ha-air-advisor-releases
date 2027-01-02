@@ -13,7 +13,7 @@ class Cadence:
     """Sparse daily histograms. Do not count restarts or long outages as intervals."""
 
     def __init__(self, hass):
-        self.store = Store(hass, 1, "air_advisor.cadence")
+        self.store = Store(hass, 1, "lueften.cadence")
         self.days = {}
         self.last = {}
         self.saved = 0

@@ -37,8 +37,8 @@ def snapshot(hass):
 async def restore(flow):
     hass = flow.hass
     if (
-        hass.data.get("air_advisor.restoring")
-        or hass.data.get("air_advisor.saving_defaults")
+        hass.data.get("lueften.restoring")
+        or hass.data.get("lueften.saving_defaults")
         or snapshot(hass) != flow.snapshot
     ):
         return "areas_changed"
@@ -55,7 +55,7 @@ async def restore(flow):
         backup.validate(hass, flow.payload)
     except ValueError:
         return "bad_backup"
-    hass.data["air_advisor.restoring"] = True
+    hass.data["lueften.restoring"] = True
     try:
         if old:
             try:
@@ -68,13 +68,13 @@ async def restore(flow):
             return "areas_changed"
         return await apply(hass, flow, updates, shared, defaults)
     finally:
-        hass.data.pop("air_advisor.restoring", None)
+        hass.data.pop("lueften.restoring", None)
 
 
 async def apply(hass, flow, updates, shared, defaults):
     manager = hass.config_entries
     state = hass.data.get(DOMAIN, {})
-    store = state.get("store") or Store(hass, 1, "air_advisor.defaults")
+    store = state.get("store") or Store(hass, 1, "lueften.defaults")
     affected = [e for e in entries(hass) if e.entry_id in updates or defaults != shared]
     affected.sort(key=lambda e: (e.options or e.data)["profile"] != "reference")
     if any(e.state.value not in ("loaded", "not_loaded") for e in affected):

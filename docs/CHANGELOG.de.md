@@ -2,7 +2,11 @@
 
 [English](../CHANGELOG.md)
 
-## [0.6.4](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.4) (01.01.2027)
+## [0.7.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.7.0) (02.01.2027) · Vorabversion
+
+Bisher Air Advisor. Die neue Integration verwendet die Domain `lueften`. Für eine vorhandene Air-Advisor-Installation ist ein separater Umzug nötig. Das Umzugswerkzeug ist nicht enthalten. Home Assistant vollständig sichern und die bisherige Installation bis zur erfolgreichen Migration behalten. Messlogik und Empfehlungen bleiben gleich.
+
+## [0.6.4](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.6.4) (01.01.2027)
 
 Änderungen gegenüber 0.6.0:
 
@@ -14,7 +18,7 @@
 
 Entitäts-IDs und Raumeinstellungen bleiben erhalten. Prüfe nach dem Update, ob deine Automationen weiterhin wie vorgesehen arbeiten. HA vor dem Update sichern.
 
-## [0.6.0](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.0) (31.12.2026)
+## [0.6.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.6.0) (31.12.2026)
 
 Erste öffentliche Testversion.
 
@@ -25,14 +29,13 @@ Erste öffentliche Testversion.
 - Lüftungsempfehlung anhand der Luft, die tatsächlich in den Raum nachströmt. Andere Quellen lassen sich getrennt vergleichen. Fenster- und Türkontakte können einen Wechsel der verwendeten Quelle auslösen.
 - Einstellbare Temperatur- und Feuchtegrenzen pro Raum, wahlweise Hysterese, Bestätigungszeiten und Prüfung auf veraltete oder fehlende Messwerte.
 - Optionale Kaminerkennung und Statistik zu Fensteröffnungen.
-- Überwachung von Lüftern mit eigener Regelung: AA erfasst, wie lange es dauert, bis die Raumfeuchte wieder sinkt, und kann vergleichbare Feuchteanstiege gegenüberstellen.
+- Überwachung von Lüftern mit eigener Regelung: Stoßlüften erfasst, wie lange es dauert, bis die Raumfeuchte wieder sinkt, und kann vergleichbare Feuchteanstiege gegenüberstellen.
 - Dashboard mit Raum- und Außenwerten, den Tageshöchst- und Tiefstwerten von Temperatur und Luftfeuchtigkeit sowie einzelnen Messstellen.
 - Oberfläche, Dokumentation und optionale Benachrichtigungsvorlagen auf Englisch und Deutsch.
 
-Getestet in isolierten Installationen mit Home Assistant Core 2026.2.3. Es handelt sich um eine Vorabversion. AA schaltet selbst keine Geräte. Bestehende Geräte- und Schutzsteuerungen erst ersetzen, wenn die neue Lösung geprüft ist.
+Getestet in isolierten Installationen mit Home Assistant Core 2026.2.3. Es handelt sich um eine Vorabversion. Stoßlüften schaltet selbst keine Geräte. Bestehende Geräte- und Schutzsteuerungen erst ersetzen, wenn die neue Lösung geprüft ist.
 
 ### Nach Veröffentlichung ergänzte Dokumentation
 
 - Erklärung der einzelnen Entitäten, ihres Zwecks und Beispiele für weniger alltägliche Raumkonstellationen auf Englisch und Deutsch.
 - Sprachlich überarbeitete Anleitungen in beiden Sprachen.
-

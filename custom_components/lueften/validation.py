@@ -98,7 +98,7 @@ def sensor(hass, key, eid):
     if state is None:
         return
     attrs = state.attributes
-    require(not attrs.get("air_advisor"))
+    require(not attrs.get("lueften"))
     kind = ALIASES.get(key, key)
     if kind in TYPES and state.state not in ("unknown", "unavailable"):
         cls, units = TYPES[kind]
@@ -129,7 +129,7 @@ def check(hass, obj):
     require(
         isinstance(obj, dict)
         and obj.keys() == {"format", "defaults", "rooms"}
-        and obj["format"] == "air_advisor/1"
+        and obj["format"] == "lueften/1"
     )
     require(isinstance(obj["defaults"], dict))
     for key, cfg in obj["defaults"].items():

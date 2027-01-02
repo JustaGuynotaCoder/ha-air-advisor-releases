@@ -4,8 +4,8 @@ import unittest
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
-from custom_components.air_advisor.reference import calculate
-from custom_components.air_advisor.settings import BASE
+from custom_components.lueften.reference import calculate
+from custom_components.lueften.settings import BASE
 
 
 class ReferenceTests(unittest.TestCase):

@@ -23,5 +23,4 @@ secrets.yaml
 *.pdf
 *diagnostics*.json
 *diagnose*.json
-
-air_advisor_backups/
+lueften_backups/

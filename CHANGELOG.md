@@ -2,7 +2,11 @@
 
 [Deutsch](docs/CHANGELOG.de.md)
 
-## [0.6.4](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.4) (2027-01-01)
+## [0.7.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.7.0) (2027-01-02) · Preview
+
+Formerly Air Advisor. The new integration uses the `lueften` domain. Existing Air Advisor installations require a separate migration; this is not an in-place update. The migration tool is not included. Back up Home Assistant and keep the old installation until migration is verified. Measurements and advice follow the same rules.
+
+## [0.6.4](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.6.4) (2027-01-01)
 
 Changes since 0.6.0:
 
@@ -14,7 +18,7 @@ Changes since 0.6.0:
 
 Existing entity IDs and room settings are retained. Check that your own automations still behave as intended after updating. Back up HA before upgrading.
 
-## [0.6.0](https://github.com/JustaGuynotaCoder/ha-air-advisor-releases/releases/tag/v0.6.0) (2026-12-31)
+## [0.6.0](https://github.com/JustaGuynotaCoder/ha-lueften-releases/releases/tag/v0.6.0) (2026-12-31)
 
 First public test release.
 
@@ -25,14 +29,13 @@ First public test release.
 - Ventilation advice based on the actual source of incoming air. Compare other sources separately or use window and door contacts to change the active source.
 - Room-specific humidity and temperature limits, optional hysteresis, confirmation times and checks for old or missing readings.
 - Optional fireplace detection and window-contact statistics.
-- Monitoring of fans with their own controller: AA observes how long the room takes to dry and can compare similar humidity rises.
+- Monitoring of fans with their own controller: Stoßlüften observes how long the room takes to dry and can compare similar humidity rises.
 - Dashboard with room and outdoor readings, daily temperature and humidity highs and lows, and a view of individual measurements.
 - English and German interface, documentation and optional notification blueprints.
 
-Tested in isolated Home Assistant Core 2026.2.3 installations. This is a pre-release. AA does not switch devices; keep existing control and protection rules in place until their replacements have been tested.
+Tested in isolated Home Assistant Core 2026.2.3 installations. This is a pre-release. Stoßlüften does not switch devices; keep existing control and protection rules in place until their replacements have been tested.
 
 ### Documentation added after the release
 
 - A guide to the individual entities, their intended uses and examples of less common room setups, in English and German.
 - Rewritten setup and usage guides in both languages.
-

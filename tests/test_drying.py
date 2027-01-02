@@ -6,7 +6,7 @@ from pathlib import Path
 
 spec = spec_from_file_location(
     "drying",
-    Path(__file__).resolve().parents[1] / "custom_components/air_advisor/drying.py",
+    Path(__file__).resolve().parents[1] / "custom_components/lueften/drying.py",
 )
 drying = module_from_spec(spec)
 spec.loader.exec_module(drying)

@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from custom_components.air_advisor import backup
-from custom_components.air_advisor.validation import MAX_MEMBERS, MAX_ROOMS, MAX_SOURCES
+from custom_components.lueften import backup
+from custom_components.lueften.validation import MAX_MEMBERS, MAX_ROOMS, MAX_SOURCES
 
 
 class BackupTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class BackupTests(unittest.TestCase):
             "sources": [],
         }
         self.payload = {
-            "format": "air_advisor/1",
+            "format": "lueften/1",
             "rooms": [self.ref, self.room],
             "defaults": {},
         }
@@ -63,7 +63,7 @@ class BackupTests(unittest.TestCase):
 
     def test_schema(self):
         for target, k, v in [
-            (self.payload, "format", "air_advisor/2"),
+            (self.payload, "format", "lueften/2"),
             (self.payload, "extra", False),
             (self.payload, "defaults", {"_global": {"learn": "false"}}),
             (self.payload, "rooms", [self.room] * (MAX_ROOMS + 1)),
@@ -102,7 +102,7 @@ class BackupTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             backup.validate(self.hass, self.payload)
         self.hass.states.clear()
-        self.registry.async_get.return_value = SimpleNamespace(platform="air_advisor")
+        self.registry.async_get.return_value = SimpleNamespace(platform="lueften")
         with self.assertRaises(ValueError):
             backup.validate(self.hass, self.payload)
 
@@ -113,10 +113,10 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(root.stat().st_mode & 0o777, 0o700)
             self.assertEqual((root / name).stat().st_mode & 0o777, 0o600)
             self.assertEqual(backup.read(root, name), self.payload)
-            (root / "AA_link.json").symlink_to(root / name)
+            (root / "LUEFTEN_link.json").symlink_to(root / name)
             self.assertEqual(backup.files(root), [name])
             with self.assertRaises(OSError):
-                backup.read(root, "AA_link.json")
+                backup.read(root, "LUEFTEN_link.json")
             with self.assertRaises(ValueError):
                 backup.read(root, "bad.json")
             (root / name).write_text('{"same":0,"same":1}')

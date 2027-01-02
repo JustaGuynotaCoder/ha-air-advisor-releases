@@ -1,4 +1,4 @@
-"""Air Advisor. °C, %, g/m³. Decisions use unrounded inputs."""
+"""Stoßlüften. °C, %, g/m³. Decisions use unrounded inputs."""
 
 from math import exp, isfinite
 from statistics import mean

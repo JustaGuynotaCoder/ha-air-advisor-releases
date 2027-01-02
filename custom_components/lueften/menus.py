@@ -61,8 +61,8 @@ def knob(k):
 
 class Restore:
     async def async_step_restore(self, user_input=None):
-        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
-            "air_advisor.saving_defaults"
+        if self.hass.data.get("lueften.restoring") or self.hass.data.get(
+            "lueften.saving_defaults"
         ):
             return self.async_abort(reason="areas_changed")
         if DOMAIN not in self.hass.data:
@@ -247,7 +247,7 @@ class Settings:
         return await self.async_step_fire()
 
     async def async_step_export(self, user_input=None):
-        if self.hass.data.get("air_advisor.restoring"):
+        if self.hass.data.get("lueften.restoring"):
             return self.async_abort(reason="areas_changed")
         try:
             name = await self.hass.async_add_executor_job(
@@ -738,8 +738,8 @@ class Settings:
         )
 
     async def async_step_confirm(self, user_input=None):
-        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
-            "air_advisor.saving_defaults"
+        if self.hass.data.get("lueften.restoring") or self.hass.data.get(
+            "lueften.saving_defaults"
         ):
             return self.async_abort(reason="areas_changed")
         if not user_input or not user_input["confirm"]:

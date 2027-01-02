@@ -1,5 +1,5 @@
-name: Air Advisor bug report / Fehler melden
-description: Report reproducible problems without private household data.
+name: Bug report / Fehler melden
+description: Report Stoßlüften problems using anonymized examples only.
 body:
   - type: input
     id: version
@@ -24,4 +24,4 @@ body:
     id: logs
     attributes:
       label: Relevant sanitized logs (optional) / Bereinigte Logauszüge
-      description: Remove credentials, tokens, email, IP addresses, household-specific entity names, room assignments and floor plans. Do not upload complete diagnostic or backup files.
+      description: Remove credentials, personal entity names, device identifiers, room assignments and addresses. Never attach full diagnostic files, backups or configuration exports.

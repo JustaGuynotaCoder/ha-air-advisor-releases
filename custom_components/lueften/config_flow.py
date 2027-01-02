@@ -8,7 +8,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector as sel
 
 from . import DOMAIN
-from . import entries as aa_entries
+from . import entries as lueften_entries
 from .admin import Diagnosis, General
 from .discovery import outdoor
 from .display import reading as display_reading
@@ -85,19 +85,19 @@ class Forms(ReferenceForms):
             info["guide"] = self.tr(
                 *{
                     "living": (
-                        "AA berücksichtigt trockene Raumluft, Temperatur und auf Wunsch einen Kamin.",
+                        "Stoßlüften berücksichtigt trockene Raumluft, Temperatur und auf Wunsch einen Kamin.",
                         "Accounts for dry air, temperature and an optional fireplace.",
                     ),
                     "pantry": (
-                        "Für kühle Räume wie beispielsweise eine Speisekammer prüft AA auch, ob die Zuluft den Raum kühlen kann.",
-                        "For cool rooms such as a pantry, AA checks whether incoming air can cool the room.",
+                        "Für kühle Räume wie beispielsweise eine Speisekammer prüft Stoßlüften auch, ob die Zuluft den Raum kühlen kann.",
+                        "For cool rooms such as a pantry, Stoßlüften checks whether incoming air can cool the room.",
                     ),
                     "utility": (
                         "Hier steht der Feuchteabbau im Vordergrund. Wähle die tatsächlich einströmende Luft.",
                         "Drying takes priority. Select the actual incoming air.",
                     ),
                     "compare": (
-                        "AA vergleicht die Messwerte ohne Lüftungsempfehlung. Wähle den Vergleichsort.",
+                        "Stoßlüften vergleicht die Messwerte ohne Lüftungsempfehlung. Wähle den Vergleichsort.",
                         "Compare readings without a ventilation recommendation. Select the other location.",
                     ),
                     "extract": (
@@ -139,7 +139,7 @@ class Forms(ReferenceForms):
                 error = "invalid"
             elif any(
                 (e.options or e.data)["room"].casefold() == data["room"].casefold()
-                for e in aa_entries(self.hass)
+                for e in lueften_entries(self.hass)
                 if not self.editing or e.entry_id != self.config_entry.entry_id
             ):
                 error = "duplicate"
@@ -178,7 +178,7 @@ class Forms(ReferenceForms):
     def others(self):
         return [
             e
-            for e in aa_entries(self.hass)
+            for e in lueften_entries(self.hass)
             if not self.editing or e.entry_id != self.config_entry.entry_id
         ]
 
@@ -410,8 +410,8 @@ class Forms(ReferenceForms):
                     return outdoor(eid) or bool(
                         st
                         and (
-                            st.attributes.get("aa_reference")
-                            or st.attributes.get("aa_group_id")
+                            st.attributes.get("lueften_reference")
+                            or st.attributes.get("lueften_group_id")
                             or outdoor(st.attributes.get("friendly_name"))
                         )
                     )
@@ -582,8 +582,8 @@ class Forms(ReferenceForms):
         return self.form("external", {field("signal", self.old): SIGNAL})
 
     def finish(self):
-        if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
-            "air_advisor.saving_defaults"
+        if self.hass.data.get("lueften.restoring") or self.hass.data.get(
+            "lueften.saving_defaults"
         ):
             return self.async_abort(reason="areas_changed")
         if self.editing:
@@ -661,7 +661,7 @@ class AirFlow(Restore, Onboarding, Forms, config_entries.ConfigFlow, domain=DOMA
     VERSION = 1
 
     async def async_step_system(self, user_input=None):
-        await self.async_set_unique_id("aa_settings")
+        await self.async_set_unique_id("lueften_settings")
         self._abort_if_unique_id_configured()
         title = self.tr("Allgemeine Einstellungen", "General settings")
         return self.async_create_entry(

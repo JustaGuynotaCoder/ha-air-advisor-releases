@@ -1,5 +1,5 @@
-/* Air Advisor 0.6.4 • no external scripts or services */
-const tag = "air-advisor-card";
+/* Stoßlüften 0.7.0 • no external scripts or services */
+const tag = "lueften-card";
 const passive = (a) => ["monitor", "vent"].includes(a.profile);
 const ventText = {
   normal: "Raumklima unauffällig|No humidity event",
@@ -298,10 +298,10 @@ function safeReadings(a) {
 }
 function outdoorOptions(c, h) {
   const groups = Object.entries(h.states).filter(
-    ([, v]) => v.attributes.aa_reference,
+    ([, v]) => v.attributes.lueften_reference,
   );
   const preferred =
-    groups.find(([, v]) => v.attributes.aa_preferred) || groups[0];
+    groups.find(([, v]) => v.attributes.lueften_preferred) || groups[0];
   const automatic =
     !c.entity && !c.entities && !c.label && (!c.view || c.view === "overview");
   let mode = c.outdoor_display;
@@ -318,7 +318,7 @@ function outdoorOptions(c, h) {
   if (c.view === "outdoor" && mode === "off") mode = "both";
   const fixed = c.outdoor && !["auto", "off"].includes(c.outdoor);
   const group = fixed
-    ? groups.find(([, v]) => v.attributes.aa_reference === c.outdoor)
+    ? groups.find(([, v]) => v.attributes.lueften_reference === c.outdoor)
     : preferred;
   const a = group?.[1].attributes;
   const ids = new Map(stationsOf(a).map((m) => [m.temp_id, m]));
@@ -358,7 +358,7 @@ function matchesLabel(h, c, id) {
   const ent = h.entities?.[id],
     device = h.devices?.[ent?.device_id],
     a = h.states[id]?.attributes;
-  if (a?.aa_labels?.[c.label]) return true;
+  if (a?.lueften_labels?.[c.label]) return true;
   return [
     ent,
     device,
@@ -421,7 +421,7 @@ class Advisor extends HTMLElement {
     return { sort: "priority", outdoor_display: "auto" };
   }
   static getConfigElement() {
-    return document.createElement("air-advisor-editor");
+    return document.createElement("lueften-editor");
   }
   constructor() {
     super();
@@ -488,14 +488,14 @@ class Advisor extends HTMLElement {
             ? [c.entity]
             : c.entities ||
               Object.keys(h.states).filter(
-                (k) => h.states[k].attributes.air_advisor,
+                (k) => h.states[k].attributes.lueften,
               );
     const rows = ids
       .filter((id) => matchesLabel(h, c, id))
       .filter((id) => !c.exclude?.includes(id))
       .map((id) => {
         const s = h.states[id];
-        return s?.attributes.air_advisor &&
+        return s?.attributes.lueften &&
           labels[s.attributes.status || s.state]
           ? {
               ...safeReadings(s.attributes),
@@ -520,8 +520,8 @@ class Advisor extends HTMLElement {
       outside &&
         Object.keys(h.states).filter(
           (k) =>
-            h.states[k].attributes.aa_group_id ===
-            outside[1].attributes.aa_reference,
+            h.states[k].attributes.lueften_group_id ===
+            outside[1].attributes.lueften_reference,
         ),
     ]);
     if (this.signature === sig) return;
@@ -650,7 +650,7 @@ class Advisor extends HTMLElement {
         a.reference_id &&
         a.reference_quality &&
         a.reference_quality !== "ok" &&
-        a.reference_id !== outside?.[1].attributes.aa_reference
+        a.reference_id !== outside?.[1].attributes.lueften_reference
       )
         refs.set(a.reference_id, a);
     }
@@ -846,9 +846,9 @@ class Advisor extends HTMLElement {
       station = new Map();
     for (const [eid, v] of Object.entries(this.h.states)) {
       const x = v.attributes;
-      if (x.aa_group_id !== a.aa_reference) continue;
-      if (x.aa_station) station.set(x.aa_station, eid);
-      else if (x.aa_metric) ref[x.aa_metric] = eid;
+      if (x.lueften_group_id !== a.lueften_reference) continue;
+      if (x.lueften_station) station.set(x.lueften_station, eid);
+      else if (x.lueften_metric) ref[x.lueften_metric] = eid;
     }
     return (m) =>
       m === a
@@ -1645,7 +1645,7 @@ class Advisor extends HTMLElement {
     );
   }
   historyState(a) {
-    const key = "air-advisor:history:" + a.id;
+    const key = "lueften:history:" + a.id;
     let open = this.mode() === "open" || (this.mode() === "auto" && passive(a));
     if (this.mode() === "remember") {
       try {
@@ -1774,9 +1774,9 @@ class Advisor extends HTMLElement {
     if (src.ref_id)
       for (const [id, v] of Object.entries(this.h.states)) {
         const x = v.attributes;
-        if (x.aa_reference === src.ref_id) links.temperature = id;
-        else if (x.aa_group_id === src.ref_id && !x.aa_station && x.aa_metric)
-          links[x.aa_metric] = id;
+        if (x.lueften_reference === src.ref_id) links.temperature = id;
+        else if (x.lueften_group_id === src.ref_id && !x.lueften_station && x.lueften_metric)
+          links[x.lueften_metric] = id;
       }
     return links;
   }
@@ -2315,7 +2315,7 @@ class Advisor extends HTMLElement {
           el(
             "small",
             t(
-              "Δ bedeutet Raum minus Zuluft. Plus steht für trockenere Zuluft, Minus für feuchtere. Für die Differenz in Prozentpunkten rechnet AA die Zuluft auf Raumtemperatur um. Wie stark die Raumfeuchte sinkt, hängt vom Luftaustausch ab.|Δ means room minus supply. Positive means drier supply, negative means wetter. Percentage points compare both at room temperature. The actual change depends on air exchange.",
+              "Δ bedeutet Raum minus Zuluft. Plus steht für trockenere Zuluft, Minus für feuchtere. Für die Differenz in Prozentpunkten rechnet Stoßlüften die Zuluft auf Raumtemperatur um. Wie stark die Raumfeuchte sinkt, hängt vom Luftaustausch ab.|Δ means room minus supply. Positive means drier supply, negative means wetter. Percentage points compare both at room temperature. The actual change depends on air exchange.",
             ),
             "note",
           ),
@@ -2390,7 +2390,7 @@ class Advisor extends HTMLElement {
         el(
           "small",
           t(
-            "AA bewertet die Feuchteentwicklung. Ein Lüfterdefekt lässt sich daraus allein nicht ableiten.|Humidity trends alone cannot establish fan failure.",
+            "Stoßlüften bewertet die Feuchteentwicklung. Ein Lüfterdefekt lässt sich daraus allein nicht ableiten.|Humidity trends alone cannot establish fan failure.",
           ),
         ),
       );
@@ -2413,7 +2413,7 @@ class Advisor extends HTMLElement {
       );
       this.help(
         rates.firstChild,
-        "Die Pfeile zeigen die Richtung. AA rechnet die Änderung der letzten zehn Minuten auf eine Stunde hoch.|Arrows show direction. The last ten minutes of change are expressed as an hourly rate.",
+        "Die Pfeile zeigen die Richtung. Stoßlüften rechnet die Änderung der letzten zehn Minuten auf eine Stunde hoch.|Arrows show direction. The last ten minutes of change are expressed as an hourly rate.",
       );
       for (const [name, rate, unit] of [
         ["Temperatur|Temperature", a.temp_rate, " °C/h"],
@@ -2581,16 +2581,16 @@ class Editor extends HTMLElement {
     const available = JSON.stringify(
       Object.entries(h.states)
         .filter(
-          ([, v]) => v.attributes.air_advisor || v.attributes.aa_reference,
+          ([, v]) => v.attributes.lueften || v.attributes.lueften_reference,
         )
         .map(([id, v]) => [
           id,
           v.attributes.room,
-          v.attributes.aa_labels,
+          v.attributes.lueften_labels,
           v.attributes.profile,
-          v.attributes.aa_reference,
+          v.attributes.lueften_reference,
           v.attributes.group,
-          v.attributes.aa_preferred,
+          v.attributes.lueften_preferred,
           stationsOf(v.attributes).map((m) => [m.temp_id, m.tag, m.pair]),
           h.language,
         ]),
@@ -2665,7 +2665,7 @@ class Editor extends HTMLElement {
     };
     group("Darstellung", "Layout", true);
     const rooms = Object.entries(this.h.states)
-      .filter(([, v]) => v.attributes.air_advisor)
+      .filter(([, v]) => v.attributes.lueften)
       .map(([k, v]) => [k, v.attributes.room]);
     const view = c.view || (c.entity ? "compact" : "overview");
     select(
@@ -2789,7 +2789,7 @@ class Editor extends HTMLElement {
               (preferred ? " · " + preferred[1].attributes.group : ""),
           ],
           ...groups.map(([, s]) => [
-            s.attributes.aa_reference,
+            s.attributes.lueften_reference,
             s.attributes.group,
           ]),
         ];
@@ -2802,9 +2802,9 @@ class Editor extends HTMLElement {
           (outdoor) => {
             const target =
               outdoor === "auto"
-                ? preferred?.[1].attributes.aa_reference
+                ? preferred?.[1].attributes.lueften_reference
                 : outdoor;
-            if (target === source?.[1].attributes.aa_reference)
+            if (target === source?.[1].attributes.lueften_reference)
               update({ outdoor });
             else
               update({
@@ -2821,8 +2821,8 @@ class Editor extends HTMLElement {
           el(
             "small",
             t(
-              "Keine Außenreferenz verfügbar. Richte eine in Air Advisor ein.",
-              "No outdoor reference available. Set one up in Air Advisor.",
+              "Keine Außenreferenz verfügbar. Richte eine in Stoßlüften ein.",
+              "No outdoor reference available. Set one up in Stoßlüften.",
             ),
           ),
         );
@@ -3002,8 +3002,8 @@ class Editor extends HTMLElement {
         Object.assign(
           {},
           ...Object.values(this.h.states)
-            .filter((x) => x.attributes.air_advisor)
-            .map((x) => x.attributes.aa_labels || {}),
+            .filter((x) => x.attributes.lueften)
+            .map((x) => x.attributes.lueften_labels || {}),
           Object.fromEntries(
             Object.values(this.h.labels || {}).map((l) => [l.label_id, l.name]),
           ),
@@ -3360,12 +3360,12 @@ class Editor extends HTMLElement {
   }
 }
 if (!customElements.get(tag)) {
-  customElements.define("air-advisor-editor", Editor);
+  customElements.define("lueften-editor", Editor);
   customElements.define(tag, Advisor);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: tag,
-    name: "Air Advisor",
+    name: "Stoßlüften",
     description: "Lüftung · Ventilation",
     preview: true,
   });

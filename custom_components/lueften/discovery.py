@@ -165,7 +165,7 @@ def scan(hass):
     for state in hass.states.async_all("sensor"):
         eid = state.entity_id
         entity = entities.async_get(eid)
-        if state.attributes.get("air_advisor") or (
+        if state.attributes.get("lueften") or (
             entity
             and (
                 entity.platform == DOMAIN

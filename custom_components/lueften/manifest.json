@@ -1,0 +1,18 @@
+{
+  "domain": "lueften",
+  "name": "Stoßlüften | When to Air Out",
+  "codeowners": [
+    "@JustaGuynotaCoder"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/JustaGuynotaCoder/ha-lueften-releases#readme",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/JustaGuynotaCoder/ha-lueften-releases/issues",
+  "requirements": [],
+  "version": "0.7.0"
+}

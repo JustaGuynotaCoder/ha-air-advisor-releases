@@ -140,14 +140,14 @@ class Onboarding:
                 eid in seen
                 or (reg and reg.platform == DOMAIN)
                 or not usable(state, kind)
-                or state.attributes.get("air_advisor")
+                or state.attributes.get("lueften")
             ):
                 return False
             seen.add(eid)
         return True
 
     async def async_step_user(self, user_input=None):
-        if self.hass.data.get("air_advisor.restoring") and not (
+        if self.hass.data.get("lueften.restoring") and not (
             isinstance(user_input, ApprovedRoom) and user_input.restoring
         ):
             return self.async_abort(reason="areas_changed")

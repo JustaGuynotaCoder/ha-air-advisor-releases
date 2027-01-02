@@ -1,4 +1,4 @@
-"""Air Advisor, one configuration entry per room."""
+"""Stoßlüften, one configuration entry per room."""
 
 from pathlib import Path
 
@@ -7,16 +7,16 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.helpers import config_validation as cv
 
-DOMAIN = "air_advisor"
+DOMAIN = "lueften"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-CARD = "/air_advisor/air-advisor.js?v=0.6.4"
+CARD = "/lueften/lueften.js?v=0.7.0"
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 
 async def async_setup(hass, config):
     from homeassistant.helpers.storage import Store
 
-    store = Store(hass, 1, "air_advisor.defaults")
+    store = Store(hass, 1, "lueften.defaults")
     hass.data[DOMAIN] = {"store": store, "defaults": await store.async_load() or {}}
     from .quality import Cadence
 
@@ -24,7 +24,7 @@ async def async_setup(hass, config):
     await cadence.load()
     hass.data[DOMAIN]["cadence"] = cadence
     await hass.http.async_register_static_paths(
-        [StaticPathConfig("/air_advisor", str(Path(__file__).parent / "www"), False)]
+        [StaticPathConfig("/lueften", str(Path(__file__).parent / "www"), False)]
     )
     hass.data[DOMAIN]["cards"] = set()
     return True
@@ -54,7 +54,7 @@ async def async_setup_entry(hass, entry):
     if entry.data.get("profile") == "admin":
         return True
     state = hass.data[DOMAIN]
-    if not state.get("creating_admin") and not hass.data.get("air_advisor.restoring"):
+    if not state.get("creating_admin") and not hass.data.get("lueften.restoring"):
         state["creating_admin"] = True
 
         async def create():

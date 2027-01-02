@@ -1,24 +1,24 @@
 blueprint:
-  name: Air Advisor · Check sensor readings
+  name: Stoßlüften · Close window
   description: >-
-    First enable the “Check readings” binary sensor for the selected room.
+    First enable the “Close window” binary sensor for the selected room.
     The notification is shown in Home Assistant. Additional notifications are optional.
   domain: automation
   input:
     indicator:
-      name: Check readings
+      name: Close window
       selector:
         entity:
           filter:
             - domain: binary_sensor
-              integration: air_advisor
+              integration: lueften
     room:
       name: Room name
       selector:
         text: {}
     minutes:
       name: Additional wait time in minutes
-      default: 5
+      default: 0
       selector:
         number:
           min: 0
@@ -35,9 +35,9 @@ blueprint:
       selector:
         action: {}
 variables:
-  aa_room: !input room
-  aa_local: !input local
-  aa_message: "Please check the measurements and contacts in Air Advisor."
+  lueften_room: !input room
+  lueften_local: !input local
+  lueften_message: "Please close the window."
 triggers:
   - trigger: state
     entity_id: !input indicator
@@ -47,12 +47,12 @@ triggers:
 actions:
   - if:
       - condition: template
-        value_template: "{{ aa_local }}"
+        value_template: "{{ lueften_local }}"
     then:
       - action: persistent_notification.create
         data:
-          title: "Air Advisor · {{ aa_room }}"
-          message: "{{ aa_message }}"
-          notification_id: "aa_{{ trigger.entity_id }}"
+          title: "Stoßlüften · {{ lueften_room }}"
+          message: "{{ lueften_message }}"
+          notification_id: "lueften_{{ trigger.entity_id }}"
   - sequence: !input extra
 mode: single

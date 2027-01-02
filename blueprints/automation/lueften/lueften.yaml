@@ -1,24 +1,24 @@
 blueprint:
-  name: Air Advisor · Sensordaten prüfen
+  name: Stoßlüften · Lüften empfohlen
   description: >-
-    Aktiviere am gewünschten Raum zuerst den Binärsensor „Messwerte prüfen“.
+    Aktiviere am gewünschten Raum zuerst den Binärsensor „Lüften bestätigt“.
     Die Meldung erscheint in Home Assistant. Weitere Benachrichtigungen sind optional.
   domain: automation
   input:
     indicator:
-      name: Messwerte prüfen
+      name: Lüften bestätigt
       selector:
         entity:
           filter:
             - domain: binary_sensor
-              integration: air_advisor
+              integration: lueften
     room:
       name: Raumname
       selector:
         text: {}
     minutes:
       name: Zusätzliche Wartezeit in Minuten
-      default: 5
+      default: 0
       selector:
         number:
           min: 0
@@ -35,9 +35,9 @@ blueprint:
       selector:
         action: {}
 variables:
-  aa_room: !input room
-  aa_local: !input local
-  aa_message: "Bitte prüfe die Messwerte und Kontakte in Air Advisor."
+  lueften_room: !input room
+  lueften_local: !input local
+  lueften_message: "Lüften ist jetzt sinnvoll."
 triggers:
   - trigger: state
     entity_id: !input indicator
@@ -47,12 +47,12 @@ triggers:
 actions:
   - if:
       - condition: template
-        value_template: "{{ aa_local }}"
+        value_template: "{{ lueften_local }}"
     then:
       - action: persistent_notification.create
         data:
-          title: "Air Advisor · {{ aa_room }}"
-          message: "{{ aa_message }}"
-          notification_id: "aa_{{ trigger.entity_id }}"
+          title: "Stoßlüften · {{ lueften_room }}"
+          message: "{{ lueften_message }}"
+          notification_id: "lueften_{{ trigger.entity_id }}"
   - sequence: !input extra
 mode: single

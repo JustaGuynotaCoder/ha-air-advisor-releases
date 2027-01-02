@@ -257,8 +257,8 @@ class ReferenceForms:
             if act == "save":
                 from .validation import MAX_MEMBERS
 
-                if self.hass.data.get("air_advisor.restoring") or self.hass.data.get(
-                    "air_advisor.saving_defaults"
+                if self.hass.data.get("lueften.restoring") or self.hass.data.get(
+                    "lueften.saving_defaults"
                 ):
                     return self.async_abort(reason="areas_changed")
                 if len(c["members"]) > MAX_MEMBERS:

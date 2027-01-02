@@ -1,5 +1,5 @@
 {
-  "title": "Air Advisor",
+  "title": "Stoßlüften",
   "config": {
     "step": {
       "source": {
@@ -15,7 +15,7 @@
           "same_site": "Weitere Sensoren am selben Messort verwenden"
         },
         "data_description": {
-          "same_site": "AA mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen.",
+          "same_site": "Stoßlüften mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen.",
           "more": "Jede Quelle wird getrennt bewertet. Bei bestehenden Quellen aktiviert lassen, um die nächste zu behalten."
         }
       },
@@ -33,7 +33,7 @@
           "fire_mode": "Kamin berücksichtigen"
         },
         "data_description": {
-          "protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
+          "protect": "Stoßlüften rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
         }
       },
       "external": {
@@ -45,7 +45,7 @@
       },
       "fire": {
         "title": "Kamin automatisch erkennen",
-        "description": "**Aktuell · {actual}**\n\nAA erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann AA die Aktivdauer bei jeder Prüfung neu starten.",
+        "description": "**Aktuell · {actual}**\n\nAA erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann Stoßlüften die Aktivdauer bei jeder Prüfung neu starten.",
         "data": {
           "duration": "Kamin nach Erkennung als aktiv behandeln für",
           "window": "Zeitfenster für den Temperaturanstieg",
@@ -64,7 +64,7 @@
       },
       "cooling": {
         "title": "Fehlerkennung nach dem Lüften vermeiden",
-        "description": "Nach dem Lüften steigt die Temperatur oft von selbst. AA erhöht dann die Startschwelle von {rise} °C/h oder pausiert die Erkennung. Gib die Abkühlung als negative Zahl ein.",
+        "description": "Nach dem Lüften steigt die Temperatur oft von selbst. Stoßlüften erhöht dann die Startschwelle von {rise} °C/h oder pausiert die Erkennung. Gib die Abkühlung als negative Zahl ein.",
         "data": {
           "cool": "Normale Abkühlung unter",
           "freeze": "Starke Abkühlung unter",
@@ -122,7 +122,7 @@
           "same_site": "Weitere Sensoren am selben Messort verwenden"
         },
         "data_description": {
-          "same_site": "AA mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen."
+          "same_site": "Stoßlüften mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen."
         }
       },
       "adjust": {
@@ -147,7 +147,7 @@
       },
       "restore": {
         "title": "Import",
-        "description": "Wähle eine Sicherung aus /config/air_advisor_backups. Du kannst die Änderungen vor dem Speichern prüfen.",
+        "description": "Wähle eine Sicherung aus /config/lueften_backups. Du kannst die Änderungen vor dem Speichern prüfen.",
         "data": {
           "file": "Datei"
         }
@@ -161,7 +161,7 @@
       },
       "reference": {
         "title": "Außenreferenz einrichten",
-        "description": "AA berechnet die relative Feuchte aus Temperatur und absoluter Feuchte.\n\n**Automatisch** mittelt die eindeutige Mehrheit innerhalb der Toleranz. Bei zwei widersprüchlichen Werten entfällt das Ergebnis.  \n**Mittelwert** zählt alle gültigen Werte gleich.  \n**Median** nimmt den mittleren Wert oder den Schnitt der beiden mittleren.  \n**Gewichtet** zählt Gewicht 2 doppelt gegenüber 1.  \n**Hauptsensor** nimmt den ersten gültigen Wert.",
+        "description": "Stoßlüften berechnet die relative Feuchte aus Temperatur und absoluter Feuchte.\n\n**Automatisch** mittelt die eindeutige Mehrheit innerhalb der Toleranz. Bei zwei widersprüchlichen Werten entfällt das Ergebnis.  \n**Mittelwert** zählt alle gültigen Werte gleich.  \n**Median** nimmt den mittleren Wert oder den Schnitt der beiden mittleren.  \n**Gewichtet** zählt Gewicht 2 doppelt gegenüber 1.  \n**Hauptsensor** nimmt den ersten gültigen Wert.",
         "data": {
           "room": "Name der Referenz",
           "method": "Berechnung der Temperatur",
@@ -227,7 +227,7 @@
       "same_source": "Raum und Zuluft brauchen unterschiedliche Temperaturfühler.",
       "conflict": "Prüfe die gewählten Werte und ihre Reihenfolge.",
       "route": "Lege unter „Zuluft und Vergleichsquellen“ eine zweite Quelle an.",
-      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder AA-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
+      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder Stoßlüften-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
       "different_site": "Innen- und Außenwerte erkannt. Nur mitteln, wenn beide Messpaare am selben Ort messen."
     },
     "abort": {
@@ -235,7 +235,7 @@
       "areas_changed": "Einträge wurden geändert. Bitte erneut öffnen.",
       "partial": "Nicht alle Räume wurden angelegt. Prüfe die vorhandenen Einträge und suche erneut.",
       "already_configured": "Bereich bereits eingerichtet.",
-      "no_backup": "Keine AA_*.json in /config/air_advisor_backups gefunden.",
+      "no_backup": "Keine LUEFTEN_*.json in /config/lueften_backups gefunden.",
       "restore_failed": "Import abgebrochen. Die bisherigen Einstellungen wurden wiederhergestellt.",
       "rollback_failed": "Wiederherstellung unvollständig. Prüfe die Einträge und die letzte Sicherung.",
       "limit_reached": "Zu viele Räume, Quellen oder Messstellen.",
@@ -243,7 +243,7 @@
       "cancel": "Keine Änderungen übernommen.",
       "applied": "Einstellungen übernommen.",
       "restored": "Sicherung übernommen.",
-      "saved": "Gespeichert unter /config/air_advisor_backups/{file}",
+      "saved": "Gespeichert unter /config/lueften_backups/{file}",
       "write_error": "Sicherung konnte nicht geschrieben werden.",
       "no_copy": "Kein anderer Raum mit gleicher Bewertungsmethode.",
       "routing": "Vor dem Entfernen oder Umbenennen der Wechselquelle die Umschaltung unter „Zusatzfunktionen“ lösen."
@@ -264,7 +264,7 @@
           "same_site": "Weitere Sensoren am selben Messort verwenden"
         },
         "data_description": {
-          "same_site": "AA mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen.",
+          "same_site": "Stoßlüften mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen.",
           "more": "Jede Quelle wird getrennt bewertet. Bei bestehenden Quellen aktiviert lassen, um die nächste zu behalten."
         }
       },
@@ -282,7 +282,7 @@
           "fire_mode": "Kamin berücksichtigen"
         },
         "data_description": {
-          "protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
+          "protect": "Stoßlüften rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
         }
       },
       "external": {
@@ -294,7 +294,7 @@
       },
       "fire": {
         "title": "Kamin automatisch erkennen",
-        "description": "**Aktuell · {actual}**\n\nAA erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann AA die Aktivdauer bei jeder Prüfung neu starten.",
+        "description": "**Aktuell · {actual}**\n\nAA erkennt den Kamin am Temperaturanstieg. Steigt die Temperatur weiter, kann Stoßlüften die Aktivdauer bei jeder Prüfung neu starten.",
         "data": {
           "duration": "Kamin nach Erkennung als aktiv behandeln für",
           "window": "Zeitfenster für den Temperaturanstieg",
@@ -313,7 +313,7 @@
       },
       "cooling": {
         "title": "Fehlerkennung nach dem Lüften vermeiden",
-        "description": "Nach dem Lüften steigt die Temperatur oft von selbst. AA erhöht dann die Startschwelle von {rise} °C/h oder pausiert die Erkennung. Gib die Abkühlung als negative Zahl ein.",
+        "description": "Nach dem Lüften steigt die Temperatur oft von selbst. Stoßlüften erhöht dann die Startschwelle von {rise} °C/h oder pausiert die Erkennung. Gib die Abkühlung als negative Zahl ein.",
         "data": {
           "cool": "Normale Abkühlung unter",
           "freeze": "Starke Abkühlung unter",
@@ -408,14 +408,14 @@
           "reset_fields": "Allgemeine Werte wieder übernehmen"
         },
         "data_description": {
-          "protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein.",
+          "protect": "Stoßlüften rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein.",
           "reset_fields": "Auswahl überschreibt Eingaben für diese Felder.",
-          "own_protect": "AA rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
+          "own_protect": "Stoßlüften rät bei Kälte und Wärme seltener zum Lüften. Bei hoher Luftfeuchtigkeit kann Lüften trotz Kälte sinnvoll sein."
         }
       },
       "summer": {
         "title": "Kühlung, CO₂ und Feuchtespitzen",
-        "description": "**{scope}**\n\nKühlung ist ganzjährig möglich. Für Hinweise zur Luftqualität braucht AA einen CO₂-Sensor.",
+        "description": "**{scope}**\n\nKühlung ist ganzjährig möglich. Für Hinweise zur Luftqualität braucht Stoßlüften einen CO₂-Sensor.",
         "data": {
           "cooling": "Sommerkühlung aktivieren",
           "priority": "Vorrang",
@@ -429,14 +429,14 @@
       },
       "delay": {
         "title": "Wartezeiten für Automationen",
-        "description": "**{scope}**\n\nSo lange muss eine Empfehlung bestehen, bis AA sie für Automationen bestätigt. Das Dashboard reagiert sofort. 0 Minuten bedeutet keine Wartezeit.",
+        "description": "**{scope}**\n\nSo lange muss eine Empfehlung bestehen, bis Stoßlüften sie für Automationen bestätigt. Das Dashboard reagiert sofort. 0 Minuten bedeutet keine Wartezeit.",
         "data": {
           "positive": "Lüften empfohlen (min)",
           "neutral": "Lüften nach Bedarf (min)",
           "negative": "Lüften nicht mehr empfohlen (min)"
         },
         "data_description": {
-          "negative": "Die Wartezeit gilt für „Bestätigte Empfehlung“. „Lüften bestätigt“ schaltet sofort ab, wenn AA nicht mehr zum Lüften rät."
+          "negative": "Die Wartezeit gilt für „Bestätigte Empfehlung“. „Lüften bestätigt“ schaltet sofort ab, wenn Stoßlüften nicht mehr zum Lüften rät."
         }
       },
       "quality": {
@@ -452,9 +452,9 @@
           "strict": "Bei zu großem Abstand Berechnung aussetzen"
         },
         "data_description": {
-          "strong": "AA warnt und setzt die Freigabe für Automationen aus. Die Empfehlung bleibt sichtbar.",
-          "learn": "Bei seltenen Meldungen kann AA den ersten Hinweis später anzeigen.",
-          "strict": "Ausgeschaltet zeigt AA nur einen Hinweis."
+          "strong": "Stoßlüften warnt und setzt die Freigabe für Automationen aus. Die Empfehlung bleibt sichtbar.",
+          "learn": "Bei seltenen Meldungen kann Stoßlüften den ersten Hinweis später anzeigen.",
+          "strict": "Ausgeschaltet zeigt Stoßlüften nur einen Hinweis."
         }
       },
       "closing": {
@@ -545,7 +545,7 @@
           "windows": "Fenster dieses Raums",
           "co2": "CO₂-Sensor (ppm)"
         },
-        "description": "AA zählt die Zeit vom Öffnen des ersten bis zum Schließen des letzten Fensters. Ein CO₂-Sensor ist optional."
+        "description": "Stoßlüften zählt die Zeit vom Öffnen des ersten bis zum Schließen des letzten Fensters. Ein CO₂-Sensor ist optional."
       },
       "routing": {
         "title": "Zuluft wechseln und Hysterese",
@@ -554,7 +554,7 @@
           "alternate": "Alternative Zuluft",
           "hysteresis": "Lüftung mit Hysterese bewerten"
         },
-        "description": "Ist einer der gewählten Kontakte offen, verwendet AA die alternative Zuluft. Lege sie vorher unter „Zuluft und Vergleichsquellen“ an."
+        "description": "Ist einer der gewählten Kontakte offen, verwendet Stoßlüften die alternative Zuluft. Lege sie vorher unter „Zuluft und Vergleichsquellen“ an."
       },
       "devices": {
         "title": "Externe Geräte und Automationen",
@@ -569,11 +569,11 @@
           "location": "Standort",
           "stop_sensor": "Externe Stoppschwelle (%)"
         },
-        "description": "AA zeigt den Gerätestatus und schaltet keine Geräte. Entfeuchtungsbedarf und Stoppschwelle können die Empfehlung beeinflussen."
+        "description": "Stoßlüften zeigt den Gerätestatus und schaltet keine Geräte. Entfeuchtungsbedarf und Stoppschwelle können die Empfehlung beeinflussen."
       },
       "reference": {
         "title": "Außenreferenz einrichten",
-        "description": "AA berechnet die relative Feuchte aus Temperatur und absoluter Feuchte.\n\n**Automatisch** mittelt die eindeutige Mehrheit innerhalb der Toleranz. Bei zwei widersprüchlichen Werten entfällt das Ergebnis.  \n**Mittelwert** zählt alle gültigen Werte gleich.  \n**Median** nimmt den mittleren Wert oder den Schnitt der beiden mittleren.  \n**Gewichtet** zählt Gewicht 2 doppelt gegenüber 1.  \n**Hauptsensor** nimmt den ersten gültigen Wert.",
+        "description": "Stoßlüften berechnet die relative Feuchte aus Temperatur und absoluter Feuchte.\n\n**Automatisch** mittelt die eindeutige Mehrheit innerhalb der Toleranz. Bei zwei widersprüchlichen Werten entfällt das Ergebnis.  \n**Mittelwert** zählt alle gültigen Werte gleich.  \n**Median** nimmt den mittleren Wert oder den Schnitt der beiden mittleren.  \n**Gewichtet** zählt Gewicht 2 doppelt gegenüber 1.  \n**Hauptsensor** nimmt den ersten gültigen Wert.",
         "data": {
           "room": "Name der Referenz",
           "method": "Berechnung der Temperatur",
@@ -616,7 +616,7 @@
       },
       "restore": {
         "title": "Import",
-        "description": "Wähle eine Sicherung aus /config/air_advisor_backups. Du kannst die Änderungen vor dem Speichern prüfen.",
+        "description": "Wähle eine Sicherung aus /config/lueften_backups. Du kannst die Änderungen vor dem Speichern prüfen.",
         "data": {
           "file": "Datei"
         }
@@ -646,7 +646,7 @@
           "same_site": "Weitere Sensoren am selben Messort verwenden"
         },
         "data_description": {
-          "same_site": "AA mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen."
+          "same_site": "Stoßlüften mittelt zwei Messpaare. Für einen getrennten Vergleich hier keinen Haken setzen."
         }
       },
       "adjust": {
@@ -685,14 +685,14 @@
       },
       "external_value": {
         "title": "Externe absolute Feuchte",
-        "description": "Leer lassen, damit AA aus Temperatur und relativer Feuchte rechnet. Hier kann ein direkter Messwert in g/m³ hinterlegt werden.",
+        "description": "Leer lassen, damit Stoßlüften aus Temperatur und relativer Feuchte rechnet. Hier kann ein direkter Messwert in g/m³ hinterlegt werden.",
         "data": {
           "absolute": "Absolute Feuchte (optional)"
         }
       },
       "fire_mode": {
         "title": "Kamin",
-        "description": "Bei automatischer Erkennung berechnet AA den Temperaturanstieg selbst.",
+        "description": "Bei automatischer Erkennung berechnet Stoßlüften den Temperaturanstieg selbst.",
         "data": {
           "fire_mode": "Kaminerkennung"
         }
@@ -714,7 +714,7 @@
           "slots": "Einzelne Quellen ersetzen"
         },
         "data_description": {
-          "all_outdoor": "AA erkennt direkte Außenquellen am Namen. Bereits verknüpfte Referenzen bleiben erhalten.",
+          "all_outdoor": "Stoßlüften erkennt direkte Außenquellen am Namen. Bereits verknüpfte Referenzen bleiben erhalten.",
           "slots": "Wähle pro Raum höchstens eine Quelle. Die Reihenfolge bleibt erhalten."
         }
       },
@@ -769,7 +769,7 @@
       },
       "trends": {
         "title": "Trendpfeile",
-        "description": "**{scope}**\n\nAb dieser Änderung zeigt der Pfeil nach oben oder unten. AA rechnet den Trend der letzten zehn Minuten auf eine Stunde hoch.",
+        "description": "**{scope}**\n\nAb dieser Änderung zeigt der Pfeil nach oben oder unten. Stoßlüften rechnet den Trend der letzten zehn Minuten auf eine Stunde hoch.",
         "data": {
           "trend_t": "Temperatur (°C/h)",
           "trend_r": "Relative Feuchte (Prozentpunkte/h)",
@@ -788,7 +788,7 @@
       },
       "ventilation": {
         "title": "Automatische Lüftung überwachen",
-        "description": "AA beobachtet, wie schnell die Feuchte nach einem Anstieg sinkt. Alle Sensoren hier sind optional. Zuluft ist die Luft, die in den Raum nachströmt. Außenwerte helfen beim Vergleich ähnlicher Tage. AA schaltet keine Geräte.",
+        "description": "Stoßlüften beobachtet, wie schnell die Feuchte nach einem Anstieg sinkt. Alle Sensoren hier sind optional. Zuluft ist die Luft, die in den Raum nachströmt. Außenwerte helfen beim Vergleich ähnlicher Tage. Stoßlüften schaltet keine Geräte.",
         "data": {
           "vent_learn": "Ähnliche Verläufe vergleichen",
           "vent_fan": "Lüfterbetrieb",
@@ -829,7 +829,7 @@
       "same_source": "Raum und Zuluft brauchen unterschiedliche Temperaturfühler.",
       "conflict": "Prüfe die gewählten Werte und ihre Reihenfolge.",
       "route": "Lege unter „Zuluft und Vergleichsquellen“ eine zweite Quelle an.",
-      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder AA-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
+      "bad_member": "Mindestens eine Temperatur, pro Messstelle nur eine Feuchte. Keine doppelten Sensoren oder Stoßlüften-Entitäten verwenden. Namen dürfen höchstens 32 Zeichen haben.",
       "duration": "Wähle zwischen einer Minute und 24 Stunden. Lass die Sekunden auf 0.",
       "timing": "Der erste Hinweis muss vor der Warnung liegen.",
       "different_site": "Innen- und Außenwerte erkannt. Nur mitteln, wenn beide Messpaare am selben Ort messen.",
@@ -841,7 +841,7 @@
       "areas_changed": "Einträge wurden geändert. Bitte erneut öffnen.",
       "partial": "Nicht alle Räume wurden angelegt. Prüfe die vorhandenen Einträge und suche erneut.",
       "already_configured": "Bereich bereits eingerichtet.",
-      "no_backup": "Keine AA_*.json in /config/air_advisor_backups gefunden.",
+      "no_backup": "Keine LUEFTEN_*.json in /config/lueften_backups gefunden.",
       "restore_failed": "Import abgebrochen. Die bisherigen Einstellungen wurden wiederhergestellt.",
       "rollback_failed": "Wiederherstellung unvollständig. Prüfe die Einträge und die letzte Sicherung.",
       "limit_reached": "Zu viele Räume, Quellen oder Messstellen.",
@@ -849,7 +849,7 @@
       "cancel": "Keine Änderungen übernommen.",
       "applied": "Einstellungen übernommen.",
       "restored": "Sicherung übernommen.",
-      "saved": "Gespeichert unter /config/air_advisor_backups/{file}",
+      "saved": "Gespeichert unter /config/lueften_backups/{file}",
       "write_error": "Sicherung konnte nicht geschrieben werden.",
       "no_copy": "Kein anderer Raum mit gleicher Bewertungsmethode.",
       "routing": "Vor Änderung der Wechselquelle die Umschaltung unter „Zusatzfunktionen“ lösen.",
